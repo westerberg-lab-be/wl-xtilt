@@ -52,7 +52,7 @@ from hardware.gen.check_shook_netlist import (  # noqa: E402
 )
 from hardware.gen.kicad_pcb import _find_balanced  # noqa: E402
 from tests.test_netlist import NETLIST, _ensure_netlist  # noqa: E402
-from wl_shook.geometry import BOLT_XY_MM  # noqa: E402
+from wl_xshook.geometry import BOLT_XY_MM  # noqa: E402
 
 BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
 GROUND = "AGND"

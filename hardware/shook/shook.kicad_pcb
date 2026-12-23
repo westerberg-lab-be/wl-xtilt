@@ -2139,7 +2139,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:ADXL354_LCC14"
+	(footprint "wl-xshook:ADXL354_LCC14"
 		(layer "F.Cu")
 		(uuid "1c13bd24-b543-549d-9125-e540d5ef9e1b")
 		(at 24 18)
@@ -2360,7 +2360,7 @@
 			(uuid "5847d7d7-d5c7-5898-bc04-9ffc3d5c2444")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/ADXL354_LCC14.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/ADXL354_LCC14.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12913,7 +12913,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+	(footprint "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
 		(layer "F.Cu")
 		(uuid "6ff86578-411e-5009-aa7e-9cd70ff04b49")
 		(at 35.65 7.15)
@@ -13031,7 +13031,7 @@
 			(uuid "b28e2083-9941-5212-b0ab-a85e9b604544")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18110,7 +18110,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+	(footprint "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
 		(layer "F.Cu")
 		(uuid "88922b7b-7724-5868-ae78-e24753072b94")
 		(at 51.85 21.15)
@@ -18228,7 +18228,7 @@
 			(uuid "3d1cb729-48af-5cb8-9781-3f101b3f9132")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25595,7 +25595,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+	(footprint "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
 		(layer "F.Cu")
 		(uuid "bf65b241-c2ec-5d99-94a7-44497f9266cb")
 		(at 68.75 21.15)
@@ -25713,7 +25713,7 @@
 			(uuid "c828fefe-8918-566c-b2b6-f70faf1dabef")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25948,7 +25948,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:SW_Slide_SPDT_E-Switch_EG1218"
+	(footprint "wl-xshook:SW_Slide_SPDT_E-Switch_EG1218"
 		(layer "F.Cu")
 		(uuid "c4d5b48a-8df2-55ed-9df7-a51e23c25f05")
 		(at 6.8 59.04)
@@ -26086,7 +26086,7 @@
 			(uuid "7b117ebb-5b06-54bb-aa88-5042a2ac64af")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/SW_Slide_SPDT_E-Switch_EG1218.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/SW_Slide_SPDT_E-Switch_EG1218.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -29986,7 +29986,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal"
+	(footprint "wl-xshook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "d7df0499-4ac7-5418-9bd9-84fb6b62fa61")
 		(at 73.36 45.8)
@@ -31976,7 +31976,7 @@
 			)
 		)
 	)
-	(footprint "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+	(footprint "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
 		(layer "F.Cu")
 		(uuid "e28e10b1-7e7a-5210-b031-72ba70d67afc")
 		(at 60.3 21.15)
@@ -32094,7 +32094,7 @@
 			(uuid "3caad101-bf58-5188-ae20-c613fe9fa2b1")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/wl-shook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
+		(model "${KIPRJMOD}/../lib/wl-xshook.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34923,10 +34923,10 @@
 			(justify left top mirror)
 		)
 	)
-	(gr_text "wl-shook"
+	(gr_text "wl-xshook"
 		(at 41.45 43 0)
 		(layer "B.SilkS")
-		(uuid "6510f4a7-bec2-52cc-adac-71bf229b2e36")
+		(uuid "e7345c0b-e4a1-57bd-a6e2-1a4e448f653c")
 		(effects
 			(font
 				(size 1.2 1.2)

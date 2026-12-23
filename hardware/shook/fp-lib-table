@@ -16,6 +16,6 @@
 	(lib (name "Potentiometer_THT") (type "KiCad") (uri "${KICAD10_FOOTPRINT_DIR}/Potentiometer_THT.pretty") (options "") (descr "Through-hole trimmer/potentiometer footprints -- Task 6: span-gain trim"))
 	(lib (name "LED_SMD") (type "KiCad") (uri "${KICAD10_FOOTPRINT_DIR}/LED_SMD.pretty") (options "") (descr "Surface mount LED footprints -- Task 7: gauge/charge-status indicators"))
 	(lib (name "LED_THT") (type "KiCad") (uri "${KICAD10_FOOTPRINT_DIR}/LED_THT.pretty") (options "") (descr "Through-hole LED footprints -- Task 7: USB-CONNECTED indicator"))
-	(lib (name "wl-shook") (type "KiCad") (uri "${KIPRJMOD}/../lib/wl-shook.pretty") (options "") (descr "wl-shook custom footprints for parts not in stock KiCad libraries"))
+	(lib (name "wl-xshook") (type "KiCad") (uri "${KIPRJMOD}/../lib/wl-xshook.pretty") (options "") (descr "wl-xshook custom footprints for parts not in stock KiCad libraries"))
 	(lib (name "MountingHole") (type "KiCad") (uri "${KICAD10_FOOTPRINT_DIR}/MountingHole.pretty") (options "") (descr "Mounting holes -- H1-H4, the four board bolts; DRC reported lib_footprint_issues without it"))
 )

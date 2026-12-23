@@ -49,7 +49,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from hardware.gen import gen_shook_pcb as gen  # noqa: E402
 from hardware.gen.check_shook_netlist import DEFAULT_NET_PATH, parse_netlist  # noqa: E402
-from wl_shook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM  # noqa: E402
+from wl_xshook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM  # noqa: E402
 
 # test_netlist.py owns the ONE mechanism in this repo for "make hardware/shook/shook.net
 # reflect the current schematic, or skip loudly if kicad-cli is absent" -- see its
@@ -212,7 +212,7 @@ def test_the_three_gauge_leds_are_one_bar(generated):
 def test_u5_and_h1_are_concentric_on_the_accelerometer(generated):
     """spec Sec.7.2's entire load path: chair -> bolt -> bushing -> resin in compression under
     the boss -> PCB -> sensor. That only holds if the boss is DIRECTLY under the
-    accelerometer, not merely nearby, which is why `wl_shook/geometry.py` makes `ACC_XY_MM`
+    accelerometer, not merely nearby, which is why `wl_xshook/geometry.py` makes `ACC_XY_MM`
     and `BOLT_XY_MM[0]` one tuple. This is the board-side half of that coincidence;
     `tests/test_geometry.py` checks the geometry-module side independently."""
     _r, _lm, ux, uy, _rot, _v = generated["by_ref"]["U5"]

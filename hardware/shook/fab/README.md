@@ -1,4 +1,4 @@
-# wl-shook: fabrication and assembly, quoted at PCBWay
+# wl-xshook: fabrication and assembly, quoted at PCBWay
 
 The board is ordered from **PCBWay alone**: 5 bare boards, 1 of them assembled, turnkey (the
 owner, 2026-12-06). **JLCPCB: not ordered; owner decision 2026-12-06.** Its published figures
@@ -302,7 +302,7 @@ them; `../fab-look.md` carries it.
 On `B.SilkS`, white on black: wl-style's one-colour avatar (`w` and italic `l` in the ring) at
 0.15 mm per art unit, **24.0 mm** across (the owner asked for "about 25"; 0.1513 mm/unit is the
 most that clears the through-hole pads), with "Westerberg Lab", "westerberglab.be" and
-"wl-shook" in 1.2 mm stroke text at 0.18 mm beside it (`hardware/gen/silk_art.py`, fab-prep
+"wl-xshook" in 1.2 mm stroke text at 0.18 mm beside it (`hardware/gen/silk_art.py`, fab-prep
 Task 4). It clears every pad, hole and keep-out; the board DRC and the DFM check both pass with
 it.
 

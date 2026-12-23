@@ -1,4 +1,4 @@
-* wl-shook -- behavioural and device models for the NP-F hot-swap / swap-marker benches.
+* wl-xshook -- behavioural and device models for the NP-F hot-swap / swap-marker benches.
 *
 * SIMULATED, NOT MEASURED. Every model below is labelled with what it stands for, the document
 * its numbers come from, and what it leaves out. Datasheets were read 2026-12-06 (the same

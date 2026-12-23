@@ -1,6 +1,6 @@
 """Generator for hardware/shook/sheets/detector.kicad_sch -- Task 6 of
 docs/superpowers/plans/2026-08-13-wl-shook.md (its "task brief", cited below, was a
-working copy of that plan's Task 6 text, not kept in the repository): the wl-shook DETECTOR sheet. **This sheet is the device** -- everything
+working copy of that plan's Task 6 text, not kept in the repository): the wl-xshook DETECTOR sheet. **This sheet is the device** -- everything
 else on the board supports it. Three true-RMS-to-DC converters (one per axis), a
 precision-max/sum combiner, a two-stage weighted summing amplifier (trimmed span gain --
 with a solder-selectable 1.0g/0.25g full-scale gain jumper, JP2, added fix round 1 -- then
@@ -509,7 +509,7 @@ first for this file's own ancestor path, the second AND third for find_max_refs(
 sheet, so seeding past only one sibling is no longer sufficient, exactly the situation
 wl-sync's own README flags as needing "the same treatment extended to read all of them").
 
-SIBLING-SHEET REFERENCE COLLISION, extended to two siblings -- wl-shook's own vendored
+SIBLING-SHEET REFERENCE COLLISION, extended to two siblings -- wl-xshook's own vendored
 hardware/gen/kicad_sch.py is pinned at wl-sync @ 4638ba8 and does NOT carry
 merge_max_refs() (added upstream at wl-sync's own later Task 9, confirmed by diffing
 against ../wl-sync/hardware/gen/kicad_sch.py: it has merge_max_refs(), this repo's copy
@@ -640,12 +640,12 @@ FOOTPRINT_C_FILM = "Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MK
 #: 5 % 2.2 uF PET part in the 7.2 mm body is stocked (WIMA and KEMET quote 26-29 weeks), so
 #: the part is TDK B32529D0225J000, 7.8 x 13.0 x 7.8 mm max on a 5 mm pitch (TDK B3252* data
 #: sheet, June 2026, p.6), and the footprint is the project library's body of exactly that
-#: size (gen_wl_shook_footprints.build_b32529()). The same 5 mm pads as the stock body, so the
+#: size (gen_wl_xshook_footprints.build_b32529()). The same 5 mm pads as the stock body, so the
 #: map's alternate WIMA MKS 2 (7.2 x 7.2 mm) also fits inside it. Shared, by function, with
 #: the swap marker's hold capacitor (FOOTPRINT_HOLD_C, below) -- the same part.
 #: The 12uF/1s alternate position is still flagged in the module docstring as needing its
 #: own stock/footprint check; this footprint is asserted for the stuffed 2.2 uF only.
-FOOTPRINT_C_AVE = "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+FOOTPRINT_C_AVE = "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
 FOOTPRINT_SOT23 = "Package_TO_SOT_SMD:SOT-23"  # BAT54S -- same lib id wl-sync's own
 # gen_breakout_analog_frontend.py uses for the identical part.
 FOOTPRINT_TRIMPOT = "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"  # Bourns
@@ -1337,7 +1337,7 @@ def _place_swap_marker(sch, refs, x: float, y: float):
     """
     u_cmp = sch.next_ref("U")
     pins = sch.place(
-        "wl-shook", "TLV7032", u_cmp, "TLV7032", x, y, footprint=FOOTPRINT_VSSOP8,
+        "wl-xshook", "TLV7032", u_cmp, "TLV7032", x, y, footprint=FOOTPRINT_VSSOP8,
         extra_props={"MPN": B.PARTS["marker_comparator"].mpn,
                      "Manufacturer": B.PARTS["marker_comparator"].manufacturer},
     )
@@ -1377,7 +1377,7 @@ def _place_swap_marker(sch, refs, x: float, y: float):
     y_sw = y + 4 * SAT_DY
     u_sw = sch.next_ref("U")
     pins = sch.place(
-        "wl-shook", "TS12A12511", u_sw, "TS12A12511", x, y_sw, footprint=FOOTPRINT_SOT23_8,
+        "wl-xshook", "TS12A12511", u_sw, "TS12A12511", x, y_sw, footprint=FOOTPRINT_SOT23_8,
         extra_props={"MPN": B.PARTS["marker_switch"].mpn,
                      "Manufacturer": B.PARTS["marker_switch"].manufacturer},
     )

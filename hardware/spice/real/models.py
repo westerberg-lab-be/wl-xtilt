@@ -26,8 +26,8 @@ SPICE_DIR = Path(__file__).resolve().parents[1]
 MANIFEST = SPICE_DIR / "vendor" / "models.toml"
 DOWNLOADS = SPICE_DIR / "vendor" / "downloads"
 
-#: LTspice for macOS is a CrossOver (Wine) bundle. Override with WL_SHOOK_LTSPICE_APP.
-LTSPICE_APP = Path(os.environ.get("WL_SHOOK_LTSPICE_APP", "/Applications/LTspice.app"))
+#: LTspice for macOS is a CrossOver (Wine) bundle. Override with WL_XSHOOK_LTSPICE_APP.
+LTSPICE_APP = Path(os.environ.get("WL_XSHOOK_LTSPICE_APP", "/Applications/LTspice.app"))
 #: The user's LTspice bottle (CrossOver copies the bundle's template here on first launch).
 LTSPICE_BOTTLE = Path.home() / "Library" / "Application Support" / "LTspice" / "Bottles" / "ltspice"
 _LIB_IN_BOTTLE = Path("drive_c/users/crossover/AppData/Local/LTspice/lib")

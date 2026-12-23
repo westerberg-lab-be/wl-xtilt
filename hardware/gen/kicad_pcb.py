@@ -25,7 +25,7 @@
 # file actually contains is not that -- still a hardcoded emission, exactly like the
 # vendored copy's own hardcoded 2-layer text, just hardcoded to four instead. The
 # choice of four layers, the Sig/GND/GND/Sig role assignment and this dielectric split
-# are wl-shook's own (spec Sec.2.3), not part of any back-port. Left for whoever next
+# are wl-xshook's own (spec Sec.2.3), not part of any back-port. Left for whoever next
 # holds both trees to judge.
 #
 # BACK-PORT, 2026-12-06 (fab-prep Task 2), read from wl-sync @ 85a902b's own
@@ -166,6 +166,7 @@ LOCAL_FPROOT = Path(__file__).resolve().parent.parent / "lib"
 
 #: Namespace for content-keyed board UUIDs. Fixed forever: changing it re-keys every item on
 #: the board, which is exactly the whole-file churn `uid(key)` exists to prevent.
+#: That is why it still says wl-shook, the package's name until 2026-12-23.
 _UUID_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/jakewesterberg/wl-shook/kicad_pcb")
 
 
@@ -969,7 +970,7 @@ class Board:
         # block in the wrong file, which write_design_rules()'s own docstring records KiCad
         # refusing to load at all.
         #
-        # STACKUP THICKNESSES: total held at 1.6mm, unchanged -- wl_shook/geometry.py's
+        # STACKUP THICKNESSES: total held at 1.6mm, unchanged -- wl_xshook/geometry.py's
         # BOARD_THICKNESS_MM (1.6) is cross-checked against this board's own
         # `(general (thickness ...))` by tests/test_enclosure.py and feeds the enclosure's
         # clamp-pillar length, so drifting it moves a physical, printed part. Copper is 0.035mm
@@ -990,7 +991,7 @@ class Board:
         # (4.5/0.02) are carried over unchanged from the 2-layer template's own single
         # dielectric rather than inventing new per-layer values. If a real fab's stock 4-layer
         # stackup is chosen later and it disagrees with 1.6mm or this split, update both this
-        # comment and wl_shook/geometry.py's BOARD_THICKNESS_MM together.
+        # comment and wl_xshook/geometry.py's BOARD_THICKNESS_MM together.
         #
         # UPDATE, fab-prep Task 2 (2026-12-06): the generic split above is now only the
         # default (GENERIC_STACKUP), written when the caller gives no `stackup`.

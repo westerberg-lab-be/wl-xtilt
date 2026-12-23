@@ -1,5 +1,5 @@
 """Generator for hardware/shook/shook.kicad_pcb -- Task 10 Steps 1-3
-of docs/superpowers/plans/2026-08-13-wl-shook.md: the wl-shook board outline,
+of docs/superpowers/plans/2026-08-13-wl-shook.md: the wl-xshook board outline,
 every footprint placed per hardware/shook/floorplan.md, the four captive-bolt mounting
 holes, and every pad's net assigned directly from the schematic's own exported netlist.
 
@@ -7,7 +7,7 @@ holes, and every pad's net assigned directly from the schematic's own exported n
 places. It does not route. Task 9's design review cannot be signed off yet (checklist row
 11 needs a physical ADXL354C in hand to confirm pin-1 handedness, and none has been
 ordered) -- but that sign-off gates INTERACTIVE ROUTING, not placement: everything this
-file produces is mechanically regenerable from wl_shook/geometry.py and the four already-
+file produces is mechanically regenerable from wl_xshook/geometry.py and the four already-
 committed, already-ERC-clean sheet generators, so a mirrored footprint costs one
 regenerate, not a rework. Hand-routing is not regenerable, which is why the gate sits at
 Step 4 (a person, in pcbnew) and not here. Do not add copper (`segment`/`via`/`arc`
@@ -61,7 +61,7 @@ avoids a FIXED point placed outside it (a mounting hole, or U5) -- those are pla
 individually, and the self_check() collision pass below is what actually confirms nothing
 drifted into one.
 
-THE ONE COLLISION THIS BOARD IS SUPPOSED TO HAVE -- BOLT_XY_MM[0] (wl_shook/geometry.py)
+THE ONE COLLISION THIS BOARD IS SUPPOSED TO HAVE -- BOLT_XY_MM[0] (wl_xshook/geometry.py)
 is, by construction (see that module's own docstring and floorplan.md's "Why the bolt sits
 where the sensor is"), the SAME point as ACC_XY_MM. A captive-bolt clearance hole and an
 8.4 x 8.4mm LCC-14 courtyard centred on the identical (X, Y) necessarily overlap in a 2D
@@ -132,10 +132,10 @@ import gen_shook_detector as _detector  # noqa: E402
 import gen_shook_indicators as _indicators  # noqa: E402
 from silk_labels import place_labels, read_geometry  # noqa: E402
 import silk_art  # noqa: E402
-from gen_wl_shook_lib import ADXL354_LEFT, ADXL354_RIGHT  # noqa: E402
+from gen_wl_xshook_lib import ADXL354_LEFT, ADXL354_RIGHT  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from wl_shook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM, WALL_MM  # noqa: E402
+from wl_xshook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM, WALL_MM  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "shook"
 PCB_PATH = OUT / "shook.kicad_pcb"
@@ -402,13 +402,13 @@ AVATAR_SCALE = 0.15
 AVATAR_AT = (68.75, 30.0)
 AVATAR_TOL_MM = 0.005           # chord error of the flattened curves on the board
 AVATAR_CLEAR_UNITS = 22         # BRAND.md section 1: clear space = one item diameter d
-CAPTION = ("Westerberg Lab", "westerberglab.be", "wl-shook")
+CAPTION = ("Westerberg Lab", "westerberglab.be", "wl-xshook")
 CAPTION_SIZE = 1.2
 CAPTION_PITCH = 2.0
 CAPTION_TOP = 39.0
 # A caption line's width is at most this many CAPTION_SIZEs per character. pcbnew's own
 # bounding boxes at 1.2 mm (KiCad 10's PCB_TEXT, fab-prep Task 4): "Westerberg Lab" 14.13 mm,
-# "westerberglab.be" 15.44, "wl-shook" 8.87 -- 0.84, 0.80 and 0.92 per character per mm with
+# "westerberglab.be" 15.44, "wl-xshook" 9.84 -- 0.84, 0.80 and 0.91 per character per mm with
 # the stroke included; 1.0 bounds all three.
 CAPTION_CHAR_W = 1.0
 
@@ -547,7 +547,7 @@ assert WALL_MM == 3.0, "region margins below are hand-tuned to WALL_MM=3.0; re-c
 #: tests/test_enclosure.py::test_sensor_shelf_start_still_clears_the_grown_boss now checks
 #: it directly, importing this constant and BOSS_D_MM independently, without either one
 #: moving from where it already lives (BOSS_D_MM staying in enclosure/gen_enclosure.py
-#: rather than joining wl_shook.geometry was reviewed and reaffirmed at Task 12c/fix round
+#: rather than joining wl_xshook.geometry was reviewed and reaffirmed at Task 12c/fix round
 #: 1 -- see that constant's own comment).
 SENSOR_SHELF_Y0_MM = 25.0
 
@@ -740,7 +740,7 @@ def enclosure_sensor_geometry() -> SensorBand:
     """The pillar and the boss as enclosure/gen_enclosure.py builds them -- read from that
     file's own source the way part_heights_mm() reads PART_HEIGHTS_MM (importing it would
     import build123d), never restated here. Only the constants named in _SENSOR_BAND_NAMES
-    and the two functions in _SENSOR_BAND_FUNCS run, with wl_shook.geometry's ACC_XY_MM and
+    and the two functions in _SENSOR_BAND_FUNCS run, with wl_xshook.geometry's ACC_XY_MM and
     BOLT_XY_MM, which they import there too. tests/test_placement.py::
     test_the_sensor_band_model_reads_the_enclosures_own_geometry checks the result against
     the enclosure module itself."""
@@ -1368,7 +1368,7 @@ def shelf_fill(lay_fn, footprints, items, x0, y0, max_w, pad=1.2, obstacles=(), 
 
     `obstacles`: absolute-board-coordinate keep-out boxes (x0, y0, x1, y1), e.g. a
     mounting hole that happens to fall inside this region -- BOLT_XY_MM's own four points
-    were fixed by wl_shook/geometry.py before this floorplan existed (only the first is
+    were fixed by wl_xshook/geometry.py before this floorplan existed (only the first is
     required to sit at the sensor; the other three land wherever a roughly-rectangular
     spread puts them), so three of the four DO land inside a populated region rather than
     in a gap between them. Before placing an item, if its candidate box would overlap any
@@ -1647,7 +1647,7 @@ def self_check(b: Board, footprints: dict, sensor_ref: str, hole_refs: list[str]
 
     assert expected in {frozenset(c) for c in collisions}, (
         "the expected sensor/bolt overlap was not found -- did U5 or the first mounting "
-        "hole move off ACC_XY_MM/BOLT_XY_MM[0]? If so wl_shook/geometry.py's own "
+        "hole move off ACC_XY_MM/BOLT_XY_MM[0]? If so wl_xshook/geometry.py's own "
         "invariant (tests/test_geometry.py) is what should have caught it first."
     )
     assert not unexpected, f"{len(unexpected)} unexpected courtyard collision(s), see above"
@@ -2426,7 +2426,7 @@ def main() -> int:
     u5_pads = [pos for (ref, _pad), pos in placed.items() if ref == u_sensor]
     # OUTCOME check, independent of how the fix that makes it pass actually works: until
     # task-10 fix round 1 (2026-08-13/14, task-10-report.md), ADXL354_LCC14.kicad_mod
-    # (hardware/lib/wl-shook.pretty/, gen_wl_shook_footprints.py) encoded its Reference/
+    # (hardware/lib/wl-xshook.pretty/, gen_wl_xshook_footprints.py) encoded its Reference/
     # Value using the LEGACY `(fp_text reference "REF**" ...)` form, which kicad_pcb.py's
     # own Board.place() does not filter out of a library footprint (`_DROP_TAGS` has no
     # `fp_text` entry, only `"property"`) -- so the stale text survived placement sitting
@@ -2435,7 +2435,7 @@ def main() -> int:
     # read_placed_pads() identifies a footprint by its `(property "Reference" ...)` text,
     # it found U5's instance keyed under "REF**" instead of "U5": this exact list came
     # back empty even though all 14 pads were present and correctly netted in the file.
-    # gen_wl_shook_footprints.py now emits the modern `property` form instead (matching
+    # gen_wl_xshook_footprints.py now emits the modern `property` form instead (matching
     # every stock footprint this board places, and MountingHole:MountingHole_2.2mm_M2),
     # which lets Board.place()'s existing `_DROP_TAGS` drop the stale placeholder itself
     # -- fixed at the root, not patched here. This check stays regardless: it verifies

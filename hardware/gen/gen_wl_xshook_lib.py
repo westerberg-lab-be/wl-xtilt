@@ -1,4 +1,4 @@
-"""Generator for hardware/lib/wl-shook.kicad_sym -- the custom symbols this design needs
+"""Generator for hardware/lib/wl-xshook.kicad_sym -- the custom symbols this design needs
 that aren't in any KiCad stock library. Task 3 (docs/superpowers/plans/
 2026-08-13-wl-shook.md) confirmed by grepping every .kicad_sym under the KiCad 10.0.5
 install for "ADXL35" (zero matches) that the ADXL354 has no stock symbol, unlike the BNC
@@ -23,7 +23,7 @@ the full reasoning (a BOM/reproducibility ruling, not a defect in DIO5508's own 
 Hand-designed from scratch (no stock symbol to extract from), following the same low-level
 format hardware/gen/kicad_sch.py's extract_symbol()/unit_pins() expect to read back (see
 hardware/README.md's gotchas 1-2): the symbol is written BARE (`(symbol "ADXL354" ...)`, no
-library prefix -- extract_symbol() adds "wl-shook:" at read time), with child unit
+library prefix -- extract_symbol() adds "wl-xshook:" at read time), with child unit
 sub-symbols named "ADXL354_0_1" (graphics) and "ADXL354_1_1" (pins), also bare. Modelled
 directly on ../wl-sync/hardware/gen/gen_wl_sync_lib.py's build_ic_symbol() (its TPS7A4901/
 TPS7A3001 entries are the closest precedent: a real IC with a real per-pin electrical type,
@@ -47,7 +47,7 @@ reasoning recorded once, per pin group, rather than asserted silently:
     counterparts -> "power_in" (something else on the sheet must drive them).
   - V1P8DIG, V1P8ANA: per part-selection.md Sec.2.6, "internally regulated from VSUPPLY, OR
     externally supplied if VSUPPLY is tied to VSS" -- genuinely bidirectional by board
-    configuration. This design's own architecture (spec, wl-shook design doc) uses VSUPPLY
+    configuration. This design's own architecture (spec, wl-xshook design doc) uses VSUPPLY
     as the real input with the internal LDOs active (the simpler, default application), so
     these two act as regulated OUTPUTS in that mode -> "power_out". Task 5 (frontend sheet,
     which actually wires this part) should revisit this pairing if it ends up tying VSUPPLY
@@ -61,7 +61,7 @@ Task 5 inherits reasoned choices instead of an unexplained etype table.
 Symbol layout groups pins by function for schematic readability (left column: supplies/
 grounds; right column: control inputs + analog outputs), NOT by physical package side --
 schematic pin placement is a free readability choice; the physical package side each pin
-sits on is fixed instead in hardware/gen/gen_wl_shook_footprints.py's PIN_POSITIONS table
+sits on is fixed instead in hardware/gen/gen_wl_xshook_footprints.py's PIN_POSITIONS table
 (the only place physical position matters).
 """
 from __future__ import annotations
@@ -72,10 +72,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kicad_sch import unit_pins  # noqa: E402  -- self-check reuses this
 
-OUT = Path(__file__).resolve().parent.parent / "lib" / "wl-shook.kicad_sym"
+OUT = Path(__file__).resolve().parent.parent / "lib" / "wl-xshook.kicad_sym"
 
 PITCH = 2.54    # vertical pin spacing on the SCHEMATIC symbol -- unrelated to the
-# FOOTPRINT's own 1.27mm land-pattern pitch (gen_wl_shook_footprints.py); matches every
+# FOOTPRINT's own 1.27mm land-pattern pitch (gen_wl_xshook_footprints.py); matches every
 # stock connector/IC symbol inspected in wl-sync's own gen_wl_sync_lib.py.
 PAD = 1.27      # margin from outermost pin to the body edge, ditto
 PIN_LEN = 3.81  # pin stub length, ditto
@@ -247,7 +247,7 @@ SYM_ADXL354 = build_ic_symbol(
     "to VSS instead to supply 1.8V externally (part-selection.md Sec.2.6/2.8).",
     "accelerometer MEMS analog ADXL354 3-axis LCC castellated",
     "https://www.analog.com/media/en/technical-documentation/data-sheets/adxl354_adxl355.pdf",
-    "wl-shook:ADXL354_LCC14",
+    "wl-xshook:ADXL354_LCC14",
     ADXL354_LEFT, ADXL354_RIGHT,
 )
 

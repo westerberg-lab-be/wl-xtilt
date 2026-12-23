@@ -1,6 +1,6 @@
-"""Generator for hardware/lib/wl-shook.pretty/ADXL354_LCC14.kicad_mod -- the one custom
+"""Generator for hardware/lib/wl-xshook.pretty/ADXL354_LCC14.kicad_mod -- the one custom
 footprint this design needs that isn't in any stock KiCad .pretty library (Task 3; see
-hardware/gen/gen_wl_shook_lib.py's module docstring for why exactly one symbol/footprint,
+hardware/gen/gen_wl_xshook_lib.py's module docstring for why exactly one symbol/footprint,
 not many).
 
 Written as raw .kicad_mod text (there is no stock footprint to extract from), following the
@@ -118,17 +118,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kicad_pcb import _find_balanced, _split_children, _child_tag  # noqa: E402
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "lib" / "wl-shook.pretty"
+OUT_DIR = Path(__file__).resolve().parent.parent / "lib" / "wl-xshook.pretty"
 
-#: 3D body for this footprint, built by gen_wl_shook_3dmodels.py from ADI's own E-14-1 package
+#: 3D body for this footprint, built by gen_wl_xshook_3dmodels.py from ADI's own E-14-1 package
 #: drawing. `${KIPRJMOD}` is hardware/shook/ (the KiCad project directory), so this resolves to
-#: hardware/lib/wl-shook.3dshapes/ -- the same `${KIPRJMOD}/../lib/` convention
-#: hardware/shook/fp-lib-table already uses to reach wl-shook.pretty.
+#: hardware/lib/wl-xshook.3dshapes/ -- the same `${KIPRJMOD}/../lib/` convention
+#: hardware/shook/fp-lib-table already uses to reach wl-xshook.pretty.
 #:
 #: Referenced here rather than attached by hand in the PCB editor so it survives regeneration:
 #: `main()` rewrites this .kicad_mod from scratch every run, and anything added downstream of
 #: that would be silently discarded (the plan's Task 11 Step 3b asks for exactly this).
-MODEL_PATH = "${KIPRJMOD}/../lib/wl-shook.3dshapes/ADXL354_LCC14.step"
+MODEL_PATH = "${KIPRJMOD}/../lib/wl-xshook.3dshapes/ADXL354_LCC14.step"
 
 # -- geometry constants (see module docstring for full derivation/sourcing) -----------
 PAD_LONG = 1.8
@@ -376,7 +376,7 @@ def fp_model(path: str) -> str:
     * `(model ...)` comes AFTER `(embedded_fonts no)`, not up with the graphics. That is where
       the stock footprint puts it; `assemble()` places it accordingly.
     * The path uses `${KIPRJMOD}`, matching how `hardware/shook/fp-lib-table` already points at
-      this project's own `wl-shook.pretty`. `${KICAD10_3DMODEL_DIR}` would be wrong -- that
+      this project's own `wl-xshook.pretty`. `${KICAD10_3DMODEL_DIR}` would be wrong -- that
       resolves inside KiCad's own installed libraries, not this repository, and a model path
       that does not resolve renders as nothing at all, which is indistinguishable from the
       missing-model state this is meant to fix.
@@ -403,7 +403,7 @@ def assemble(
     return (
         f'(footprint "{modname}"\n'
         f"\t(version 20241229)\n"
-        f'\t(generator "wl-shook-gen")\n'
+        f'\t(generator "wl-xshook-gen")\n'
         f'\t(generator_version "10.0")\n'
         f'\t(layer "F.Cu")\n'
         f'\t(descr "{descr}")\n'
@@ -571,9 +571,9 @@ def build_eg1218() -> str:
         "switch slide SPDT E-Switch EG1218",
         els,
         attr="through_hole",
-        # Built by gen_wl_shook_3dmodels.build_eg1218() from the same drawing (NP-F power
+        # Built by gen_wl_xshook_3dmodels.build_eg1218() from the same drawing (NP-F power
         # Task 6: the footprint was the board's only real component without a 3D body).
-        model="${KIPRJMOD}/../lib/wl-shook.3dshapes/SW_Slide_SPDT_E-Switch_EG1218.step",
+        model="${KIPRJMOD}/../lib/wl-xshook.3dshapes/SW_Slide_SPDT_E-Switch_EG1218.step",
     )
 
 
@@ -690,8 +690,8 @@ def build_b32529() -> str:
         "C Rect film radial pin pitch 5.00mm TDK B32529",
         els,
         attr="through_hole",
-        # Built by gen_wl_shook_3dmodels.build_b32529() from the same maxima.
-        model="${KIPRJMOD}/../lib/wl-shook.3dshapes/" + B32529_NAME + ".step",
+        # Built by gen_wl_xshook_3dmodels.build_b32529() from the same maxima.
+        model="${KIPRJMOD}/../lib/wl-xshook.3dshapes/" + B32529_NAME + ".step",
     )
 
 

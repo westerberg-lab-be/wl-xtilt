@@ -1,4 +1,4 @@
-* wl-shook swap_step bench -- TEMPLATE. run.py fills every placeholder and writes the result to
+* wl-xshook swap_step bench -- TEMPLATE. run.py fills every placeholder and writes the result to
 * hardware/spice/out/; never edit a generated copy. SIMULATED, NOT MEASURED.
 *
 * Covers: the signal chain under the swap. +5V5, +3V0REF and SWAP are not modelled here: they

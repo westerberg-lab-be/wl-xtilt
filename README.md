@@ -1,9 +1,11 @@
-# wl-shook
+# wl-xshook
 
 **A battery-powered box that bolts to a nonhuman-primate recording chair, measures how much the
 chair is moving, and emits that as one analog voltage on a BNC.** All-analog signal chain — no
 microcontroller, no firmware, no digital output of any kind. It answers one question
 continuously: *is the animal shaking the chair?*
+
+It was named `wl-shook` until 2026-12-23; dated documents still use that name.
 
 This is the custom accelerometer named in `wl-sync`'s own breakout-board design as "custom
 device, single analog out." [`docs/interface-note.md`](docs/interface-note.md) is the answer to
@@ -81,7 +83,7 @@ power design in the NP-F spec.
 |---|---|
 | `hardware/` | KiCad project and the Python generators that produce it — see [`hardware/README.md`](hardware/README.md) |
 | `enclosure/` | The parametric Form 4B enclosure generator — see [`enclosure/README.md`](enclosure/README.md) |
-| `wl_shook/` | Volts → g RMS conversion, from this project's own calibration constants |
+| `wl_xshook/` | Volts → g RMS conversion, from this project's own calibration constants |
 | `docs/superpowers/specs/` | The design spec — authoritative for every electrical and mechanical fact |
 | `docs/superpowers/plans/` | The implementation plan this project was built from |
 | `docs/interface-note.md` | What this device owes `wl-xhub` and `wl-sync`, and the `wl-works` checklist handoff |
@@ -93,8 +95,8 @@ Everything under `hardware/` is generated from Python, not hand-drawn. See
 "gotchas" section worth reading before touching any of it — short version:
 
 ```bash
-python3 hardware/gen/gen_wl_shook_lib.py
-python3 hardware/gen/gen_wl_shook_footprints.py
+python3 hardware/gen/gen_wl_xshook_lib.py
+python3 hardware/gen/gen_wl_xshook_footprints.py
 python3 hardware/gen/gen_shook.py
 python3 hardware/gen/gen_shook_power.py
 python3 hardware/gen/gen_shook_frontend.py

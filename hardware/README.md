@@ -1,6 +1,6 @@
-# wl-shook hardware
+# wl-xshook hardware
 
-KiCad sources and generators for the wl-shook board: a battery-powered, chair-mounted box that
+KiCad sources and generators for the wl-xshook board: a battery-powered, chair-mounted box that
 measures total motion energy and emits it as one analog voltage on a BNC.
 
 Full design rationale — the signal chain, the combiner mathematics, the power and isolation
@@ -14,13 +14,13 @@ rather than restating its reasoning.
 ## Layout
 
 - **`hardware/gen/`** — Python generators emitting `.kicad_sch`/`.kicad_pcb` files. Holds the
-  vendored framework (`kicad_sch.py`, `kicad_pcb.py`) plus, as of Task 3, `gen_wl_shook_lib.py`
-  (the `ADXL354` symbol), `gen_wl_shook_footprints.py` (the `ADXL354_LCC14` footprint) and
+  vendored framework (`kicad_sch.py`, `kicad_pcb.py`) plus, as of Task 3, `gen_wl_xshook_lib.py`
+  (the `ADXL354` symbol), `gen_wl_xshook_footprints.py` (the `ADXL354_LCC14` footprint) and
   `gen_shook.py` (the root sheet). Each child sheet's own generator (`gen_shook_<sheet>.py` —
   see the plan) belongs to that sheet's own task (4-7) and doesn't exist yet, nor does
   `gen_shook_pcb.py` (a later layout task).
 - **`hardware/lib/`** — this project's own symbols and footprints for parts KiCad doesn't ship:
-  `wl-shook.kicad_sym` (one symbol, `ADXL354`) and `wl-shook.pretty/` (one footprint,
+  `wl-xshook.kicad_sym` (one symbol, `ADXL354`) and `wl-xshook.pretty/` (one footprint,
   `ADXL354_LCC14`), both created by Task 3 — see "Custom symbol and footprint" below for the
   sourcing/derivation record.
 - **`hardware/shook/`** — the KiCad project. Holds `sym-lib-table`, `fp-lib-table`,
@@ -43,17 +43,17 @@ circuit off of.
   KiCad libraries this design draws parts from: `Device`, `Amplifier_Operational`, `Connector`,
   `Connector_Generic`, `Sensor_Motion`, `Diode`, `Switch`, `Regulator_Linear`, `power`. Extend
   it, don't replace it, if a later sheet needs a stock library not yet listed.
-- **`hardware/shook/sym-lib-table`** — the same nine libraries, plus a `wl-shook` entry (`uri`
-  relative to `${KIPRJMOD}`, pointing back up to `hardware/lib/wl-shook.kicad_sym`) for this
+- **`hardware/shook/sym-lib-table`** — the same nine libraries, plus a `wl-xshook` entry (`uri`
+  relative to `${KIPRJMOD}`, pointing back up to `hardware/lib/wl-xshook.kicad_sym`) for this
   project's own custom symbols, drawn by Task 3.
 - **`hardware/shook/fp-lib-table`** — the footprint-side equivalent: `Resistor_SMD`,
   `Capacitor_SMD`, `Diode_SMD`, `Package_SO` (SOIC/TSSOP, the finest pitch the BOM allows),
   `Package_TO_SOT_SMD` (regulators and the precision reference), `Connector_Coaxial` (the BNC
   output), `Connector_USB` (the USB-C charge port, removed with NP-F power on 2026-12-06 — no
-  footprint on the board uses it now), plus a `wl-shook` entry for this project's
+  footprint on the board uses it now), plus a `wl-xshook` entry for this project's
   own footprints (the ADXL354C's castellated LCC, at minimum). Extend it the same way, as later
   sheets place parts in package families not yet listed here.
-- **`hardware/lib/wl-shook.kicad_sym`** and **`hardware/lib/wl-shook.pretty/`** — this project's
+- **`hardware/lib/wl-xshook.kicad_sym`** and **`hardware/lib/wl-xshook.pretty/`** — this project's
   own symbols and footprints for parts KiCad doesn't ship. Task 3 created both, starting from
   nothing rather than a stub: one symbol (`ADXL354`, 14 pins) and one footprint
   (`ADXL354_LCC14`, 14 castellated-LCC land-pattern pads) — see "Custom symbol and footprint"
@@ -71,8 +71,8 @@ circuit off of.
 
 ## Custom symbol and footprint: ADXL354 / ADXL354_LCC14
 
-One symbol (`ADXL354`, `hardware/gen/gen_wl_shook_lib.py`) and one footprint
-(`ADXL354_LCC14`, `hardware/gen/gen_wl_shook_footprints.py`), both in `hardware/lib/wl-shook.*`.
+One symbol (`ADXL354`, `hardware/gen/gen_wl_xshook_lib.py`) and one footprint
+(`ADXL354_LCC14`, `hardware/gen/gen_wl_xshook_footprints.py`), both in `hardware/lib/wl-xshook.*`.
 **`hardware/part-selection.md` §2 is the authoritative source for every ADXL354 body/pin
 dimension** — package identity, body size, terminal count/pitch/width, the full 14-pin name
 table, and Figure 80's raw pad size/envelope numbers — and is not duplicated here. This section
@@ -105,7 +105,7 @@ side).
 0.70mm) are all reproduced exactly, or to the datasheet's own 1-decimal rounding, by one
 consistent `SUBPITCH`/`INNER` pair — that's what makes this a derivation rather than a fit to
 one number with the others left unchecked. Full working (with pixel/figure cross-references) is
-in `gen_wl_shook_footprints.py`'s own module docstring; `PIN_POSITIONS` in that file is the
+in `gen_wl_xshook_footprints.py`'s own module docstring; `PIN_POSITIONS` in that file is the
 resulting pin-number-to-physical-position table, checked by that generator's own `self_check()`
 against every placed pad's parsed position before the file is written.
 
@@ -191,7 +191,7 @@ to move, and it must be re-run through `kicad-cli pcb drc` and `tests/test_enclo
 
 #### It is now enforced, not just documented
 
-`check_against_adi_eval_boards()` in `gen_wl_shook_footprints.py` asserts `PIN_POSITIONS` against
+`check_against_adi_eval_boards()` in `gen_wl_xshook_footprints.py` asserts `PIN_POSITIONS` against
 (1)'s coordinates on every regeneration, and `tests/test_footprint.py` asserts it in the suite
 with five committed negative controls — including the full mirror and the specific *wrong*
 partial mirror described below. Before this, nothing in the project could have caught either.
@@ -295,8 +295,8 @@ mathematics, and the calibration procedure are in spec §3, §4 and §8 — not 
 ```bash
 # Custom symbol, custom footprint, root sheet (in this order -- gen_shook.py doesn't depend on
 # the other two, but this is the order the plan's Task 3 brief specifies)
-python3 hardware/gen/gen_wl_shook_lib.py
-python3 hardware/gen/gen_wl_shook_footprints.py
+python3 hardware/gen/gen_wl_xshook_lib.py
+python3 hardware/gen/gen_wl_xshook_footprints.py
 python3 hardware/gen/gen_shook.py
 
 # Bring the generated schematic to the current file format, then check it

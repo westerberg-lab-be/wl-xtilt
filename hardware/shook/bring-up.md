@@ -1,4 +1,4 @@
-# wl-shook: bringing up the first board
+# wl-xshook: bringing up the first board
 
 Written 2026-12-07 (fab-prep Task 7), before any board exists. This is the order in which the
 first assembled board is powered, one section at a time, from a current-limited bench supply

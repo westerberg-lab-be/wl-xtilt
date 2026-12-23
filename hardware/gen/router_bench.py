@@ -107,7 +107,7 @@ def run(strategy: M.Strategy, out_dir: Path) -> dict:
     out = S.inject_copper(text, router, net_codes, 96.0, 66.0)
     board_path.write_text(out)
     subprocess.run([KICAD_PY, str(Path(__file__).parent / "fill_zones.py")],
-                   env={**__import__("os").environ, "WL_SHOOK_BOARD": str(board_path)},
+                   env={**__import__("os").environ, "WL_XSHOOK_BOARD": str(board_path)},
                    capture_output=True)
 
     # DRC reads its rules from the PROJECT file next to the board, and its footprint

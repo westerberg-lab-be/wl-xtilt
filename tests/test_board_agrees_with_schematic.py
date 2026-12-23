@@ -26,7 +26,7 @@ BOARD = REPO_ROOT / "hardware" / "shook" / "shook.kicad_pcb"
 
 #: Board-only footprints, excluded from the comparison BY DESIGN rather than by accident.
 #: The four M2 captive-bolt clearance holes are mechanical: `gen_shook_pcb.py` places them
-#: from `wl_shook/geometry.py`'s `BOLT_XY_MM`, no symbol exists for them in any sheet, and
+#: from `wl_xshook/geometry.py`'s `BOLT_XY_MM`, no symbol exists for them in any sheet, and
 #: `hardware/shook/shook.net` contains no `H*` reference at all (checked, not assumed). A
 #: comparison that did not exclude them would report four permanent
 #: `missing-from-schematic` orphans and would therefore have to be asserted non-empty --

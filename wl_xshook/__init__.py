@@ -1,4 +1,4 @@
-from wl_shook.convert import (
+from wl_xshook.convert import (
     ISOTROPY_UNCERTAINTY,
     Calibration,
     device_live,

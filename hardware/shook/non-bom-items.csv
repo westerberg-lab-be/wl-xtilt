@@ -1,4 +1,4 @@
-"# Non-BOM items for wl-shook -- accessories `shook-bom.csv` structurally cannot carry."
+"# Non-BOM items for wl-xshook -- accessories `shook-bom.csv` structurally cannot carry."
 "# `shook-bom.csv` is exported from schematic symbol properties (kicad-cli sch export bom). Every"
 "# row here is something that is NOT a placed symbol and NEVER appears in the netlist -- a shunt,"
 "# a mating cable-side connector half, a fabrication accessory -- so there is no schematic part"

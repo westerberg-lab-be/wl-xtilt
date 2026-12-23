@@ -76,7 +76,7 @@
 #   row 17  "Minimum weld ring (outer layer)", 35um: via ">=5mil" (0.127), component ">=10mil"
 #           (0.254) -- the Standard table's 0.15 governs vias. For component holes the check
 #           holds JLCPCB's recommended 0.20. ENGINEERING-REVIEW ITEM for PCBWay: two parts'
-#           rings are under the Advanced 0.254 -- the power switch (E-Switch EG1218, wl-shook
+#           rings are under the Advanced 0.254 -- the power switch (E-Switch EG1218, wl-xshook
 #           footprint: 1.40 mm pads on 0.90 mm holes, 0.250 mm ring) and the NP-F pack
 #           connector (JST PH S2B-PH-K: 0.225 mm ring). Task 7's quote notes carry it.
 #   row 19  "Line to board edge distance", CNC milling "0.25mm" -> edge 0.25, stricter than
@@ -94,7 +94,7 @@
 #   S=$(mktemp -d); mkdir "$S"/shook
 #   cp hardware/shook/shook.kicad_pcb hardware/shook/shook.kicad_pro \
 #      hardware/shook/fp-lib-table hardware/shook/sym-lib-table "$S"/shook/
-#   cp -R hardware/lib "$S"/lib     # fp-lib-table finds wl-shook.pretty at ${KIPRJMOD}/../lib;
+#   cp -R hardware/lib "$S"/lib     # fp-lib-table finds wl-xshook.pretty at ${KIPRJMOD}/../lib;
 #                                   # without it DRC adds 3 lib_footprint_issues (U5, SW1, R5)
 #   cp hardware/shook/fab/fab-dfm.kicad_dru "$S"/shook/shook.kicad_dru  # the board has no
 #                                                     # .kicad_dru of its own: this is all of it

@@ -1,6 +1,6 @@
 # Lessons for future hardware projects
 
-**Written 2026-08-15, from `wl-shook`** — a battery-powered 3-axis accelerometer box: analog
+**Written 2026-08-15, from `wl-xshook`** — a battery-powered 3-axis accelerometer box: analog
 signal chain, no MCU, custom LCC footprint, 129 components, 96×66 mm two-layer board,
 generated-from-Python KiCad sources, printed enclosure.
 

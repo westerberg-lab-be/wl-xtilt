@@ -1,4 +1,4 @@
-# wl-shook procurement check
+# wl-xshook procurement check
 
 **Created 2026-08-15.** The plan's Task 0 Step 4 called for this file and it was never produced;
 `design-review.md` §4 named its absence as "the single largest open item this sign-off carries

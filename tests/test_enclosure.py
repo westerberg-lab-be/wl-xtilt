@@ -29,7 +29,7 @@ from enclosure.gen_enclosure import (  # noqa: E402
     boss_centres,
     sensor_clamp_centre,
 )
-from wl_shook.geometry import (  # noqa: E402
+from wl_xshook.geometry import (  # noqa: E402
     ACC_XY_MM,
     BOARD_OUTLINE_MM,
     BOARD_THICKNESS_MM,
@@ -804,7 +804,7 @@ def test_fat_stage_clears_every_real_neighbour():
 # this round (BOSS_D_MM=11.5) with nothing but a prose comment in each file keeping them
 # apart -- and one of those comments had already gone stale once before (see
 # enclosure/README.md's "Also fixed: the stale footnote"). BOSS_D_MM stays here rather than
-# moving to wl_shook.geometry (see its own comment, and wl_shook/geometry.py's, for why) --
+# moving to wl_xshook.geometry (see its own comment, and wl_xshook/geometry.py's, for why) --
 # this is a coupling CHECK between two already-existing constants, not a relocation of
 # either one.
 # ---------------------------------------------------------------------------------------

@@ -30,10 +30,10 @@ from pathlib import Path
 
 import os
 
-#: Defaults to the project board; `WL_SHOOK_BOARD` overrides it so the strategy benchmark can
+#: Defaults to the project board; `WL_XSHOOK_BOARD` overrides it so the strategy benchmark can
 #: fill each candidate board without touching the committed one.
 BOARD = Path(os.environ.get(
-    "WL_SHOOK_BOARD",
+    "WL_XSHOOK_BOARD",
     Path(__file__).resolve().parent.parent / "shook" / "shook.kicad_pcb"))
 
 

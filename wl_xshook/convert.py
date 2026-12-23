@@ -1,4 +1,4 @@
-"""Convert a recorded wl-shook voltage back into acceleration.
+"""Convert a recorded wl-xshook voltage back into acceleration.
 
 The device emits `Vout = pedestal + span * f * (a_rms / FS)`, where `a_rms` is the
 true vector RMS over the averaging window and `f` is the combiner's normalised

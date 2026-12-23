@@ -1,4 +1,4 @@
-"""Generator for hardware/shook/shook.kicad_sch -- the root sheet of the wl-shook board
+"""Generator for hardware/shook/shook.kicad_sch -- the root sheet of the wl-xshook board
 (docs/superpowers/plans/2026-08-13-wl-shook.md, Task 3). Places the four hierarchical sheet
 symbols the plan's file-structure table names (hardware/shook/sheets/<name>.kicad_sch, one
 per functional block) and nothing else: no components, no nets, no lib_symbols. Tasks 4-7

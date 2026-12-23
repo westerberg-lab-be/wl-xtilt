@@ -88,7 +88,7 @@ def _ref(rng, n: int) -> np.ndarray:
 def deck(d: R.Design, n: int, seed: int) -> tuple[str, dict]:
     """The ngspice deck, and the per-copy offsets applied after the .dc (VIO, hysteresis...)."""
     rng = np.random.default_rng(seed)
-    L = ["* wl-shook threshold Monte Carlo (fab-prep Task 9) -- SIMULATED, NOT MEASURED",
+    L = ["* wl-xshook threshold Monte Carlo (fab-prep Task 9) -- SIMULATED, NOT MEASURED",
          "Vs sweep 0 0"]
     post: dict[str, np.ndarray] = {}
     # gauge1

@@ -219,7 +219,7 @@ def test_accelerometer_runs_from_the_precision_reference_not_the_rail():
     # designator, since ref_start seeding from sibling sheets makes the exact "U#"
     # assigned to it a moving target across regenerations) and checks its three
     # supply-domain pads by pin NUMBER (VSUPPLY=11, VDDIO=5, STBY=7 -- from
-    # hardware/gen/gen_wl_shook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table) land on
+    # hardware/gen/gen_wl_xshook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table) land on
     # +3V0REF specifically, not just that the net exists somewhere in the design.
     _ensure_netlist()
     values = parse_component_values(NETLIST)
@@ -368,7 +368,7 @@ def test_battery_gauge_nets_exist():
 # ---------------------------------------------------------------------------------------
 # Sourced pin numbers, not guessed: ADXL354 XOUT/YOUT/ZOUT = pins 12/13/14
 # (gen_shook_frontend.py's own _place_sensor() u_map, cross-checked against
-# gen_wl_shook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table -- the same source the
+# gen_wl_xshook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table -- the same source the
 # accelerometer test above already cites for VSUPPLY/VDDIO/STBY); LTC1966 VOUT = pin 5
 # (gen_shook_detector.py's own _place_rms_axis() u_map).
 _ADXL354_AXIS_PINS = ("12", "13", "14")
