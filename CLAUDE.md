@@ -75,3 +75,8 @@ a machine class needs, which `wl-*` names resolve to nothing — use a
 
 Its `docs/known-gaps.md` records what is known broken; `docs/superpowers/specs/`
 holds the design and the reasoning.
+
+<!-- claude-reflect: learned rules (saved from the band; edit freely) -->
+## Learned rules
+- Never enable via-in-pad together with all-vias-resin-filled-and-capped on PCBWay orders; they are mutually exclusive options.
+<!-- end claude-reflect -->
