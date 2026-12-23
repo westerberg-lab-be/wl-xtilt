@@ -130,9 +130,9 @@ One line each; the reasoning is where each points.
 - **`wl-juicer`, recording NP-F:** its `main` and `origin/wl-juicer-build` (`fab3534`, 2026-11-07) still give a 2S2P pack; only the **local, unpushed** `wl-juicer-build` (69 commits ahead of `origin/wl-juicer-build` as of 2026-12-06) takes two NP-F packs (§7.3). The item is that branch being pushed and reaching `main`. That same §7.3 cites this repository's interface note for the USB hazard; this plan had removed it from the note, and since 2026-12-06 (final review) the note states it again for ported packs ("Grounding with an NP-F pack").
 - **`wl-works`, the checklist line:** `wl-shook USB … DISCONNECTED` was handed over in this repository's interface note but has not been carried into any `wl-works` branch as of 2026-12-06 (`git grep -i -w wl-shook` over every ref finds nothing). When a pre-session checklist is written there, it should carry `wl-xshook pack … SWAP AT 1 BAR, BETWEEN TRIALS` (`docs/interface-note.md`), not the USB line. Not changed from here.
 - **Phase 3 Tasks 10 and 11** are done (fab-prep Tasks 1, 6 and 7).
-- **Before ordering, `hardware/shook/fab-look.md`** (fab-prep Task 7, 2026-12-07). In short: **`U12` (TLV7032DGKR) has no stock and no second source** — wait for TI (about 2027-06-07), hand-fit it, or buy it direct; the order **requires filled-and-capped vias** for the 78 in SMD pads (cost quoted only after PCBWay's review); **1 assembled of 5 is to be confirmed** with PCBWay, not assumed; ask for **rails and fiducials** (copper features within 3.5 mm of the edge: the planes at 0.5005 mm, pads at 0.755 mm; no fiducials on the board); **buy separately** the 10 shunts, 5 PHR-2 housings, 10 crimps and a JST PH crimp tool that no BOM carries, or ask PCBWay to fit the shunts (`fab/README.md` §1, §1.4); PCBWay's engineering review of the SW1/J1 rings and 23 same-net gaps; and the parts resting on approved alternates (`fab-look.md` §1).
+- **Before ordering, `hardware/shook/fab-look.md`** (fab-prep Task 7, 2026-12-07). In short: **`U12` is TLV7032QDGKRQ1 since 2026-12-23** (owner), because TLV7032DGKR had no stock: same package, pinout and electrical tables, 3,093 at DigiKey that day; the order **requires filled-and-capped vias** for the 78 in SMD pads (cost quoted only after PCBWay's review); **1 assembled of 5 is to be confirmed** with PCBWay, not assumed; ask for **rails and fiducials** (copper features within 3.5 mm of the edge: the planes at 0.5005 mm, pads at 0.755 mm; no fiducials on the board); **buy separately** the 10 shunts, 5 PHR-2 housings, 10 crimps and a JST PH crimp tool that no BOM carries, or ask PCBWay to fit the shunts (`fab/README.md` §1, §1.4); PCBWay's engineering review of the SW1/J1 rings and 23 same-net gaps; and the parts resting on approved alternates (`fab-look.md` §1).
 - **Holdover at end of life** (design-review row 20): 13.20 s at 10 mA from the REF30E-era worst-case cue (6.612 V; derived; 11.63 s until the 2026-12-12 rail change) at the LP2951's typical dropout; at the dropout's bound, 10.31 s with everything at 25 °C and ≥ 6.90 s over 0–70 °C (the −40 to 125 °C bound; conservative). Accepted on 2026-12-07 as "check on unit 1": `hardware/shook/bring-up.md` steps 4 and 12.
-- **`design-review.md` §7, the sign-off**, is a person's, and still unsigned.
+- **`design-review.md` §7, the sign-off**: signed by the owner on 2026-12-23. The PCBWay order is planned for January 2027; recheck stock on the day.
 - **Bench items on the first built unit** — the original spec's §8.2a, listed next.
 
 ## Bench items for the first built unit
@@ -281,10 +281,10 @@ reading a designator off silkscreen would not expect:
 
 ## Still open, and why
 
-- **`design-review.md` §7 is unsigned, deliberately.** Every row is evaluated, including the four
-  added during layout (13–16) and the seven added for NP-F power (18–24, each derived or
-  simulated). The signature is a person's; an agent ticking its own boxes would defeat the
-  instrument. Routing proceeded past this gate on the owner's explicit instruction.
+- **`design-review.md` §7 was signed by the owner on 2026-12-23**, clearing the board to order. Every
+  row is evaluated, including the four added during layout (13–16) and the seven added for NP-F
+  power (18–24, each derived or simulated). Routing had proceeded past this gate on the owner's
+  explicit instruction.
 - **Row 12, `+5V5` loop stability** — passes on analysis; no measurement exists. Task 14 check 10.
   Its input side changed with NP-F (the LDO now runs from the holdover bank through `SW1`, with a
   1 µF input capacitor added); the output-side analysis is unchanged.

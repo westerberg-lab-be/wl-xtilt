@@ -426,7 +426,7 @@ def _pack_schedule(sc: dict) -> tuple[bool, list[tuple[float, bool]]]:
 
 def _power_path(d: Design, sc: dict) -> tuple:
     _check_against_budget(d)
-    tlv, sw, ldo_ref = d.one("TLV7032DGKR"), d.one("TS12A12511DCNR"), d.one("LP2951ACM/NOPB")
+    tlv, sw, ldo_ref = d.one("TLV7032QDGKRQ1"), d.one("TS12A12511DCNR"), d.one("LP2951ACM/NOPB")
     ref30 = d.one("REF3030EAIDBZR")
     uv = d.one(B.PARTS["rail_fail_comparator"].mpn)
     ideal, fet, gate = d.one(B.PARTS["ideal_diode"].mpn), d.one(B.PARTS["ideal_diode_fet"].mpn), d.one(B.PARTS["power_gate"].mpn)

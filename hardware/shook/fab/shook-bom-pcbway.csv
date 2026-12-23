@@ -64,7 +64,7 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 63,1,U5,ADXL354CEZ,Analog Devices,"IC, ADXL354C",ADXL354_LCC14,SMD,No
 64,3,"U6,U10,U11",MCP6004-I/SL,Microchip,"IC, MCP6004-I/SL",SOIC-14_3.9x8.7mm_P1.27mm,SMD,No
 65,3,"U7,U8,U9",LTC1966CMS8#PBF,Analog Devices,"IC, LTC1966",MSOP-8_3x3mm_P0.65mm,SMD,No
-66,1,U12,TLV7032DGKR,Texas Instruments,"IC, TLV7032",VSSOP-8_3x3mm_P0.65mm,SMD,No
+66,1,U12,TLV7032QDGKRQ1,Texas Instruments,"IC, TLV7032 dual nanopower push-pull comparator, VSSOP-8 (DGK); this MPN or the approved alternate Texas Instruments TLV7032DGKR only",VSSOP-8_3x3mm_P0.65mm,SMD,Yes
 67,1,U13,TS12A12511DCNR,Texas Instruments,"IC, TS12A12511",SOT-23-8,SMD,No
 68,1,U14,TLV7041DBVR,Texas Instruments,"IC, TLV7041",SOT-23-5,SMD,No
 69,1,U15,LM339DR,Texas Instruments,"IC, LM339 quad comparator, SOIC-14, 0-70 C, VIO <= 5/9 mV, IIB <= 250/400 nA, IIO <= 50/150 nA (25 C / 0-70 C); this MPN or the approved alternate onsemi LM339DR2G only",SOIC-14_3.9x8.7mm_P1.27mm,SMD,Yes

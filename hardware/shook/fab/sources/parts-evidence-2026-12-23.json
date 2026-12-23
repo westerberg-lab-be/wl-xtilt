@@ -1,0 +1,85 @@
+{
+ "read": "2026-12-23",
+ "about": "Distributor evidence for the parts-map row changed on 2026-12-23 (owner-approved: U12, the pack-present and hold-timer comparator, from TLV7032DGKR, which had no stock, to its automotive-qualified version TLV7032QDGKRQ1; the old part stays as the approved alternate). Nothing here is measured. Same queries and layout as parts-evidence-2026-12-12.json: DigiKey Product Information API v4 productdetails, element14 Product Search API (www.newark.com, uk.farnell.com, exact MPN), where neither store lists either part.",
+ "parts": {
+  "TLV7032QDGKRQ1": {
+   "digikey": {
+    "mpn": "TLV7032QDGKRQ1",
+    "manufacturer": "Texas Instruments",
+    "status": "Active",
+    "description": "IC COMPARATOR 2CH 8-VSSOP",
+    "url": "https://www.digikey.com/en/products/detail/texas-instruments/TLV7032QDGKRQ1/15781493",
+    "datasheet": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=http%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Ftlv7032",
+    "parameters": {
+     "Type": "Standard (General Purpose)",
+     "Number of Elements": "2",
+     "Output Type": "Push-Pull, Rail-to-Rail",
+     "Voltage - Supply, Single/Dual (±)": "1.6V ~ 6.5V",
+     "Voltage - Input Offset (Max)": "8mV",
+     "Current - Input Bias (Max)": "5pA",
+     "Current - Output (Typ)": "29mA",
+     "Current - Quiescent (Max)": "750nA",
+     "CMRR, PSRR (Typ)": "73dB CMRR, 77dB PSRR",
+     "Propagation Delay (Max)": "3µs",
+     "Hysteresis": "25mV",
+     "Operating Temperature": "-40°C ~ 125°C",
+     "Grade": "Automotive",
+     "Qualification": "AEC-Q100",
+     "Package / Case": "8-TSSOP, 8-MSOP (0.118\", 3.00mm Width)",
+     "Mounting Type": "Surface Mount",
+     "Supplier Device Package": "8-VSSOP"
+    },
+    "quantity_available": 3093
+   },
+   "newark": [],
+   "farnell": []
+  },
+  "TLV7032DGKR": {
+   "digikey": {
+    "mpn": "TLV7032DGKR",
+    "manufacturer": "Texas Instruments",
+    "status": "Active",
+    "description": "IC COMPARATOR 2CH 8-VSSOP",
+    "url": "https://www.digikey.com/en/products/detail/texas-instruments/TLV7032DGKR/10715597",
+    "datasheet": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Ftlv7032",
+    "parameters": {
+     "Type": "Standard (General Purpose)",
+     "Number of Elements": "2",
+     "Output Type": "Push-Pull, Rail-to-Rail",
+     "Voltage - Supply, Single/Dual (±)": "1.6V ~ 6.5V, ±0.8V ~ 3.25V",
+     "Voltage - Input Offset (Max)": "8mV @ 5V",
+     "Current - Input Bias (Max)": "2pA",
+     "Current - Output (Typ)": "29mA @ 5V",
+     "Current - Quiescent (Max)": "900nA",
+     "CMRR, PSRR (Typ)": "73dB CMRR, 77dB PSRR",
+     "Propagation Delay (Max)": "3µs (Typ)",
+     "Hysteresis": "17mV",
+     "Operating Temperature": "-40°C ~ 125°C (TA)",
+     "Package / Case": "8-TSSOP, 8-MSOP (0.118\", 3.00mm Width)",
+     "Mounting Type": "Surface Mount",
+     "Supplier Device Package": "8-VSSOP"
+    }
+   },
+   "newark": [],
+   "farnell": [],
+   "digikey_page": {
+    "stock": "0",
+    "lead_time": "26 Weeks",
+    "note": "the API returned no QuantityAvailable; www.digikey.ca product page read 2026-12-23: In-Stock 0, 2,500 expected 17-Jun-2027"
+   }
+  }
+ },
+ "datasheets": {
+  "TLV7032QDGKRQ1": {
+   "maker": "Texas Instruments",
+   "title": "TLV703x-Q1 and TLV704x-Q1 Rail-to-Rail, Low-Power Comparators, SNOSDA5D",
+   "date": "February 2023",
+   "url": "https://www.ti.com/lit/ds/symlink/tlv7032-q1.pdf",
+   "sha256": "28f4ea36bb9f32b444b7713d2cf605868dae6b726c5b681abfdcedf12df0d6cf",
+   "read": "2026-12-23",
+   "figures": {
+    "compared with SLVSE13J (TLV7032)": "dual DGK pinout, supply 1.6-6.5 V, input and supply absolute maxima 7 V, and every row of the dual electrical and switching tables are the same; inputs are fault tolerant to 7 V with VCC = 0 V (7.4.1); the POR holds a push-pull output low (7.4)"
+   }
+  }
+ }
+}

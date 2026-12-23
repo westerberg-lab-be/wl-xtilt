@@ -409,7 +409,7 @@ and the silk. Pin 1 or the cathode is the mark to look for:
 - PCBWay's engineering review: the J1 and SW1 rings (§4), the 23 same-net gaps (§4.2), and
   the drill origin (§1.3).
 - Parts stock at the moment of ordering: `../fab-look.md` lists every part that is
-  unstocked, single-source or end-of-life, and **U12 (TLV7032DGKR) has no stock and no second
-  source**.
-- The owner's look (`../fab-look.md`) and the design-review sign-off (`../design-review.md`
-  §7), which is a person's.
+  unstocked, single-source or end-of-life. U12 is TLV7032QDGKRQ1 since 2026-12-23, because
+  TLV7032DGKR had no stock; DigiKey is its only stock read.
+- The owner's look (`../fab-look.md`). The design-review sign-off (`../design-review.md` §7)
+  was given on 2026-12-23.

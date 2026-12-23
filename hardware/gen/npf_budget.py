@@ -161,8 +161,11 @@ PARTS: dict[str, Part] = {
         "Replaces C&K JS202011CQN: C&K JS Series datasheet (Farnell-hosted copy 3296256, catalog "
         "p. I-49) Specifications, CONTACT RATING: 6 VDC @ 0.3A."),
     "marker_comparator": Part(
-        "marker_comparator", "TLV7032DGKR", "Texas Instruments", "Package_SO:VSSOP-8_3x3mm_P0.65mm",
-        "TI SLVSE13J (rev. Nov 2024): §5.3 VS 1.6-6.5 V; §5.9 (Dual) ICC 315/750 nA typ/max per "
+        "marker_comparator", "TLV7032QDGKRQ1", "Texas Instruments", "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+        "The -Q1 (AEC-Q100) version since 2026-12-23 (owner): TLV7032DGKR had no stock. TI SNOSDA5D "
+        "(Feb 2023) gives it the same dual DGK pinout, §6.3 supply range, §6.9/§6.10 tables and "
+        "§7.4.1 unpowered-input rating as SLVSE13J gives the TLV7032, whose sections are cited here "
+        "and below. TI SLVSE13J (rev. Nov 2024): §5.3 VS 1.6-6.5 V; §5.9 (Dual) ICC 315/750 nA typ/max per "
         "channel @ VS 1.8 V, VIO +/-8 mV max, VHYS 3/10/25 mV, VCM VEE..VCC+0.1 V, IB 2 pA typ, "
         "VOH 4.65 V min and VOL 350 mV max @ VS 5 V, IO 3 mA; §6.1 push-pull TLV703x; §6.4.1 "
         "inputs stay high-impedance up to 7 V with VCC = 0 V."),
@@ -214,8 +217,8 @@ NON_SWITCHING: dict[str, str] = {
         "from an 'internal analog controller' (Pin Functions, VIN); it drives a P-channel FET, "
         "whose gate needs pulling below the source, so no charge pump exists or is needed; "
         "quiescent 11 uA typ is independent of load."),
-    "TLV7032DGKR": (
-        "SLVSE13J §6.2 Functional Block Diagram: comparator, 'Bias' and 'Power-on-reset' only; "
+    "TLV7032QDGKRQ1": (
+        "SLVSE13J §6.2 (the same diagram: SNOSDA5D §7.2) Functional Block Diagram: comparator, 'Bias' and 'Power-on-reset' only; "
         "§6.1: 'consuming only 315nA' -- no oscillator."),
     "TLV7041DBVR": (
         "SLVSE13J §6.2 Functional Block Diagram (shared by TLV703x/TLV704x): comparator, 'Bias' "
@@ -315,7 +318,7 @@ LOAD_MA: dict[str, float] = {
     # readings a PNP pass device's beta allows).
     "LP2951ACM/NOPB": 0.140 + (14.0 - 0.140) * (10.0 - 0.1) / (100.0 - 0.1),
     # 2 channels x 750 nA (SLVSE13J §5.9; tabulated at VS 1.8 V only).
-    "TLV7032DGKR": 2 * 0.00075,
+    "TLV7032QDGKRQ1": 2 * 0.00075,
     # SCDS248E §6.7 ICC 1 uA max.
     "TS12A12511DCNR": 0.001,
     # SLVSE13J §5.7 (Single) ICC 900 nA max (tabulated at VS 1.8 V only).

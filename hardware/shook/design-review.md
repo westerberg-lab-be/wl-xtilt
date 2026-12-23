@@ -355,6 +355,11 @@ anything above; they're the honest state of the design as of this sign-off.
 
 ## 7. Sign-off
 
+**SIGNED 2026-12-23, cleared to order.** The owner gave each answer below in a Claude Code question
+dialog that day, after a summary of every line and of the main open risks; an agent entered them
+here. The sign-off covers the board of merge `73cbfa3` with `U12` as TLV7032QDGKRQ1 (approved in the
+same dialog; the board files do not change). The text from here to the table predates it.
+
 **Do not proceed to Task 10 (layout) without this section completed by a person**, per the plan's
 own explicit instruction.
 
@@ -369,12 +374,12 @@ open items 1 and 3–8 are carried forward and are *not* closed by signing.
 
 | Field | Value |
 |---|---|
-| Reviewer name | _____________________________ |
-| Date | _____________________________ |
-| Rows 1–10: reviewed and understood | ☐ Yes ☐ No — see notes |
-| Row 12: `+5V5` LDO loop stability. *Added 2026-08-15. Passes on analysis only — 0.33 µF of ceramic bypasses `R_esr` above 482 kHz, which should be well clear of the loop, but no loop measurement exists anywhere in this project. Signing this line acknowledges that it is gated on Task 14 bring-up check 10, not that stability has been demonstrated.* | ☐ Yes, understood as analysis-only ☐ No |
-| Row 11: pin-1 handedness. *Evidence is now in hand and reproducible — `EVAL-ADXL354Z` (`301-735` Rev.2) and `EVAL-ADXL355Z` (`301-736` Rev.2) IPC-D-356A exports, plus datasheet Figure 5's explicit "TOP VIEW" — all three agreeing that pin 1 is the top of the left 4-pad column, with Figure 80's dissent explained as a bottom-view marker pasted into a top-view drawing. Signing this line confirms you find that evidence sufficient; it is not a request to re-derive it.* | ☐ Yes, matches Figure 6 as implemented — **no mirror, this is what the evidence shows** ☐ No, mirror required (see row 11) ☐ Not yet reviewed |
-| §3's MSOP-8-vs-TSSOP reading confirmed as intended | ☐ Yes ☐ No |
-| §2's detector averaging-bank film-capacitor tolerance (5%, inferred by analogy, not independently sourced from `task-6-brief.md`) confirmed as intended — this value sets the averaging bank's 200 ms time constant, which must match across all three axes; if the inference is wrong, it will surface at Task 14 only as three disagreeing spin-test readings (the kind of symptom a reviewer would reasonably chase as a calibration problem, not a procurement one), and costs the same 4–6 week respin as any other undetected Global Constraint miss | ☐ Yes ☐ No |
-| Cleared to proceed. *Note the real sequence honestly rather than pretending otherwise: this was written as a gate **before** Task 10, but Task 10 (floorplan + placement) was executed while this section was still unsigned, so for placement the gate was retrospective. Nothing found since contradicts it — row 10 has now been re-checked against that placed board and passes, and row 11 resolved in favour of the footprint as already shipped — but the next irreversible step, **routing and fab output (Task 11)**, is the one this signature should actually precede, and no copper has been committed yet (the board is placed, 0 traces, 0 vias, 0 zones).* | ☐ Yes, cleared to route ☐ No — blocked on: _____________________________ |
-| Notes | |
+| Reviewer name | Jake Westerberg |
+| Date | 2026-12-23 |
+| Rows 1–10: reviewed and understood | ☑ Yes ☐ No — see notes |
+| Row 12: `+5V5` LDO loop stability. *Added 2026-08-15. Passes on analysis only — 0.33 µF of ceramic bypasses `R_esr` above 482 kHz, which should be well clear of the loop, but no loop measurement exists anywhere in this project. Signing this line acknowledges that it is gated on Task 14 bring-up check 10, not that stability has been demonstrated.* | ☑ Yes, understood as analysis-only ☐ No |
+| Row 11: pin-1 handedness. *Evidence is now in hand and reproducible — `EVAL-ADXL354Z` (`301-735` Rev.2) and `EVAL-ADXL355Z` (`301-736` Rev.2) IPC-D-356A exports, plus datasheet Figure 5's explicit "TOP VIEW" — all three agreeing that pin 1 is the top of the left 4-pad column, with Figure 80's dissent explained as a bottom-view marker pasted into a top-view drawing. Signing this line confirms you find that evidence sufficient; it is not a request to re-derive it.* | ☑ Yes, matches Figure 6 as implemented — **no mirror, this is what the evidence shows** ☐ No, mirror required (see row 11) ☐ Not yet reviewed |
+| §3's MSOP-8-vs-TSSOP reading confirmed as intended | ☑ Yes ☐ No |
+| §2's detector averaging-bank film-capacitor tolerance (5%, inferred by analogy, not independently sourced from `task-6-brief.md`) confirmed as intended — this value sets the averaging bank's 200 ms time constant, which must match across all three axes; if the inference is wrong, it will surface at Task 14 only as three disagreeing spin-test readings (the kind of symptom a reviewer would reasonably chase as a calibration problem, not a procurement one), and costs the same 4–6 week respin as any other undetected Global Constraint miss | ☑ Yes ☐ No |
+| Cleared to proceed. *Note the real sequence honestly rather than pretending otherwise: this was written as a gate **before** Task 10, but Task 10 (floorplan + placement) was executed while this section was still unsigned, so for placement the gate was retrospective. Nothing found since contradicts it — row 10 has now been re-checked against that placed board and passes, and row 11 resolved in favour of the footprint as already shipped — but the next irreversible step, **routing and fab output (Task 11)**, is the one this signature should actually precede, and no copper has been committed yet (the board is placed, 0 traces, 0 vias, 0 zones).* | ☑ Yes, cleared — on 2026-12-23 the board was already routed, so this clears it to **order** ☐ No — blocked on: _____________________________ |
+| Notes | §6's open items stay open. Shown to the signer with the questions: nothing is measured; holdover 13.20 s against the 15 s goal at end of life (row 20); `+5V5` up to 5.595 V with both resistors at their extremes (row 29); the pack-seating current spike (row 18). |

@@ -36,8 +36,8 @@ would be the most damaging possible way to misrepresent this project's actual st
   88 of 88 nets, 0 unconnected on the filled board, two solid ground planes; the only DRC
   findings are the deliberate bolt-under-sensor coincidence (`H1`/`U5`), accepted with a reason
   in `hardware/shook/routing.md`. Routing proceeded past `hardware/shook/design-review.md`'s
-  Sign-off section on the owner's instruction; that section is **still unsigned — a human's
-  signature, deliberately not self-certified here**. `docs/CHECKPOINT.md` has the current state
+  Sign-off section on the owner's instruction; the **owner signed that section on
+  2026-12-23**, clearing the board to order. `docs/CHECKPOINT.md` has the current state
   and what is next. The row that was once *blocking* routing is closed: two of Analog
   Devices' own datasheet figures disagree about which corner of the ADXL354 carries pin 1, and if
   that were resolved wrongly the footprint would be mirrored, every terminal would land on the

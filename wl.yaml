@@ -13,12 +13,13 @@ status:
   phase: >-
     Board final and fab outputs generated for PCBWay (5 boards, 1 assembled,
     turnkey), re-routed 2026-12-08 (design-review row 28), +5V5 lowered by one
-    resistor 2026-12-12 (row 29; only the BOM changed); not ordered, built or
-    measured.
+    resistor 2026-12-12 (row 29; only the BOM changed), U12 to its stocked
+    automotive version 2026-12-23; design review signed by the owner that day.
+    Not ordered, built or measured.
   next: >-
-    The owner's one look (hardware/shook/fab-look.md: U12 has no stock), the
-    PCBWay quote (hardware/shook/fab/README.md), the design-review sign-off,
-    then unit 1's bring-up (hardware/shook/bring-up.md).
+    The PCBWay order (hardware/shook/fab/README.md), planned for January 2027:
+    recheck part stock on the day (hardware/shook/fab-look.md); then
+    unit 1's bring-up (hardware/shook/bring-up.md).
   describes: 8da6219ec849dfe025e94492f552c6326f3a9d09
 
 # Nothing this package produces runs on a lab host: it is a board, an analog

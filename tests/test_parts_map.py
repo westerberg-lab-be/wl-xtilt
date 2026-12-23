@@ -14,7 +14,7 @@ designator; the two checks that need one particular part find it by the nets it 
 
 Every distributor figure is a read on the date in the evidence file its row's Checked cell names
 (`hardware/shook/fab/sources/parts-evidence-<date>.json`: 2026-12-07 for the map as built, and
-2026-12-08 for the two rows the owner-approved Rf_a / R_sum value change added, 2026-12-12 for the 34.0k row), and every
+2026-12-08 for the two rows the owner-approved Rf_a / R_sum value change added, 2026-12-12 for the 34.0k row, 2026-12-23 for U12's), and every
 datasheet figure carries its document and page. Nothing is measured.
 
 Fix round 1 (2026-12-07) added two things. Checked second sources (controller ruling 3): a row
@@ -106,15 +106,6 @@ _PREFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k"
 def _map():
     with MAP_CSV.open(newline="") as fh:
         return list(csv.DictReader(fh))
-
-
-def _evidence():
-    """Every evidence file's parts, merged (a part read twice would be ambiguous: refused)."""
-    parts = {}
-    for ev in _evidence_by_read().values():
-        assert not set(parts) & set(ev["parts"]), "a part is recorded in two evidence files"
-        parts.update(ev["parts"])
-    return {"parts": parts}
 
 
 def _evidence_by_read():
@@ -520,7 +511,8 @@ def test_every_mlcc_row_states_a_dielectric_that_meets_the_bom_or_the_lab_rule()
     lab's rule: decoupling is X7R or better. Where the BOM states one, the map meets or beats it
     (C0G stays C0G). The stated dielectric must be the primary's DigiKey Temperature Coefficient
     and every alternate's, and a Substitutes=Yes Spec must carry it so PCBWay sees it."""
-    ev = _evidence()["parts"]
+    # A part may be read on more than one date (U12's two, 2026-12-23): the row's Checked date decides.
+    evs = _evidence_by_read()
     bom = _bom_rows()
     checked = 0
     for ref, (part, (row,)) in _assign().items():
@@ -533,7 +525,7 @@ def test_every_mlcc_row_states_a_dielectric_that_meets_the_bom_or_the_lab_rule()
         if not bom[ref]["Dielectric"]:
             assert "lab rule, decoupling X7R or better" in row["Dielectric basis"], ref
         for mpn in [row["MPN"]] + [a[0] for a in _alternates(row)]:
-            tc = ev[mpn]["digikey"]["parameters"]["Temperature Coefficient"]
+            tc = evs[row["Checked"]]["parts"][mpn]["digikey"]["parameters"]["Temperature Coefficient"]
             assert d in tc.split(", "), f"{ref}: {mpn} is {tc}, the map says {d}"
         if row["Substitutes"] == "Yes":
             assert re.search(rf"\b{d}\b", row["Spec"]), f"{ref}: Spec {row['Spec']!r} omits {d}"

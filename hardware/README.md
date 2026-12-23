@@ -390,9 +390,8 @@ lock files, the footprint-info cache — not fab outputs.
 The board is ordered from **PCBWay alone** (owner, 2026-12-06: 5 boards, 1 assembled,
 turnkey). Read in this order:
 
-1. **`hardware/shook/fab-look.md`**, the owner's one look before ordering: flagged parts (U12
-   has no stock and no second source), board items, silk audit, and Phase 3 Task 11's visual
-   checks.
+1. **`hardware/shook/fab-look.md`**, the owner's one look before ordering: flagged parts, board
+   items, silk audit, and Phase 3 Task 11's visual checks.
 2. **`hardware/shook/fab/README.md`**: the PCBWay quote form (filled-and-capped vias required;
    1 assembled of 5 to be confirmed; rails and fiducials to ask for), the files and how to
    regenerate them, the stack-up, the DFM table (each row the governing figure, its source and

@@ -72,7 +72,7 @@
 "U5","ADXL354C","","","","","","","","","","","wl-xshook:ADXL354_LCC14","ADXL354CEZ","Analog Devices","1"
 "U6,U10,U11","MCP6004-I/SL","","","","","","","","","","","Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","MCP6004-I/SL","Microchip","3"
 "U7-U9","LTC1966","","","","","","","","","","","Package_SO:MSOP-8_3x3mm_P0.65mm","LTC1966CMS8#PBF","Analog Devices","3"
-"U12","TLV7032","","","","","","","","","","","Package_SO:VSSOP-8_3x3mm_P0.65mm","TLV7032DGKR","Texas Instruments","1"
+"U12","TLV7032","","","","","","","","","","","Package_SO:VSSOP-8_3x3mm_P0.65mm","TLV7032QDGKRQ1","Texas Instruments","1"
 "U13","TS12A12511","","","","","","","","","","","Package_TO_SOT_SMD:SOT-23-8","TS12A12511DCNR","Texas Instruments","1"
 "U14","TLV7041","","","","","","","","","","","Package_TO_SOT_SMD:SOT-23-5","TLV7041DBVR","Texas Instruments","1"
 "U15","LM339DR","","","","","","","","","","","Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","LM339DR","Texas Instruments","1"
