@@ -1,4 +1,4 @@
-"""Netlist contract tests for hardware/shook/shook.kicad_sch (Task 8).
+"""Netlist contract tests for hardware/tilt/tilt.kicad_sch (Task 8).
 
 ERC (`kicad-cli sch erc`) proves the schematic is well-formed. It does NOT prove the
 schematic is correct -- a sheet can be ERC-clean and still not implement the spec. These
@@ -30,7 +30,7 @@ task-8-report.md's fix-round-2 entry.
 
 Regenerate the netlist this file reads via:
     kicad-cli sch export netlist --format kicadsexpr \\
-        -o hardware/shook/shook.net hardware/shook/shook.kicad_sch
+        -o hardware/tilt/tilt.net hardware/tilt/tilt.kicad_sch
 
 ...though you should not normally need to run that yourself: `_ensure_netlist()` below does
 it automatically whenever kicad-cli is installed. It stays a manual step only on a machine
@@ -50,15 +50,15 @@ REPO_ROOT = Path(__file__).parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from hardware.gen.check_shook_netlist import (  # noqa: E402
+from hardware.gen.check_tilt_netlist import (  # noqa: E402
     _NODE_RE,
     parse_component_fields,
     parse_component_values,
     parse_netlist,
 )
 
-NETLIST = REPO_ROOT / "hardware/shook/shook.net"
-SHOOK_SCH = REPO_ROOT / "hardware/shook/shook.kicad_sch"
+NETLIST = REPO_ROOT / "hardware/tilt/tilt.net"
+TILT_SCH = REPO_ROOT / "hardware/tilt/tilt.kicad_sch"
 KICAD_CLI = shutil.which("kicad-cli")
 
 _exported_this_session = False  # True ONLY once an export has SUCCEEDED this session --
@@ -71,8 +71,8 @@ _export_failure = None  # str, once an attempted export fails this session; re-r
 
 
 def _ensure_netlist() -> None:
-    """Fix (c): make hardware/shook/shook.net exist and reflect the CURRENT
-    shook.kicad_sch before any test reads it. Replaces the old `_require_netlist()`, which
+    """Fix (c): make hardware/tilt/tilt.net exist and reflect the CURRENT
+    tilt.kicad_sch before any test reads it. Replaces the old `_require_netlist()`, which
     skipped identically whether kicad-cli was missing or someone just forgot the export
     step -- indistinguishable in a pytest summary, and indistinguishable from a run that
     actually checked something once every test in the file is skipping (module docstring,
@@ -136,7 +136,7 @@ def _ensure_netlist() -> None:
         result = subprocess.run(
             [
                 KICAD_CLI, "sch", "export", "netlist", "--format", "kicadsexpr",
-                "-o", str(NETLIST), str(SHOOK_SCH),
+                "-o", str(NETLIST), str(TILT_SCH),
             ],
             capture_output=True, text=True,
         )
@@ -192,7 +192,7 @@ def test_output_chain_is_filtered_before_it_leaves():
     present = nets()
     assert "OUT_SUM" in present
     assert "OUT_FILT" in present, "output must pass the ~10 Hz filter, not bypass it"
-    assert "SHOOK_OUT" in present
+    assert "TILT_OUT" in present
 
 
 def test_shield_bond_pad_exists_and_is_the_only_one():
@@ -219,7 +219,7 @@ def test_accelerometer_runs_from_the_precision_reference_not_the_rail():
     # designator, since ref_start seeding from sibling sheets makes the exact "U#"
     # assigned to it a moving target across regenerations) and checks its three
     # supply-domain pads by pin NUMBER (VSUPPLY=11, VDDIO=5, STBY=7 -- from
-    # hardware/gen/gen_wl_xshook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table) land on
+    # hardware/gen/gen_wl_xtilt_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table) land on
     # +3V0REF specifically, not just that the net exists somewhere in the design.
     _ensure_netlist()
     values = parse_component_values(NETLIST)
@@ -293,18 +293,18 @@ def test_no_digital_or_mcu_nets_crept_in():
 # ---------------------------------------------------------------------------------------
 # Fix (a): every contract net, not just the 18 the original test set touched by name.
 # ---------------------------------------------------------------------------------------
-# Sourced from each sheet generator's OWN CONTRACT_NETS list (hardware/gen/gen_shook_
-# power.py, gen_shook_frontend.py, gen_shook_detector.py, gen_shook_indicators.py) --
+# Sourced from each sheet generator's OWN CONTRACT_NETS list (hardware/gen/gen_tilt_
+# power.py, gen_tilt_frontend.py, gen_tilt_detector.py, gen_tilt_indicators.py) --
 # cross-checked directly against that source, not trusted from the brief's own prose
 # (task-8-brief.md's own instruction: "verify that list against the four generators
 # before trusting it -- if a name here disagrees with what a sheet actually builds, say
 # so rather than making the test match a name I gave you").
 #
 # One net named in the brief's own "full contract, by sheet" list does NOT appear below:
-# VBUS_CHG, listed there under "power". Checked directly against gen_shook_power.py:
+# VBUS_CHG, listed there under "power". Checked directly against gen_tilt_power.py:
 # VBUS_CHG is a real net (Q1's drain -- the switched supply feeding the charger's own VIN
 # pin, see that file's _place_charger()) but it is NOT part of the power sheet's own
-# produced interface contract. gen_shook_power.py's own CONTRACT_NETS asserts
+# produced interface contract. gen_tilt_power.py's own CONTRACT_NETS asserts
 # `len(...) == 8` and does not include it; VBUS_CHG never crosses a sheet boundary as a
 # documented interface point the way the other 8 power nets do -- it stays local to
 # power.kicad_sch, upstream and downstream of Q1 only. This also self-checks
@@ -315,17 +315,17 @@ def test_no_digital_or_mcu_nets_crept_in():
 # generator's own CONTRACT_NETS) is the one used here. Reported per this task's own
 # instruction rather than silently resolved either direction.
 CONTRACT_NETS = {
-    # power (gen_shook_power.py CONTRACT_NETS, 5). NP-F power (2026-12-06, plan Task 2)
+    # power (gen_tilt_power.py CONTRACT_NETS, 5). NP-F power (2026-12-06, plan Task 2)
     # removed VBUS, SW_CHG_INH, CHG_STAT and VBUS_DET with the USB charger, and added
     # PACK_SENSE, the pack-present divider tap the swap marker (Task 4) consumes.
     "VBAT", "+5V5", "+3V0REF", "AGND", "PACK_SENSE",
-    # frontend (gen_shook_frontend.py CONTRACT_NETS, 7)
+    # frontend (gen_tilt_frontend.py CONTRACT_NETS, 7)
     "ACC_X", "ACC_Y", "ACC_Z", "HP_X", "HP_Y", "HP_Z", "ACC_TEMP",
-    # detector (gen_shook_detector.py CONTRACT_NETS, 12). The swap marker (2026-12-06, plan
+    # detector (gen_tilt_detector.py CONTRACT_NETS, 12). The swap marker (2026-12-06, plan
     # Task 4) added SWAP, MARK_V and BUF_IN.
-    "RMS_X", "RMS_Y", "RMS_Z", "MAXV", "SUMV", "COMB", "OUT_SUM", "OUT_FILT", "SHOOK_OUT",
+    "RMS_X", "RMS_Y", "RMS_Z", "MAXV", "SUMV", "COMB", "OUT_SUM", "OUT_FILT", "TILT_OUT",
     "SWAP", "MARK_V", "BUF_IN",
-    # indicators (gen_shook_indicators.py CONTRACT_NETS, 4)
+    # indicators (gen_tilt_indicators.py CONTRACT_NETS, 4)
     "TEST_BTN", "GAUGE1", "GAUGE2", "GAUGE3",
 }
 assert len(CONTRACT_NETS) == 28
@@ -351,7 +351,7 @@ def test_battery_gauge_nets_exist():
     declined a low-battery cutoff, so a cell that goes flat mid-session drops this board's
     own output to 0V, which a downstream comparator reads as stillness -- the task then
     runs ungated for the rest of the day with nothing else catching that failure in real
-    time. gen_shook_indicators.py:163-171 states plainly that this momentary gauge
+    time. gen_tilt_indicators.py:163-171 states plainly that this momentary gauge
     (TEST_BTN gates it; GAUGE1/2/3 are its three threshold LEDs) is the ONLY warning a
     session ever gets of that failure mode. A safety-relevant sheet with zero assertions
     of any kind was the single largest gap in the original test set -- this is that gap
@@ -367,10 +367,10 @@ def test_battery_gauge_nets_exist():
 # Fix (b): the three axis chains are pairwise disjoint and cover all three axes.
 # ---------------------------------------------------------------------------------------
 # Sourced pin numbers, not guessed: ADXL354 XOUT/YOUT/ZOUT = pins 12/13/14
-# (gen_shook_frontend.py's own _place_sensor() u_map, cross-checked against
-# gen_wl_xshook_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table -- the same source the
+# (gen_tilt_frontend.py's own _place_sensor() u_map, cross-checked against
+# gen_wl_xtilt_lib.py's ADXL354_LEFT/ADXL354_RIGHT pin table -- the same source the
 # accelerometer test above already cites for VSUPPLY/VDDIO/STBY); LTC1966 VOUT = pin 5
-# (gen_shook_detector.py's own _place_rms_axis() u_map).
+# (gen_tilt_detector.py's own _place_rms_axis() u_map).
 _ADXL354_AXIS_PINS = ("12", "13", "14")
 _LTC1966_VOUT_PIN = "5"
 
@@ -401,9 +401,9 @@ def _walk_axis_chain(pads: dict, adxl_ref: str, sensor_pin: str) -> tuple[str, s
     three output pins, and return (acc_net, hp_net, rms_net) -- the three contract nets
     THIS SPECIFIC PHYSICAL CHAIN passes through. Ties each hop to the next via the SAME
     component reference, never by assuming a net-name suffix carries through, following
-    gen_shook_frontend.py's _place_axis_filter() topology (in_net --R_in--> filt_net
+    gen_tilt_frontend.py's _place_axis_filter() topology (in_net --R_in--> filt_net
     --C1--> FA --R1--> out_net, with filt_net ALSO shunted to AGND by C_in -- Task 5,
-    spec Sec.4.4/7.4's RF-susceptibility filter) and gen_shook_detector.py's
+    spec Sec.4.4/7.4's RF-susceptibility filter) and gen_tilt_detector.py's
     _place_rms_axis() (hp_net --Cc--> RMSIN --[same LTC1966, IN1 to VOUT]--> rms_net).
     This is the same "walk the real parts, don't trust the label" discipline
     task-8-brief.md cites from wl-sync's own check_mule_netlist.py::_walk_channel(),
@@ -550,7 +550,7 @@ def test_axis_chain_duplication_is_caught():
 
     Task 5 fix round: each chain's own sensor pin now feeds a series resistor (RINA/
     RINB) onto a filtered node (T_ACC_A_F/T_ACC_B_F) that is ALSO shunted to AGND by a
-    small cap (CINA/CINB), mirroring gen_shook_frontend.py's real RF-susceptibility
+    small cap (CINA/CINB), mirroring gen_tilt_frontend.py's real RF-susceptibility
     filter (spec Sec.4.4/7.4) -- exactly the two parts _walk_axis_chain() now hops over
     before it reaches C1A/C1B. Added so this fixture keeps exercising the CURRENT
     walker shape rather than the pre-Task-5 one; the defect under test (both CCA and
@@ -635,7 +635,7 @@ def test_axis_chain_duplication_is_caught():
 # any generator, regenerate, and every test in this repository would still pass. On a
 # project whose own stated failure mode is wrong numbers, nothing asserted a number.
 #
-# The 4.663 V -> 4.670 V trim-target drift is the concrete case. `gen_shook_detector.py`
+# The 4.663 V -> 4.670 V trim-target drift is the concrete case. `gen_tilt_detector.py`
 # had already computed that the realized Ra/Rb move the two-axis corner 0.17%, and states
 # the rule that the corner and the target voltage "are one derived pair, not two
 # independent numbers" -- then kept the old target anyway. The arithmetic that would have
@@ -771,7 +771,7 @@ def test_combiner_ratio_resistors_and_the_trim_target_they_imply():
 ADXL354_SENS_MV_PER_G = (368.0, 400.0, 432.0)
 
 #: LTC1966 output impedance Z_OUT, Min/Typ/Max (LTC1966 data sheet 1966fb, Electrical
-#: Characteristics, p.3; also gen_shook_detector.py STEP 2).
+#: Characteristics, p.3; also gen_tilt_detector.py STEP 2).
 LTC1966_ZOUT = (75e3, 85e3, 95e3)
 
 #: The 1.0 g two-axis spin test (spec Sec.8.1): a 1.0 g vector rotating in one plane puts a
@@ -876,7 +876,7 @@ def test_quarter_g_mode_centres_a_nominal_part_and_states_its_limit():
     assert need[432.0] / lo > 1 - 0.03 and need[368.0] / hi < 1 + 0.03
     # Negative control: the R_fs = 2.8k a reviewer once proposed (computed with the old 200k
     # loading) does NOT bracket a nominal part with R_sum at its value here -- the reason 3.01k
-    # stays (gen_shook_detector.py, KNOWN LIMITATION).
+    # stays (gen_tilt_detector.py, KNOWN LIMITATION).
     lo_28, hi_28 = _gain_range({**c, "r_fs": 2.8e3}, alt=True)
     assert not (lo_28 < need[400.0] < hi_28), (lo_28, need[400.0], hi_28)
 
@@ -1046,7 +1046,7 @@ def test_axis_input_has_an_rf_filter_that_does_not_touch_the_band(axis):
 
 def test_axis_input_filters_are_matched_across_all_three_axes():
     # A per-axis mismatch here is a channel GAIN error, not a timing one -- the same
-    # reason gen_shook_frontend.py already requires this stage's own Sallen-Key R1/R2
+    # reason gen_tilt_frontend.py already requires this stage's own Sallen-Key R1/R2
     # and C1/C2 matched across axes (see that file's FILM_DIELECTRIC comment). Both
     # the series R and the shunt C are checked: a capacitor mismatch is exactly as
     # much a channel-gain error as a resistor mismatch is, for the same reason.
@@ -1063,7 +1063,7 @@ def test_axis_input_filters_are_matched_across_all_three_axes():
 
 
 def test_output_series_resistor_is_the_specified_hundred_ohms():
-    # The resistor's downstream node is OUT_PROT, not SHOOK_OUT, since Sec.4.3 added
+    # The resistor's downstream node is OUT_PROT, not TILT_OUT, since Sec.4.3 added
     # a ferrite and a shunt cap between it and the connector (see
     # test_output_has_rf_ingress_filtering_at_the_connector) -- the resistor itself is
     # unchanged, still 100ohm, still the first thing off the buffer.
@@ -1095,12 +1095,12 @@ def test_output_has_rf_ingress_filtering_at_the_connector():
     # _si_value() keeps rejecting it -- so it is reached here by connectivity via
     # _refs_on_net(), never through a _part_between()-style value assertion, which
     # would call _si_value() on it and raise.
-    fb_refs = set(_refs_on_net(pads, "OUT_PROT", "FB")) & set(_refs_on_net(pads, "SHOOK_OUT", "FB"))
+    fb_refs = set(_refs_on_net(pads, "OUT_PROT", "FB")) & set(_refs_on_net(pads, "TILT_OUT", "FB"))
     assert len(fb_refs) == 1, (
-        f"expected exactly one ferrite bridging OUT_PROT and SHOOK_OUT, found {fb_refs}"
+        f"expected exactly one ferrite bridging OUT_PROT and TILT_OUT, found {fb_refs}"
     )
 
-    _cref, farads = _part_between(pads, values, "SHOOK_OUT", "AGND", "C")
+    _cref, farads = _part_between(pads, values, "TILT_OUT", "AGND", "C")
     assert farads == pytest.approx(1e-9, rel=0.01), f"shunt must be 1nF, got {farads}"
 
     # The output clamp diode stays at the connector, not behind the ferrite. Identified by
@@ -1108,10 +1108,10 @@ def test_output_has_rf_ingress_filtering_at_the_connector():
     # which Task 6's own new D-prefixed part on the power sheet -- upstream in generation
     # order -- shifted to "D6" via the documented find_max_refs() cascade. A ref is not a
     # stable identity across regenerations (parse_component_values()'s own docstring); "the
-    # one D on SHOOK_OUT" is what this test actually means and survives the next addition).
-    shook_out_diodes = _refs_on_net(pads, "SHOOK_OUT", "D")
-    assert len(shook_out_diodes) == 1, (
-        f"expected exactly one clamp diode directly on SHOOK_OUT, found {shook_out_diodes}"
+    # one D on TILT_OUT" is what this test actually means and survives the next addition).
+    tilt_out_diodes = _refs_on_net(pads, "TILT_OUT", "D")
+    assert len(tilt_out_diodes) == 1, (
+        f"expected exactly one clamp diode directly on TILT_OUT, found {tilt_out_diodes}"
     )
 
 
@@ -1119,7 +1119,7 @@ def test_component_fields_parser_reads_the_mpn():
     """`parse_component_fields()` returns each component's `(fields ...)` block. Found by what
     the part IS (the LDO's SOIC-8 footprint and its LP2951 Value), not by its designator, which
     the generators renumber whenever a sheet's part list changes."""
-    _ensure_netlist()  # shook.net is git-ignored: export it here, never rely on test order
+    _ensure_netlist()  # tilt.net is git-ignored: export it here, never rely on test order
     fields = parse_component_fields(NETLIST)
     values = parse_component_values(NETLIST)
     ldo = [ref for ref, v in values.items() if v.startswith("LP2951")]
@@ -1491,7 +1491,7 @@ def test_every_power_sheet_ic_is_certified_non_switching():
 # bridge and by value, never by designator.
 # ---------------------------------------------------------------------------------------
 #: The single-cell design's own worst-case-bright LED current: (4.2 V - Vf 2.2 V typ -
-#: Vsat 0.25 V typ) / 392 ohm, from gen_shook_indicators.py's "GAUGE-LED SERIES RESISTOR".
+#: Vsat 0.25 V typ) / 392 ohm, from gen_tilt_indicators.py's "GAUGE-LED SERIES RESISTOR".
 _GAUGE_LED_VF_TYP_V = 2.2     # Kingbright APT3216SGC datasheet, VF typ @ IF=20 mA
 _GAUGE_VSAT_TYP_V = 0.25      # LM339 VOL typ at ISINK<=4 mA (TI SNOSBJ3E)
 _GAUGE_LED_I_AT_FULL_1S_A = (4.2 - _GAUGE_LED_VF_TYP_V - _GAUGE_VSAT_TYP_V) / 392.0
@@ -1604,7 +1604,7 @@ def test_gauge_led_current_stays_inside_the_leds_rating_at_a_full_pack():
 
 
 # ---------------------------------------------------------------------------------------
-# The swap marker (spec 2026-12-06 §6, plan Task 4): 0.125 V on SHOOK_OUT while no pack is
+# The swap marker (spec 2026-12-06 §6, plan Task 4): 0.125 V on TILT_OUT while no pack is
 # seated and for T_hold after one is. Every part is found by MPN (npf_budget.PARTS), by the
 # nets it bridges and by its pin NAMES -- never by designator or pin number.
 # ---------------------------------------------------------------------------------------
@@ -1750,7 +1750,7 @@ def test_rail_failure_override_reads_vbat_against_the_reference_and_sinks_the_ma
 
 
 #: LTC1966 ZIN(diff) = 8 Mohm TYPICAL (Electrical Characteristics, p.3, as cited in
-#: gen_shook_detector.py). No minimum is specified; this is the figure the ruling's in-band
+#: gen_tilt_detector.py). No minimum is specified; this is the figure the ruling's in-band
 #: gain condition is evaluated at.
 _LTC1966_ZIN_TYP = 8e6
 

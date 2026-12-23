@@ -71,5 +71,5 @@ def test_the_committed_print_sheet_is_current(tmp_path):
     again = ps.print_sheet(out=tmp_path / "again" / ps.OUT.name)
     assert fresh.read_bytes() == again.read_bytes(), "two runs differ: a stamp is not fixed"
     assert ps.OUT.read_bytes() == fresh.read_bytes(), (
-        "hardware/shook/first-article/shook-print-1to1-top.pdf is stale: "
+        "hardware/tilt/first-article/tilt-print-1to1-top.pdf is stale: "
         "run python3 hardware/gen/print_sheet.py")

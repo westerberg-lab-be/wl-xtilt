@@ -4,8 +4,8 @@ The owner's decisions (docs/superpowers/specs/2026-12-06-wl-shook-fab-prep-desig
 1 oz copper on all four layers, ENIG, black solder mask, white silkscreen. JLCPCB's build for
 4 layers, 1.6 mm, 1 oz outer and 1 oz inner is `JLC041611-7628`, the one its stack-up choice
 offers as "No requirement" (the default). Its layer figures are read here from JLCPCB's own
-record, `hardware/shook/fab/sources/jlc-stackup-4L-1.6mm-1oz-1oz-2026-12-05.json` (copied
-unchanged from wl-sync, which fetched it on 2026-12-05; see hardware/shook/fab/README.md), and
+record, `hardware/tilt/fab/sources/jlc-stackup-4L-1.6mm-1oz-1oz-2026-12-05.json` (copied
+unchanged from wl-sync, which fetched it on 2026-12-05; see hardware/tilt/fab/README.md), and
 never restated as literals: if the record and the board disagree, one of them is wrong.
 
 Two boards are checked. The generator's own `STACKUP` text, which is cheap and does not need
@@ -23,11 +23,11 @@ REPO_ROOT = Path(__file__).parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from hardware.gen import gen_shook_pcb as gen  # noqa: E402
+from hardware.gen import gen_tilt_pcb as gen  # noqa: E402
 from hardware.gen.kicad_pcb import _find_balanced, _split_children  # noqa: E402
 
-RECORD = REPO_ROOT / "hardware/shook/fab/sources/jlc-stackup-4L-1.6mm-1oz-1oz-2026-12-05.json"
-COMMITTED_BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
+RECORD = REPO_ROOT / "hardware/tilt/fab/sources/jlc-stackup-4L-1.6mm-1oz-1oz-2026-12-05.json"
+COMMITTED_BOARD = REPO_ROOT / "hardware/tilt/tilt.kicad_pcb"
 TEMPLATE = "JLC041611-7628"
 
 

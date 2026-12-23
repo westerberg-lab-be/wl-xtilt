@@ -1,4 +1,4 @@
-* wl-xshook -- behavioural and device models for the NP-F hot-swap / swap-marker benches.
+* wl-xtilt -- behavioural and device models for the NP-F hot-swap / swap-marker benches.
 *
 * SIMULATED, NOT MEASURED. Every model below is labelled with what it stands for, the document
 * its numbers come from, and what it leaves out. Datasheets were read 2026-12-06 (the same
@@ -35,7 +35,7 @@ Cgd g d 295p
 
 * BAT54 Schottky (onsemi BAT54T1/D Rev.12, 25 C): VF 0.24 V max @ 0.1 mA, 0.32 V max @ 1 mA.
 * N and IS fitted through those two maxima (npf_budget.GND_CLAMP_VF_POINTS). Also used for the
-* BAT54S output clamp pair on SHOOK_OUT. Reverse leakage is the diode IS only (~0.1 uA).
+* BAT54S output clamp pair on TILT_OUT. Reverse leakage is the diode IS only (~0.1 uA).
 .model BAT54 D (IS=9.7e-8 N=1.34 RS=1.0 CJO=10p)
 
 * 1N4148W (Diodes Inc. DS30086 Rev.32-2): the common 1N4148 SPICE parameter set. Its VF at 1 mA

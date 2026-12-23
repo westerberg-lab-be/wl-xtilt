@@ -1,6 +1,6 @@
 # Lessons for future hardware projects
 
-**Written 2026-08-15, from `wl-xshook`** — a battery-powered 3-axis accelerometer box: analog
+**Written 2026-08-15, from `wl-xtilt`** — a battery-powered 3-axis accelerometer box: analog
 signal chain, no MCU, custom LCC footprint, 129 components, 96×66 mm two-layer board,
 generated-from-Python KiCad sources, printed enclosure.
 
@@ -612,7 +612,7 @@ Added in fab-prep Task 7. Each was found the expensive way, or nearly was.
   states a figure; where it is silent, the stricter of JLCPCB and PCBWay Advanced "normal"; one
   named exception** (the component-hole ring, held at JLCPCB's 0.20 and sent to PCBWay's
   engineering review). Write the precedence at the top of the rule file and list every row it
-  was applied to (`hardware/shook/fab/fab-dfm.kicad_dru`).
+  was applied to (`hardware/tilt/fab/fab-dfm.kicad_dru`).
 - **An earthed probe can hide a floating-ground fault.** A battery box whose only connection is a
   BNC behaves differently once a scope ground, a bench supply's negative or a debug probe on an
   earthed computer touches its ground: that ties it to earth, and a fault that only exists while
@@ -622,7 +622,7 @@ Added in fab-prep Task 7. Each was found the expensive way, or nearly was.
   that a probe on an earthed computer means "the floating-box rows of parent spec §12 are never
   run with the probe attached", and whose design spec's floating-box row runs on the battery
   alone and then earths `GND` as its control (local branch `wl-juicer-build`, read 2026-12-07).
-  `hardware/shook/bring-up.md` step 11 is this board's version.
+  `hardware/tilt/bring-up.md` step 11 is this board's version.
 - **Count every input on a shared node, from the netlist.** The swap cue's worst case
   (`npf_budget.gauge1_cue_min_v()`) counted one LM339 input's bias current flowing out of
   `VBAT_SENSE`. The netlist has three comparator inputs on that node, so the worst-case cue
@@ -634,7 +634,7 @@ Added in fab-prep Task 7. Each was found the expensive way, or nearly was.
 - **Hidden silk references need an assembly drawing, and a test that can see one missing.**
   Twelve assembled parts' references had no clear place on the silk and are hidden. PCBWay
   asks that the centroid's designators "match the designators in silkscreen layer or assembly
-  drawing file". So `export_fab.py` writes `shook-assembly-top.pdf` from Edge.Cuts and F.Fab,
+  drawing file". So `export_fab.py` writes `tilt-assembly-top.pdf` from Edge.Cuts and F.Fab,
   every assembled part's reference on it. The test reads the drawing's text back, and its
   control plots the same board *without* F.Fab and must miss exactly the twelve hidden
   references. That control is what proves the test can fail.
@@ -642,7 +642,7 @@ Added in fab-prep Task 7. Each was found the expensive way, or nearly was.
   `~/GitHub/KiCadRoutingTools`) is a Rust-accelerated A* autorouter for KiCad 9 and 10, as a
   plugin and a command line, with plane and verification tools. This board's own router closed,
   so nothing here was changed; for a respin with a new placement, compare it against
-  `shook_router.py` on the same placement before choosing either.
+  `tilt_router.py` on the same placement before choosing either.
 
 Three more, paid for in Task 7's review (fix round 1, 2026-12-07):
 
@@ -666,7 +666,7 @@ Three more, paid for in Task 7's review (fix round 1, 2026-12-07):
   are on no generated BOM; the bring-up page that assumes them must say where they come from.
 
 Two more, paid for before the PCBWay order (2026-12-08, an independent pre-order review;
-owner-approved value change, `hardware/shook/design-review.md` row 27). Both are derived, not
+owner-approved value change, `hardware/tilt/design-review.md` row 27). Both are derived, not
 measured, and both cost a value change at the last moment rather than a respin:
 
 - **Centre a trim on what the chain actually delivers, and test that it can reach every part.**
@@ -693,7 +693,7 @@ measured, and both cost a value change at the last moment rather than a respin:
   (`::test_rms_nodes_are_not_pulled_toward_the_mean_by_the_sum_branches`).
 
 Two more, paid for at the reroute before the PCBWay order (2026-12-08; found by an independent
-layout review; owner-approved; `hardware/shook/design-review.md` row 28). Figures derived from
+layout review; owner-approved; `hardware/tilt/design-review.md` row 28). Figures derived from
 the routed boards, not measured:
 
 - **A router that minimises total length does not minimise a bypass loop.** This board's
@@ -705,7 +705,7 @@ the routed boards, not measured:
   placement test passed, because they measured pad-to-pad *distance*, and nothing measured
   the *routed* loop. The fix is in the router, not by hand: each IC supply pin and its
   nearest capacitor to ground are laid first, on one layer, with no via
-  (`shook_router.bypass_pairs()`, `Router.route_pairs()`), and the rest of the net joins
+  (`tilt_router.bypass_pairs()`, `Router.route_pairs()`), and the rest of the net joins
   that pair as a unit; `tests/test_routing.py::test_each_ltc1966_vdd_bypass_is_routed_short_and_without_a_via`
   measures the copper path. For any board: test decoupling on the routed copper (track
   length between the two pads, vias counted), not on placement.
@@ -718,7 +718,7 @@ the routed boards, not measured:
   is enforced twice: as an obstacle in the router's grid, and as a KiCad rule area on the
   board, so DRC fails if anything is laid there by hand later. A part placed over a hole on
   purpose (the sensor over its bolt) is the named exception, argued from what metal can reach
-  it (`shook_router.hole_keepouts()`).
+  it (`tilt_router.hole_keepouts()`).
 
 Also from the reroute, smaller: **a floor held by routing order is not held.** The 1.0 mm
 floor between `PACK_SENSE` and the high-pass nodes was measured on the finished copper and
@@ -742,7 +742,7 @@ is not reproducible unless its method travels with it. The round-1 bypass length
 written down as "32.7-71.6 mm", with no method named, and could not be re-derived; the shortest
 copper path reads 18.8-56.6 mm, so the documents now give that figure and name the method.
 
-One more, from the week of the order (2026-12-12; owner-approved; `hardware/shook/design-review.md`
+One more, from the week of the order (2026-12-12; owner-approved; `hardware/tilt/design-review.md`
 row 29). **Check a supply rail against the operating maximum of every part on it, at the rail's
 high end, when the rail is chosen.** `+5V5` was set from the headroom it had to give; its maximum
 was then compared with each part that raised the question (the reference, the op-amps), never with

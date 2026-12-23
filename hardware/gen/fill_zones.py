@@ -7,7 +7,7 @@
 
 WHY THIS EXISTS
 
-`shook_router.py` emits the `AGND` pour as a zone outline with no fill polygons, because
+`tilt_router.py` emits the `AGND` pour as a zone outline with no fill polygons, because
 computing a fill means a polygon boolean against every pad, track and via on the layer, and a
 hand-rolled version of that silently produces almost-right copper -- the worst possible
 outcome for a ground plane.
@@ -30,11 +30,11 @@ from pathlib import Path
 
 import os
 
-#: Defaults to the project board; `WL_XSHOOK_BOARD` overrides it so the strategy benchmark can
+#: Defaults to the project board; `WL_XTILT_BOARD` overrides it so the strategy benchmark can
 #: fill each candidate board without touching the committed one.
 BOARD = Path(os.environ.get(
-    "WL_XSHOOK_BOARD",
-    Path(__file__).resolve().parent.parent / "shook" / "shook.kicad_pcb"))
+    "WL_XTILT_BOARD",
+    Path(__file__).resolve().parent.parent / "tilt" / "tilt.kicad_pcb"))
 
 
 def main() -> int:
@@ -50,7 +50,7 @@ def main() -> int:
         return 2
 
     board = pcbnew.LoadBoard(str(BOARD))
-    # Copper zones only: a rule area (the chair-bonded holes' keep-outs, shook_router.py's
+    # Copper zones only: a rule area (the chair-bonded holes' keep-outs, tilt_router.py's
     # render_hole_keepouts()) is never filled and has no area to check.
     zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
     if not zones:

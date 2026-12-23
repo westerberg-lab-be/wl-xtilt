@@ -27,7 +27,7 @@ pytestmark = pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice
 
 from hardware.gen import npf_budget as B  # noqa: E402
 from hardware.spice.run import first_crossing, simulate, window  # noqa: E402
-from test_netlist import _ensure_netlist  # noqa: E402  (shook.net is git-ignored: export it)
+from test_netlist import _ensure_netlist  # noqa: E402  (tilt.net is git-ignored: export it)
 
 REMOVE, ABSENT = 1.0, 15.0     # pack out at 1 s, back at 16 s
 V_OUT_PACK = B.v_start()       # swap from the cue
@@ -59,16 +59,16 @@ def test_rails_stay_in_regulation_through_a_fifteen_second_swap():
 
 def test_marker_appears_within_100_ms_of_removal():
     r = _swap()
-    t_mark = first_crossing(r["time"], _is_marker(r["SHOOK_OUT"]), after=REMOVE)
+    t_mark = first_crossing(r["time"], _is_marker(r["TILT_OUT"]), after=REMOVE)
     assert t_mark is not None and t_mark - REMOVE <= 0.100
     w = window(r, REMOVE + 0.100, REMOVE + ABSENT)
-    assert _is_marker(w["SHOOK_OUT"]).all()
+    assert _is_marker(w["TILT_OUT"]).all()
 
 
 def test_marker_holds_for_t_hold_after_reseating():
     r = _swap()
     t_in = REMOVE + ABSENT
-    t_release = first_crossing(r["time"], ~_is_marker(r["SHOOK_OUT"]), after=t_in)
+    t_release = first_crossing(r["time"], ~_is_marker(r["TILT_OUT"]), after=t_in)
     assert t_release is not None
     assert HOLD_MIN_S <= t_release - t_in <= HOLD_MAX_S
 
@@ -76,7 +76,7 @@ def test_marker_holds_for_t_hold_after_reseating():
 def test_marker_sits_at_an_eighth_of_a_volt():
     r = _swap()
     w = window(r, REMOVE + 0.100, REMOVE + ABSENT)
-    assert abs(np.mean(w["SHOOK_OUT"]) - MARK_NOM) <= MARK_TOL
+    assert abs(np.mean(w["TILT_OUT"]) - MARK_NOM) <= MARK_TOL
 
 
 @pytest.mark.parametrize("jp2", ["default", "alt"])
@@ -85,12 +85,12 @@ def test_output_returns_to_rest_within_ten_millivolts_after_the_hold(jp2):
     the LTC1966 input-recovery step by four; the 0.1 uF coupling caps keep it under 10 mV)."""
     r = simulate("swap_step", pack_out_at_s=REMOVE, pack_in_at_s=REMOVE + ABSENT,
                  v_out_pack=V_OUT_PACK, v_in_pack=V_IN_PACK, jp2=jp2)
-    rest = np.mean(window(r, 0.5, REMOVE)["SHOOK_OUT"])
+    rest = np.mean(window(r, 0.5, REMOVE)["TILT_OUT"])
     t_in = REMOVE + ABSENT
     t_release = first_crossing(r["time"], r["SWAP"] < 2.5, after=t_in)
     assert t_release is not None
     after = window(r, t_release + 0.010, r["time"][-1])
-    assert np.max(np.abs(after["SHOOK_OUT"] - rest)) <= 0.010
+    assert np.max(np.abs(after["TILT_OUT"] - rest)) <= 0.010
 
 
 @pytest.mark.parametrize("f_hz", [2.0, 10.0])
@@ -99,11 +99,11 @@ def test_the_0p1uf_coupling_caps_move_in_band_gain_by_under_one_percent(f_hz):
     all three axes, at the 2 Hz and 10 Hz band edges, run with the netlist's 0.1 uF and with
     1 uF in its place: the output above rest changes by < 1 %."""
     t_stop = 12.0
-    rest = np.mean(window(simulate("swap_step", t_stop=t_stop), t_stop - 2, t_stop)["SHOOK_OUT"])
+    rest = np.mean(window(simulate("swap_step", t_stop=t_stop), t_stop - 2, t_stop)["TILT_OUT"])
     above = {}
     for cc in (None, 1e-6):
         r = simulate("swap_step", motion_g=(0.25, f_hz), t_stop=t_stop, cc_f=cc)
-        above[cc] = np.mean(window(r, t_stop - 2, t_stop)["SHOOK_OUT"]) - rest
+        above[cc] = np.mean(window(r, t_stop - 2, t_stop)["TILT_OUT"]) - rest
     assert above[1e-6] > 0.1, "the motion did not reach the output: the comparison is vacuous"
     assert abs(above[None] / above[1e-6] - 1) < 0.01
 
@@ -113,8 +113,8 @@ def test_override_path_leaves_normal_output_unchanged():
     sw = simulate("power_path", override="switch", **kw)
     wire = simulate("power_path", override="wire", **kw)
     t = np.linspace(0.05, 1.0, 4000)
-    diff = np.interp(t, sw["time"], sw["SHOOK_OUT"]) - np.interp(t, wire["time"], wire["SHOOK_OUT"])
-    assert np.ptp(np.interp(t, sw["time"], sw["SHOOK_OUT"])) > 4.0   # the sine really swept the range
+    diff = np.interp(t, sw["time"], sw["TILT_OUT"]) - np.interp(t, wire["time"], wire["TILT_OUT"])
+    assert np.ptp(np.interp(t, sw["time"], sw["TILT_OUT"])) > 4.0   # the sine really swept the range
     assert np.max(np.abs(diff)) < 0.001
 
 
@@ -126,9 +126,9 @@ def test_contact_bounce_gives_one_marker_timed_from_the_last_edge():
     on = (r["SWAP"] > 2.5).astype(int)
     assert np.count_nonzero(np.diff(on) == 1) == 1          # one marker
     last = edges[-1][0]
-    t_release = first_crossing(r["time"], ~_is_marker(r["SHOOK_OUT"]), after=last)
+    t_release = first_crossing(r["time"], ~_is_marker(r["TILT_OUT"]), after=last)
     assert t_release is not None and HOLD_MIN_S <= t_release - last <= HOLD_MAX_S
-    assert _is_marker(window(r, REMOVE + 0.100, last)["SHOOK_OUT"]).all()
+    assert _is_marker(window(r, REMOVE + 0.100, last)["TILT_OUT"]).all()
 
 
 def test_first_insertion_into_an_empty_bank_is_current_limited():
@@ -157,14 +157,14 @@ def _overlong(bank: str, rail_fail: bool = True):
 @pytest.mark.parametrize("bank", ["nom", "eol"])
 def test_an_overlong_swap_reads_as_dead_not_as_a_swap(bank):
     """Task 5 ruling C1: in a 60 s absence the holdover runs out, and the record must then read
-    dead, not 'swapping': SHOOK_OUT < 50 mV from 2 s after +5V5 leaves regulation until the
+    dead, not 'swapping': TILT_OUT < 50 mV from 2 s after +5V5 leaves regulation until the
     pack returns, on a nominal and on an end-of-life bank. The rail-failure override (TLV7041)
     sinks the marker level once VBAT falls below its trip, which npf_budget places above the
     VBAT at which +5V5 leaves regulation."""
     r, t_in, t_leave = _overlong(bank)
     assert t_leave is not None and t_leave < t_in - 2.0, (
         f"+5V5 never left regulation in the 60 s absence ({bank} bank): the scenario tests nothing")
-    assert np.max(window(r, t_leave + 2.0, t_in)["SHOOK_OUT"]) < 0.05
+    assert np.max(window(r, t_leave + 2.0, t_in)["TILT_OUT"]) < 0.05
 
 
 def test_without_the_override_an_overlong_swap_still_reads_as_a_swap():
@@ -173,13 +173,13 @@ def test_without_the_override_an_overlong_swap_still_reads_as_a_swap():
     override fixes."""
     r, t_in, t_leave = _overlong("nom", rail_fail=False)
     assert t_leave is not None
-    assert np.max(window(r, t_leave + 2.0, t_in)["SHOOK_OUT"]) >= 0.05
+    assert np.max(window(r, t_leave + 2.0, t_in)["TILT_OUT"]) >= 0.05
 
 
 def test_switching_off_drops_the_output_within_one_second():
     t_off = 1.0
     r = simulate("power_path", sw1_off_at_s=t_off, t_stop=t_off + 1.5)
-    assert np.max(window(r, t_off + 1.0, t_off + 1.5)["SHOOK_OUT"]) < 0.05
+    assert np.max(window(r, t_off + 1.0, t_off + 1.5)["TILT_OUT"]) < 0.05
 
 
 @pytest.mark.parametrize("gate_junction", [True, False], ids=["junction", "no-junction"])
@@ -223,8 +223,8 @@ def _need(real):
 
 def _swap_metrics(r):
     w = window(r, REMOVE, REMOVE + ABSENT)
-    t_mark = first_crossing(r["time"], _is_marker(r["SHOOK_OUT"]), after=REMOVE)
-    t_rel = first_crossing(r["time"], ~_is_marker(r["SHOOK_OUT"]), after=REMOVE + ABSENT)
+    t_mark = first_crossing(r["time"], _is_marker(r["TILT_OUT"]), after=REMOVE)
+    t_rel = first_crossing(r["time"], ~_is_marker(r["TILT_OUT"]), after=REMOVE + ABSENT)
     return w, t_mark, t_rel
 
 
@@ -261,7 +261,7 @@ def test_ti_comparator_models_give_the_same_marker():
                     pack_in_at_s=REMOVE + ABSENT, v_out_pack=V_OUT_PACK, v_in_pack=V_IN_PACK)
     _, t_mark, t_rel = _swap_metrics(r)
     assert t_mark - REMOVE <= 0.100 and HOLD_MIN_S <= t_rel - (REMOVE + ABSENT) <= HOLD_MAX_S
-    assert _is_marker(window(r, REMOVE + 0.100, REMOVE + ABSENT)["SHOOK_OUT"]).all()
+    assert _is_marker(window(r, REMOVE + 0.100, REMOVE + ABSENT)["TILT_OUT"]).all()
     assert np.count_nonzero(np.diff((r["SWAP"] > 2.5).astype(int)) == 1) == 1
 
 
@@ -293,7 +293,7 @@ def test_the_real_ltc4412_gate_stays_inside_its_absolute_maximum_at_switch_off()
                     tmax=1e-3, options=GEAR)
     assert np.min(r["ID_GATE"] - r["GND_SW"]) >= -0.3
     t = r["time"]
-    assert first_crossing(t, (t > t_off) & (r["SHOOK_OUT"] < 0.05), t_off) - t_off < 1.0
+    assert first_crossing(t, (t > t_off) & (r["TILT_OUT"] < 0.05), t_off) - t_off < 1.0
 
 
 def test_ti_comparators_give_the_pack_present_thresholds_of_the_behavioural_model():
@@ -314,7 +314,7 @@ def test_ti_comparators_give_the_pack_present_thresholds_of_the_behavioural_mode
 
 def test_ti_tlv7041_overrides_an_overlong_swap_inside_the_budget():
     """Ruling C1 with TI's models, end-of-life bank, 60 s absence: the override trips at a VBAT
-    inside npf_budget's window, and SHOOK_OUT stays below 50 mV after it.
+    inside npf_budget's window, and TILT_OUT stays below 50 mV after it.
 
     The pack is not re-seated: nothing here reads past t_in, and with the REF30E's 37 uA in the
     load split (fab-prep Task 5 fix round 1) ngspice stopped with 'timestep too small' inside
@@ -327,7 +327,7 @@ def test_ti_tlv7041_overrides_an_overlong_swap_inside_the_budget():
     t = r["time"]
     trip = first_crossing(t, (t > rm + 0.2) & (r["MARK_V"] < 0.05), rm)
     assert B.rail_fail_trip_v("min") <= np.interp(trip, t, r["VBAT"]) <= B.rail_fail_trip_v("max")
-    assert window(r, trip + 0.01, t_in)["SHOOK_OUT"].max() < 0.05
+    assert window(r, trip + 0.01, t_in)["TILT_OUT"].max() < 0.05
 
 
 def test_adi_ltc1966_reads_a_quarter_g_ten_hertz_tone_like_the_behavioural_model():
@@ -369,7 +369,7 @@ def test_the_front_end_is_sensor_noise_limited_in_band():
 
 
 def test_post_rms_noise_at_the_output_is_far_below_one_millivolt():
-    """SHOOK_OUT over 0.1-10 Hz from the converter outputs on: under 50 uV rms (simulated)."""
+    """TILT_OUT over 0.1-10 Hz from the converter outputs on: under 50 uV rms (simulated)."""
     from hardware.spice import noise as N
     pr = N.post_rms(0.0)
     assert N._band(pr["f"], pr["total"], 0.1, 10) < 50e-6

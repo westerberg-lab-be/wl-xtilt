@@ -19,9 +19,9 @@ import pytest
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "hardware" / "gen"))
 import silk_art as sa  # noqa: E402
-import gen_shook_pcb as gen  # noqa: E402
+import gen_tilt_pcb as gen  # noqa: E402
 
-SVG = ROOT / "hardware" / "shook" / "art" / "westerberg-lab-avatar-black.svg"
+SVG = ROOT / "hardware" / "tilt" / "art" / "westerberg-lab-avatar-black.svg"
 
 
 @pytest.fixture(scope="module")
@@ -269,7 +269,7 @@ def test_the_mark_is_about_25_mm_square():
 
 
 # ---- on the committed board ---------------------------------------------------------------
-BOARD = ROOT / "hardware" / "shook" / "shook.kicad_pcb"
+BOARD = ROOT / "hardware" / "tilt" / "tilt.kicad_pcb"
 
 
 def _drilled_pads(text: str) -> list[tuple[str, str, tuple[float, float, float, float] | None,
@@ -354,7 +354,7 @@ def test_the_mark_its_clear_space_and_the_caption_hold_no_pad_hole_slot_or_keepo
     assert len(smd) > 300 and len(smd) == len(re.findall(r'\(pad "[^"]*" smd ', text))
     assert not [ls for ls in smd if "B." in ls or '"*.Cu"' in ls], "an SMD pad on the back"
     # The board's only rule areas are the 2026-12-08 reroute's copper keep-outs round the
-    # chair-bonded holes (shook_router.render_hole_keepouts()): each named for its hole, and
+    # chair-bonded holes (tilt_router.render_hole_keepouts()): each named for its hole, and
     # none inside the art or the caption. Before the reroute the board had none at all.
     areas = []
     for m in re.finditer(r"\n\t\(zone\b", text):

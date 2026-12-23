@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import router_methods as M  # noqa: E402
-import shook_router as S  # noqa: E402
+import tilt_router as S  # noqa: E402
 
 KICAD_PY = ("/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/"
             "Versions/3.9/bin/python3")
@@ -37,7 +37,7 @@ def run(strategy: M.Strategy, out_dir: Path) -> dict:
     # board. Reading whatever state the project board happens to be in is not experimental
     # hygiene -- and it broke outright once a previous run left the board in pcbnew's own
     # re-serialised format.
-    subprocess.run([sys.executable, str(Path(__file__).parent / "gen_shook_pcb.py")],
+    subprocess.run([sys.executable, str(Path(__file__).parent / "gen_tilt_pcb.py")],
                    capture_output=True, check=True)
     text = S._strip_existing_copper(S.BOARD_PATH.read_text())
     S.assert_axis_aligned(text)
@@ -96,7 +96,7 @@ def run(strategy: M.Strategy, out_dir: Path) -> dict:
 
     elapsed = time.time() - t0
     unrouted = sorted({n for n, _a, _b in router.failed})
-    # Count pour-drop failures too -- see shook_router.route_board. Without this the greedy
+    # Count pour-drop failures too -- see tilt_router.route_board. Without this the greedy
     # variants under-report, which is how `greedy+hv+fanout+ripup` came to be announced as
     # "0 unrouted" on a board with 55 unconnected items.
     if not strategy.pathfinder:
@@ -107,7 +107,7 @@ def run(strategy: M.Strategy, out_dir: Path) -> dict:
     out = S.inject_copper(text, router, net_codes, 96.0, 66.0)
     board_path.write_text(out)
     subprocess.run([KICAD_PY, str(Path(__file__).parent / "fill_zones.py")],
-                   env={**__import__("os").environ, "WL_XSHOOK_BOARD": str(board_path)},
+                   env={**__import__("os").environ, "WL_XTILT_BOARD": str(board_path)},
                    capture_output=True)
 
     # DRC reads its rules from the PROJECT file next to the board, and its footprint
@@ -118,7 +118,7 @@ def run(strategy: M.Strategy, out_dir: Path) -> dict:
     # rules it was actually routed to.
     import shutil
     proj = S.BOARD_PATH.parent
-    shutil.copy(proj / "shook.kicad_pro", board_path.with_suffix(".kicad_pro"))
+    shutil.copy(proj / "tilt.kicad_pro", board_path.with_suffix(".kicad_pro"))
     for tbl in ("fp-lib-table", "sym-lib-table"):
         if (proj / tbl).exists() and not (out_dir / tbl).exists():
             shutil.copy(proj / tbl, out_dir / tbl)

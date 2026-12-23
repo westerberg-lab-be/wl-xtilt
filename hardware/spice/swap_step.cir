@@ -1,11 +1,11 @@
-* wl-xshook swap_step bench -- TEMPLATE. run.py fills every placeholder and writes the result to
+* wl-xtilt swap_step bench -- TEMPLATE. run.py fills every placeholder and writes the result to
 * hardware/spice/out/; never edit a generated copy. SIMULATED, NOT MEASURED.
 *
 * Covers: the signal chain under the swap. +5V5, +3V0REF and SWAP are not modelled here: they
 * are the power_path bench's own simulated waveforms for the same scenario, replayed as PWL
 * sources. ADXL354 (ratiometric to +3V0REF) -> 33 k / 300 pF -> 2 Hz Sallen-Key high-pass on
 * VBIAS -> 0.1 uF -> LTC1966 (IN2 on its own +5V5 midpoint) -> max / sum combiner -> gain trim
-* -> pedestal -> 10 Hz low-pass -> TS12A12511 -> output buffer -> 100 ohm -> SHOOK_OUT.
+* -> pedestal -> 10 Hz low-pass -> TS12A12511 -> output buffer -> 100 ohm -> TILT_OUT.
 * All three axes are instantiated with the netlist's own values and see the same supplies;
 * with no motion applied they are identical, so one axis is representative of three.
 *

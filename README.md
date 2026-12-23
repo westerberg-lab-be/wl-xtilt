@@ -1,11 +1,12 @@
-# wl-xshook
+# wl-xtilt
 
 **A battery-powered box that bolts to a nonhuman-primate recording chair, measures how much the
 chair is moving, and emits that as one analog voltage on a BNC.** All-analog signal chain — no
 microcontroller, no firmware, no digital output of any kind. It answers one question
 continuously: *is the animal shaking the chair?*
 
-It was named `wl-shook` until 2026-12-23; dated documents still use that name.
+It was named `wl-shook` until 2026-12-23, and `wl-xshook` for part of that day; dated documents
+still use the first name. Its output signal and design files were called "Shook" until then too.
 
 This is the custom accelerometer named in `wl-sync`'s own breakout-board design as "custom
 device, single analog out." [`docs/interface-note.md`](docs/interface-note.md) is the answer to
@@ -30,12 +31,12 @@ would be the most damaging possible way to misrepresent this project's actual st
   **not locked**: 77 lines, 161 components, 33 of the lines with a part number so far (75 lines until
   the 2026-12-08 Rf_a / R_sum value change, 76 / 157 until the same day's reroute added a 22 nF C0G
   at each RMS converter's output and a 0.1 µF at the output clamp); every line's maker part, with stock read on
-  2026-12-07/08, is in `hardware/shook/fab/parts-map.csv`.
+  2026-12-07/08, is in `hardware/tilt/fab/parts-map.csv`.
 - **The board is routed on four layers, and its PCBWay fabrication files exist** in
-  `hardware/shook/fab/` (fab-prep, 2026-12-07; regenerated 2026-12-08); nothing has been ordered.
+  `hardware/tilt/fab/` (fab-prep, 2026-12-07; regenerated 2026-12-08); nothing has been ordered.
   88 of 88 nets, 0 unconnected on the filled board, two solid ground planes; the only DRC
   findings are the deliberate bolt-under-sensor coincidence (`H1`/`U5`), accepted with a reason
-  in `hardware/shook/routing.md`. Routing proceeded past `hardware/shook/design-review.md`'s
+  in `hardware/tilt/routing.md`. Routing proceeded past `hardware/tilt/design-review.md`'s
   Sign-off section on the owner's instruction; the **owner signed that section on
   2026-12-23**, clearing the board to order. `docs/CHECKPOINT.md` has the current state
   and what is next. The row that was once *blocking* routing is closed: two of Analog
@@ -83,7 +84,7 @@ power design in the NP-F spec.
 |---|---|
 | `hardware/` | KiCad project and the Python generators that produce it — see [`hardware/README.md`](hardware/README.md) |
 | `enclosure/` | The parametric Form 4B enclosure generator — see [`enclosure/README.md`](enclosure/README.md) |
-| `wl_xshook/` | Volts → g RMS conversion, from this project's own calibration constants |
+| `wl_xtilt/` | Volts → g RMS conversion, from this project's own calibration constants |
 | `docs/superpowers/specs/` | The design spec — authoritative for every electrical and mechanical fact |
 | `docs/superpowers/plans/` | The implementation plan this project was built from |
 | `docs/interface-note.md` | What this device owes `wl-xhub` and `wl-sync`, and the `wl-works` checklist handoff |
@@ -95,18 +96,18 @@ Everything under `hardware/` is generated from Python, not hand-drawn. See
 "gotchas" section worth reading before touching any of it — short version:
 
 ```bash
-python3 hardware/gen/gen_wl_xshook_lib.py
-python3 hardware/gen/gen_wl_xshook_footprints.py
-python3 hardware/gen/gen_shook.py
-python3 hardware/gen/gen_shook_power.py
-python3 hardware/gen/gen_shook_frontend.py
-python3 hardware/gen/gen_shook_detector.py
-python3 hardware/gen/gen_shook_indicators.py
-kicad-cli sch upgrade hardware/shook/shook.kicad_sch
-kicad-cli sch erc --exit-code-violations -o hardware/shook/erc.rpt hardware/shook/shook.kicad_sch
+python3 hardware/gen/gen_wl_xtilt_lib.py
+python3 hardware/gen/gen_wl_xtilt_footprints.py
+python3 hardware/gen/gen_tilt.py
+python3 hardware/gen/gen_tilt_power.py
+python3 hardware/gen/gen_tilt_frontend.py
+python3 hardware/gen/gen_tilt_detector.py
+python3 hardware/gen/gen_tilt_indicators.py
+kicad-cli sch upgrade hardware/tilt/tilt.kicad_sch
+kicad-cli sch erc --exit-code-violations -o hardware/tilt/erc.rpt hardware/tilt/tilt.kicad_sch
 ```
 
-The board itself (`hardware/shook/shook.kicad_pcb`) is placed, routed and filled; its recipe
+The board itself (`hardware/tilt/tilt.kicad_pcb`) is placed, routed and filled; its recipe
 (place, route, fill, fill, DRC) is in `hardware/README.md`. No fab outputs have been generated
 yet — that is Phase 3 Task 11, see `docs/CHECKPOINT.md`.
 
@@ -116,7 +117,7 @@ yet — that is Phase 3 Task 11, see `docs/CHECKPOINT.md`.
 python3 enclosure/gen_enclosure.py
 ```
 
-Produces `enclosure/out/{shook-base,shook-lid}.{step,stl}`, sized for a Formlabs Form 4B in Rigid
+Produces `enclosure/out/{tilt-base,tilt-lid}.{step,stl}`, sized for a Formlabs Form 4B in Rigid
 4000 resin. See [`enclosure/README.md`](enclosure/README.md) for the material trade-off against
 the stiffer, more brittle Rigid 10K, the sensor-boss clamp geometry, and the provisional dimension
 named in "Status," above.

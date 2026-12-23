@@ -1,11 +1,11 @@
-* wl-xshook power_path bench -- TEMPLATE. run.py fills every placeholder and writes the result to
+* wl-xtilt power_path bench -- TEMPLATE. run.py fills every placeholder and writes the result to
 * hardware/spice/out/; never edit a generated copy. SIMULATED, NOT MEASURED.
 *
 * Covers: pack (source + internal resistance + presence switch) -> J1 -> TVS -> ferrite + entry C
 * (PACK_F) -> LTC4412HV + AO4407A ideal diode, BSS138-gated GND_SW and its BAT54 clamp -> inrush R
 * -> 4 x DGH105Q2R7 bank -> SW1 -> VBAT -> LP2951 -> +5V5 -> REF3030 -> +3V0REF -> pack-present
 * comparator, hold timer, marker divider, TS12A12511 -> MCP6004 output buffer -> 100 ohm ->
-* ferrite -> SHOOK_OUT (BAT54S clamps, 1 nF, receiver load).
+* ferrite -> TILT_OUT (BAT54S clamps, 1 nF, receiver load).
 * The signal chain ahead of OUT_FILT is replaced by its resting level: the pedestal divider's
 * ratio of +3V0REF (or a sine across the output range, for the override test). The rest of the
 * design load is one current sink on +5V5.

@@ -2,7 +2,7 @@
 
 WHY THIS FILE EXISTS
 
-`shook_router.py` grew by accretion: greedy sequential routing, then best-of-N net orderings,
+`tilt_router.py` grew by accretion: greedy sequential routing, then best-of-N net orderings,
 then rip-up-and-reroute. Each addition was judged by "did the unrouted count go down", which
 is a weak test — the count also moves when nothing about the method changed, because a
 best-of-N loop over net *orderings* means the result is partly a property of the permutation
@@ -53,7 +53,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import shook_router as S  # noqa: E402
+import tilt_router as S  # noqa: E402
 
 
 @dataclass(frozen=True)

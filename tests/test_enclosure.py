@@ -29,7 +29,7 @@ from enclosure.gen_enclosure import (  # noqa: E402
     boss_centres,
     sensor_clamp_centre,
 )
-from wl_xshook.geometry import (  # noqa: E402
+from wl_xtilt.geometry import (  # noqa: E402
     ACC_XY_MM,
     BOARD_OUTLINE_MM,
     BOARD_THICKNESS_MM,
@@ -196,7 +196,7 @@ def test_every_part_clears_the_seated_lid():
     from hardware.gen.kicad_pcb import (
         _child_at, _find_balanced, _REF_PROP_RE, _split_children, place_point,
     )
-    from hardware.gen.gen_shook_pcb import local_courtyard
+    from hardware.gen.gen_tilt_pcb import local_courtyard
     from enclosure.gen_enclosure import (
         BANK_CELL_CENTRE_LOCAL_MM, BANK_CELL_D_MAX_MM, BANK_CELL_FOOTPRINT, BOARD_PATH,
         LID_CLEARANCE_MM, PART_HEIGHTS_MM, board_to_part,
@@ -614,12 +614,12 @@ def test_sensor_clamp_neck_clears_u5_and_stays_inside_the_boss():
 def test_board_thickness_matches_the_real_pcb():
     # BOARD_THICKNESS_MM feeds directly into the pillar's own length (a silent drift here
     # would make it too short to touch the board, or too long to fit) -- read back against
-    # the committed hardware/shook/shook.kicad_pcb rather than trusted as a bare literal,
+    # the committed hardware/tilt/tilt.kicad_pcb rather than trusted as a bare literal,
     # the same "verify the artifact" discipline the rest of this project runs on. Anchored
     # specifically on the `(general (thickness ...))` block: the file has 670+ other
     # `(thickness ...)` occurrences (per-layer copper/mask thickness, text stroke width),
     # so a looser regex would risk matching the wrong one.
-    pcb_text = (REPO_ROOT / "hardware/shook/shook.kicad_pcb").read_text()
+    pcb_text = (REPO_ROOT / "hardware/tilt/tilt.kicad_pcb").read_text()
     m = re.search(r"\(general\s*\(thickness\s+([\d.]+)\)", pcb_text)
     assert m, "no (general (thickness ...)) field found in the committed board file"
     assert float(m.group(1)) == BOARD_THICKNESS_MM
@@ -747,7 +747,7 @@ def test_fat_stage_clears_every_real_neighbour():
     mounting hole the boss itself fills -- read back from the committed board with
     footprint_courtyard()/place_point() and the circular-courtyard correction.
 
-    fab-prep Task 8b (2026-12-07) made it a HEIGHT model, the one gen_shook_pcb.py's
+    fab-prep Task 8b (2026-12-07) made it a HEIGHT model, the one gen_tilt_pcb.py's
     sensor_band_conflicts() applies, so the two cannot disagree: a courtyard may lie under
     the fat stage if its part, by PART_HEIGHTS_MM, stands no taller than the step
     (PILLAR_NECK_H_MM) less PILLAR_CLEARANCE_MM; and no courtyard may come within the neck's
@@ -762,9 +762,9 @@ def test_fat_stage_clears_every_real_neighbour():
         _split_children,
         place_point,
     )
-    from hardware.gen.gen_shook_pcb import local_courtyard
+    from hardware.gen.gen_tilt_pcb import local_courtyard
 
-    pcb_text = (REPO_ROOT / "hardware/shook/shook.kicad_pcb").read_text()
+    pcb_text = (REPO_ROOT / "hardware/tilt/tilt.kicad_pcb").read_text()
     cx, cy = sensor_clamp_centre()
     fat_r = PILLAR_FAT_D_MM / 2
     neck_r = PILLAR_NECK_D_MM / 2
@@ -796,7 +796,7 @@ def test_fat_stage_clears_every_real_neighbour():
 
 
 # ---------------------------------------------------------------------------------------
-# Task 12c fix round 1: BOSS_D_MM (this module) and hardware/gen/gen_shook_pcb.py's own
+# Task 12c fix round 1: BOSS_D_MM (this module) and hardware/gen/gen_tilt_pcb.py's own
 # SENSOR_SHELF_Y0_MM are two independent constants, in two different subsystems, that
 # happen to describe the same physical boundary -- how far the captive-bolt boss under the
 # sensor reaches toward the sensor-sheet parts that generator starts packing at
@@ -804,14 +804,14 @@ def test_fat_stage_clears_every_real_neighbour():
 # this round (BOSS_D_MM=11.5) with nothing but a prose comment in each file keeping them
 # apart -- and one of those comments had already gone stale once before (see
 # enclosure/README.md's "Also fixed: the stale footnote"). BOSS_D_MM stays here rather than
-# moving to wl_xshook.geometry (see its own comment, and wl_xshook/geometry.py's, for why) --
+# moving to wl_xtilt.geometry (see its own comment, and wl_xtilt/geometry.py's, for why) --
 # this is a coupling CHECK between two already-existing constants, not a relocation of
 # either one.
 # ---------------------------------------------------------------------------------------
 
 
 def test_sensor_shelf_start_still_clears_the_grown_boss():
-    """hardware/gen/gen_shook_pcb.py's SENSOR_SHELF_Y0_MM and this module's BOSS_D_MM are
+    """hardware/gen/gen_tilt_pcb.py's SENSOR_SHELF_Y0_MM and this module's BOSS_D_MM are
     set independently but describe the same physical boundary in board Y: how far the
     captive-bolt boss (centred at ACC_XY_MM, this generator's own feature) reaches toward
     the sensor-sheet parts the other generator starts packing at SENSOR_SHELF_Y0_MM. Fails
@@ -820,7 +820,7 @@ def test_sensor_shelf_start_still_clears_the_grown_boss():
     comment has gone stale (this project's own recurring failure mode: the "2.8mm" footnote
     this same margin already had, fixed once, see enclosure/README.md).
     """
-    from hardware.gen.gen_shook_pcb import SENSOR_SHELF_Y0_MM
+    from hardware.gen.gen_tilt_pcb import SENSOR_SHELF_Y0_MM
 
     boss_reach_y = ACC_XY_MM[1] + BOSS_D_MM / 2
     assert SENSOR_SHELF_Y0_MM > boss_reach_y, (
@@ -1144,7 +1144,7 @@ def test_lid_openings_clear_the_tall_parts_next_to_them():
        shortens its press fit.
     Positions are the committed board's, resolved by footprint, with each feature offset.
     """
-    from hardware.gen.gen_shook_pcb import local_courtyard
+    from hardware.gen.gen_tilt_pcb import local_courtyard
     from enclosure.gen_enclosure import (
         LID_DISH_FLOOR_MM, _place_point, board_placements, lid_opening_features,
     )
@@ -1234,13 +1234,13 @@ def test_board_xy_agrees_with_board_xy_all():
     assert board_xy(bnc_ref) == board_xy_all(bnc, 1)[0]
 
 
-_NETLIST_PATH = REPO_ROOT / "hardware/shook/shook.net"
+_NETLIST_PATH = REPO_ROOT / "hardware/tilt/tilt.net"
 #: `(ref ...)(value ...)(footprint ...)`, `\s+`-tolerant between tokens for the same reason
-#: `hardware/gen/check_shook_netlist.py`'s own `_COMP_REF_VALUE_RE` is (KiCad 10.0.5
+#: `hardware/gen/check_tilt_netlist.py`'s own `_COMP_REF_VALUE_RE` is (KiCad 10.0.5
 #: pretty-prints a netlist's `(comp ...)` blocks across many lines) -- confirmed against
-#: THIS file, not assumed: matches all 142 `(comp ...)` blocks in `hardware/shook/shook.net`
+#: THIS file, not assumed: matches all 142 `(comp ...)` blocks in `hardware/tilt/tilt.net`
 #: with none left over. Not imported from that module or from `tests/test_placement.py`
-#: because neither already returns a footprint per reference: `check_shook_netlist.py`'s
+#: because neither already returns a footprint per reference: `check_tilt_netlist.py`'s
 #: `parse_netlist()` is net-keyed pad connectivity and `parse_component_values()` stops at
 #: `(value ...)`; `test_placement.py`'s own `_placed_footprints()` parses the same shape out
 #: of the BOARD, not the netlist. This is one field further than the nearest existing parser,
@@ -1251,7 +1251,7 @@ _NETLIST_COMP_RE = re.compile(
 
 
 def _netlist_footprint_designators(footprint_id: str) -> list[str]:
-    """Every designator in the CURRENT `hardware/shook/shook.net` whose own `(footprint
+    """Every designator in the CURRENT `hardware/tilt/tilt.net` whose own `(footprint
     ...)` is `footprint_id` -- the board Task 9 is about to build, not the frozen one
     committed today.
     """
@@ -1264,8 +1264,8 @@ def test_lid_openings_resolve_correctly_against_the_current_netlist():
 
     Every other check in this file probes the FROZEN, deliberately stale committed board --
     which is exactly what let `D6`-`D10` look fine right up until someone diffed them against
-    a regeneration (`hardware/shook/floorplan.md`'s "same warning one level worse" note).
-    `LID_OPENINGS` must also resolve correctly against `hardware/shook/shook.net`, the
+    a regeneration (`hardware/tilt/floorplan.md`'s "same warning one level worse" note).
+    `LID_OPENINGS` must also resolve correctly against `hardware/tilt/tilt.net`, the
     netlist Task 9 will actually build the next board from -- that is the property that
     makes this table's footprint choice correct for the board about to exist, not only for
     the one sitting in git today, and it is exactly what a designator-keyed table could not
@@ -1283,7 +1283,7 @@ def test_lid_openings_resolve_correctly_against_the_current_netlist():
             )
     assert not bad, (
         "LID_OPENINGS entries that do not resolve correctly against the CURRENT netlist "
-        "(hardware/shook/shook.net), i.e. the board Task 9 is about to produce:\n  "
+        "(hardware/tilt/tilt.net), i.e. the board Task 9 is about to produce:\n  "
         + "\n  ".join(bad)
     )
 
@@ -1292,7 +1292,7 @@ def test_liner_keepout_clears_the_bolt_boss():
     # The copper-foil liner is tied to AGND (spec Sec.4.1). Each bolt boss carries a
     # brass bushing that is bolted to the chair (spec Sec.7.2's load path). Foil
     # touching a bushing bonds AGND to the chair and destroys the float -- the exact
-    # ground path gen_shook_pcb.py:134-139 leaves the mounting holes unnetted to avoid.
+    # ground path gen_tilt_pcb.py:134-139 leaves the mounting holes unnetted to avoid.
     # That comment's premise ("nothing conductive for a grounded hole to bond to")
     # holds only while the shell is bare. This keep-out is what keeps it true.
     from enclosure.gen_enclosure import BOSS_D_MM, LINER_KEEPOUT_R_MM

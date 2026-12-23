@@ -8,7 +8,7 @@
 # Vendored 2026-12-06 (wl-shook fab-prep Task 4), unchanged below this header block, so the
 # diff above shows exactly these header lines and nothing else. The module docstring names
 # wl-sync's generator (gen_breakout_pcb.py) and its domain lockup; here the generator is
-# gen_shook_pcb.py and the art is the one-colour avatar (hardware/shook/art/). Kept verbatim
+# gen_tilt_pcb.py and the art is the one-colour avatar (hardware/tilt/art/). Kept verbatim
 # for the drift check.
 """The lab's mark as silkscreen: a small, self-contained reader for the outlined lockups of
 wl-style (01-logo/svg/outlined/), turned into KiCad board graphics.

@@ -44,7 +44,7 @@ gauge trips** — the warning arrives later in the discharge than intended.
 
 That is not an abstract concern here. Spec decision 9 declined a low-battery cutoff: a cell that
 goes flat mid-session drops this board's output to 0 V, which the downstream comparator reads as
-*stillness*, and the task runs ungated for the rest of the day. `gen_shook_indicators.py` says it
+*stillness*, and the task runs ungated for the rest of the day. `gen_tilt_indicators.py` says it
 plainly — **this gauge is the only warning that failure ever gets.** A warning calibrated ~50 mV
 optimistically is a warning that fires with less reserve than the design intends.
 
@@ -66,7 +66,7 @@ trip when  VBAT × 0.249377 = 3.000 × 100k/(100k + R_hi)
 ```
 
 Verified against the shipped resistors: 243k → 3.507 V, 226k → 3.690 V, 210k → 3.881 V, matching
-`gen_shook_indicators.py` exactly.
+`gen_tilt_indicators.py` exactly.
 
 | Target | Ideal R<sub>hi</sub> | Nearest E96 | Realized | Error |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ actually for, rather than by voltage:
 
 Then read the voltages off the log and use the table above. Until that run exists, **the shipped
 3.881 / 3.690 / 3.507 V remain a chemistry-informed default and nothing more** — which is what
-`gen_shook_indicators.py` and `design-review.md` §6 item 5 already say, and this file does not
+`gen_tilt_indicators.py` and `design-review.md` §6 item 5 already say, and this file does not
 upgrade that claim.
 
 ## When choosing the cell, prefer one that makes this checkable

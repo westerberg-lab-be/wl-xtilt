@@ -22,12 +22,12 @@ if str(REPO_ROOT) not in sys.path:
 from hardware.gen.board_schematic_diff import compare, Disagreement  # noqa: E402
 from hardware.gen.kicad_pcb import _find_balanced  # noqa: E402
 
-BOARD = REPO_ROOT / "hardware" / "shook" / "shook.kicad_pcb"
+BOARD = REPO_ROOT / "hardware" / "tilt" / "tilt.kicad_pcb"
 
 #: Board-only footprints, excluded from the comparison BY DESIGN rather than by accident.
-#: The four M2 captive-bolt clearance holes are mechanical: `gen_shook_pcb.py` places them
-#: from `wl_xshook/geometry.py`'s `BOLT_XY_MM`, no symbol exists for them in any sheet, and
-#: `hardware/shook/shook.net` contains no `H*` reference at all (checked, not assumed). A
+#: The four M2 captive-bolt clearance holes are mechanical: `gen_tilt_pcb.py` places them
+#: from `wl_xtilt/geometry.py`'s `BOLT_XY_MM`, no symbol exists for them in any sheet, and
+#: `hardware/tilt/tilt.net` contains no `H*` reference at all (checked, not assumed). A
 #: comparison that did not exclude them would report four permanent
 #: `missing-from-schematic` orphans and would therefore have to be asserted non-empty --
 #: which is the same as not asserting it. Named individually, not matched by an `H` prefix:

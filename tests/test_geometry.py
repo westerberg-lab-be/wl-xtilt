@@ -1,4 +1,4 @@
-"""Contract tests for wl_xshook/geometry.py -- the shared board/enclosure coordinate
+"""Contract tests for wl_xtilt/geometry.py -- the shared board/enclosure coordinate
 module (Task 10 Step 1). See that module's own docstring for why this coupling exists:
 a captive-bolt boss in Task 12's 3D-printed enclosure has to land directly under the
 ADXL354 so the mechanical load path (chair -> bolt -> bushing -> resin -> PCB -> sensor)
@@ -6,7 +6,7 @@ stays short and stiff despite the shell itself being low-modulus resin, not die-
 aluminium (spec Sec.7.2). These tests are what makes that invariant loud instead of
 silent -- see each test's own docstring for exactly what it protects against.
 """
-from wl_xshook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM
+from wl_xtilt.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM
 
 
 def test_a_bolt_lands_directly_under_the_accelerometer():

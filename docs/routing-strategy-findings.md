@@ -2,7 +2,7 @@
 
 > ## ⚠ Every number below was measured with a geometry bug present. Read this first.
 >
-> **Added 2026-08-15, after the fact.** At the time of this benchmark, `shook_router.py` chose
+> **Added 2026-08-15, after the fact.** At the time of this benchmark, `tilt_router.py` chose
 > its connection points from a pad's **bounding box** rather than its copper. A circle fills
 > only π/4 = 79% of its box, so on all 44 `circle` and 5 `oval` pads a track could terminate up
 > to 0.4 mm outside the metal. That stranded **26 pads** — every through-hole part on the board

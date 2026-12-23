@@ -9,15 +9,15 @@ enclosure/out/
 # emc.json) written by the kicad-happy skill's schematic/pcb/emc analyzers.
 # Not tracked; nothing in this repo generates it from source control. Except what
 # fab-prep Task 8 made the record: the review, the trimmer, and its trimmed findings
-# (hardware/shook/analysis/kicad-happy-review.md says how they were produced).
-hardware/shook/analysis/*
-!hardware/shook/analysis/.gitignore
-!hardware/shook/analysis/kicad-happy-review.md
-!hardware/shook/analysis/trim_findings.py
-!hardware/shook/analysis/findings-*.json
+# (hardware/tilt/analysis/kicad-happy-review.md says how they were produced).
+hardware/tilt/analysis/*
+!hardware/tilt/analysis/.gitignore
+!hardware/tilt/analysis/kicad-happy-review.md
+!hardware/tilt/analysis/trim_findings.py
+!hardware/tilt/analysis/findings-*.json
 
 # kicad-cli sch erc's default output name. Running `kicad-cli sch erc` from the repo
-# root without an explicit -o drops shook-erc.rpt HERE, not beside the schematic, and
+# root without an explicit -o drops tilt-erc.rpt HERE, not beside the schematic, and
 # `git add -A` would then sweep a transient report into the tree. The report that IS
-# tracked is hardware/shook/erc.rpt, written deliberately with -o.
-/shook-erc.rpt
+# tracked is hardware/tilt/erc.rpt, written deliberately with -o.
+/tilt-erc.rpt

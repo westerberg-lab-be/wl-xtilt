@@ -2,7 +2,7 @@
 
 WHY THIS FILE EXISTS
 
-`gen_shook_pcb.py` has a `self_check()` that looks for placement collisions, and it passes.
+`gen_tilt_pcb.py` has a `self_check()` that looks for placement collisions, and it passes.
 It compares **courtyards**. That is the right check for almost every footprint, and it is
 worthless for a footprint whose courtyard does not contain its own pads -- because then the
 courtyard is not a description of the part's physical extent, and comparing courtyards
@@ -48,10 +48,10 @@ from hardware.gen.kicad_pcb import (  # noqa: E402
     footprint_pads,
     place_point,
 )
-from hardware.gen.gen_shook_pcb import board_edge_local_y  # noqa: E402
-from hardware.gen.shook_router import read_pads  # noqa: E402
+from hardware.gen.gen_tilt_pcb import board_edge_local_y  # noqa: E402
+from hardware.gen.tilt_router import read_pads  # noqa: E402
 
-BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
+BOARD = REPO_ROOT / "hardware/tilt/tilt.kicad_pcb"
 
 #: A stock footprint known to draw a board-edge marker (`Dwgs.User`, local Y +3.4): the
 #: horizontal USB-C receptacle this board carried until NP-F power. The positive control for
@@ -94,7 +94,7 @@ def _placed_footprints(text: str) -> list[tuple[str, str, float, float, float, s
     `next_ref()`/`find_max_refs()` assign references in generation order, so inserting a part
     anywhere upstream shifts every same-prefix reference placed after it -- floorplan.md's own
     note ("Every designator in the table above was re-verified against the regenerated
-    shook.net/shook-bom.csv...") documents this in detail; `D1` no longer means the doubler's
+    tilt.net/tilt-bom.csv...") documents this in detail; `D1` no longer means the doubler's
     rectifier diode, for instance. A caller that needs to identify a specific component's role
     should resolve it by `value` (or the BOM), not by assuming what a designator means.
     """
@@ -124,7 +124,7 @@ def test_a_connector_that_declares_a_board_edge_is_placed_on_one():
 
     It matters only for connectors whose mating axis is PARALLEL to the board -- a vertical
     connector mates upward and a lid hole reaches it at any setback, which is exactly why
-    `gen_shook_pcb.py`'s own placement comment ("Task 12's enclosure is what aligns a panel
+    `gen_tilt_pcb.py`'s own placement comment ("Task 12's enclosure is what aligns a panel
     cutout to them, not this generator hanging them off the bare board edge") is true for
     `J3` and false for `J2`. A horizontal receptacle recessed behind the outline cannot be
     reached by a plug at all: engagement is a few mm, and the shortfall here is measured in
@@ -204,7 +204,7 @@ def test_no_two_components_have_overlapping_pads():
 
 @pytest.mark.committed_board
 def test_every_footprints_courtyard_encloses_its_own_pads():
-    """The precondition `gen_shook_pcb.py`'s collision self-check silently depends on.
+    """The precondition `gen_tilt_pcb.py`'s collision self-check silently depends on.
 
     A courtyard is supposed to bound the area a part needs. When one does not enclose its own
     pads, every courtyard-based check downstream of it is comparing a rectangle that is not
@@ -217,13 +217,13 @@ def test_every_footprints_courtyard_encloses_its_own_pads():
     wrong as an input to a courtyard-based collision check, and the placement code must then
     account for the pad explicitly.
     """
-    # The courtyard is read through gen_shook_pcb.local_courtyard(), which turns a CIRCULAR
+    # The courtyard is read through gen_tilt_pcb.local_courtyard(), which turns a CIRCULAR
     # courtyard -- returned by footprint_courtyard() as a degenerate centre-to-edge box -- into
     # its true circle's box. The raw box passed for TP2 and the mounting holes only because
     # their circles are centred on pad 1; NP-F power's D8 bank cells
     # (Capacitor_THT:CP_Radial_D8.0mm_P3.50mm) centre theirs between the pads, and the raw box
     # (1.75, 0)-(6.0, 0) then "excluded" pad 1 from a courtyard that in fact encloses it.
-    from hardware.gen.gen_shook_pcb import local_courtyard
+    from hardware.gen.gen_tilt_pcb import local_courtyard
     text = BOARD.read_text()
     bad = []
     for libmod in sorted({m.group(1) for m in re.finditer(r'\(footprint "([^"]+)"', text)}):
@@ -271,20 +271,20 @@ def test_nothing_is_placed_inside_a_mounting_or_body_hole():
 def test_every_netlist_component_is_placed_on_the_board():
     """The board must contain every component the schematic declares.
 
-    Phase 2 added thirteen parts that gen_shook_pcb.py's own role_refs lists did not
+    Phase 2 added thirteen parts that gen_tilt_pcb.py's own role_refs lists did not
     know about. A part missing from a placement list is never passed to lay(), so it
     is silently absent from the board while present in the netlist -- and no DRC,
     ERC or routing check can see the absence, because every net that part sits on is
     still routed through its other pads.
 
     MARKER REMOVED AT PHASE 3 TASK 9, which regenerated the board. This was
-    `xfail(strict=True)` while the committed hardware/shook/shook.kicad_pcb predated
+    `xfail(strict=True)` while the committed hardware/tilt/tilt.kicad_pcb predated
     Phase 2 entirely: the fix (role_refs) landed in an earlier task, the artifact it
     corrects could not follow until the one task that routes the board. It is a real
     pass now -- 142 components declared, 142 placed (plus four mechanical mounting
     holes the schematic does not declare).
     """
-    from hardware.gen.check_shook_netlist import DEFAULT_NET_PATH, parse_netlist
+    from hardware.gen.check_tilt_netlist import DEFAULT_NET_PATH, parse_netlist
     placed = {ref for ref, *_ in _placed_footprints(BOARD.read_text())}
     declared = set(parse_netlist(DEFAULT_NET_PATH).keys())
     missing = sorted(declared - placed)
@@ -306,7 +306,7 @@ def test_the_gauge_leds_are_contiguous():
     fix, AND it predated Phase 2's BOM-closure value-string correction, so its four
     LEDs still carried the stale Value "APTL3216SGC" and this test failed on
     `len(leds) == 4` with zero found rather than on the span check
-    (docs/CHECKPOINT.md and gen_shook_indicators.py's own module docstring,
+    (docs/CHECKPOINT.md and gen_tilt_indicators.py's own module docstring,
     "BOM-CLOSURE FIX", carry that history). The regenerated board spells them
     "APT3216SGC" and places them as one bar, so both halves of the assertion now mean
     what they say.
@@ -316,7 +316,7 @@ def test_the_gauge_leds_are_contiguous():
     on this value, because the value is precisely what moved across this regeneration.
     Resolving by value is right here -- a test may go red for one task -- and was wrong
     there, where production geometry twenty other tests call cannot."""
-    from hardware.gen.check_shook_netlist import DEFAULT_NET_PATH, parse_component_values
+    from hardware.gen.check_tilt_netlist import DEFAULT_NET_PATH, parse_component_values
     leds = [(ref, x, y) for ref, _libmod, x, y, _rot, value in _placed_footprints(BOARD.read_text())
             if value == "APT3216SGC"]
     # The count is the netlist's, not a literal: four until NP-F power (2026-12-06), when the
@@ -331,7 +331,7 @@ def test_the_gauge_leds_are_contiguous():
     # (5,10), (10,20), (15,30), (20,40) span 15mm in x and pass it, while being a diagonal
     # scatter across 30mm of Y that no single cutout could ever expose. "One bar behind one
     # cutout" is a statement about both axes; only this assertion carries the second one.
-    # gen_shook_pcb.py asserts the same pair at generation time, deliberately duplicated:
+    # gen_tilt_pcb.py asserts the same pair at generation time, deliberately duplicated:
     # that one fails the build early and with the packer's own numbers to hand, this one is
     # the durable guard that survives someone editing the generator.
     ys = {round(y, 6) for _ref, _x, y in leds}
@@ -352,9 +352,9 @@ def _placed_courtyard(libmod: str, x: float, y: float, rot: float):
     """A placed footprint's courtyard as an absolute `(x0, y0, x1, y1)` box, through the same
     `place_point()` transform the board uses -- or None if the footprint draws none. A
     circular courtyard (which `footprint_courtyard()` returns as a degenerate centre-to-edge
-    box, gen_shook_pcb.py's "CIRCULAR-COURTYARD GOTCHA") becomes its true circle's box, about
+    box, gen_tilt_pcb.py's "CIRCULAR-COURTYARD GOTCHA") becomes its true circle's box, about
     its own centre: the D8 bank cells' circle is centred between their pads, not on pad 1."""
-    from hardware.gen.gen_shook_pcb import _circular_radius_if_degenerate
+    from hardware.gen.gen_tilt_pcb import _circular_radius_if_degenerate
     lib, mod = libmod.split(":", 1)
     c = footprint_courtyard(lib, mod)
     if c is None:
@@ -379,11 +379,11 @@ def test_holdover_bank_and_entry_chain_are_on_the_committed_board():
     is on the committed board, with a courtyard that lies on the board, encloses its own
     pads, and overlaps no other part's courtyard.
 
-    The generator-side tests prove where gen_shook_pcb.py WOULD put these parts; this one
+    The generator-side tests prove where gen_tilt_pcb.py WOULD put these parts; this one
     reads the artifact that goes to fab. It matters most for the bank: four D8 cells with
     circular courtyards centred off their origin, which this project's courtyard helpers got
-    wrong once already (gen_shook_pcb.py's real_bbox(), NP-F Task 2)."""
-    from hardware.gen.check_shook_netlist import DEFAULT_NET_PATH, parse_netlist
+    wrong once already (gen_tilt_pcb.py's real_bbox(), NP-F Task 2)."""
+    from hardware.gen.check_tilt_netlist import DEFAULT_NET_PATH, parse_netlist
     nets = parse_netlist(DEFAULT_NET_PATH)
     chain = sorted(ref for ref, pads in nets.items()
                    if set(pads.values()) & set(_ENTRY_CHAIN_NETS))
@@ -443,7 +443,7 @@ def test_each_rms_converters_support_caps_sit_at_their_own_pins():
     converters, they landed 9-31 mm from their pins, and the Y input did not route at all
     (the unconnected item the Phase 3 Task 9 review held fab on). A reorder fixed the input
     caps by pushing the others further out; the second review caught that trade.
-    `gen_shook_pcb.py` now places each converter with its three caps as one cluster.
+    `gen_tilt_pcb.py` now places each converter with its three caps as one cluster.
 
     Resolved by NET and pin number, never by designator: the converter is whichever IC (`U`)
     carries `RMSIN_<axis>` on pad 2, and each cap is the capacitor pad on the right net
@@ -501,7 +501,7 @@ def test_no_tall_part_stands_under_the_bnc_plugs_coupling_nut():
     The vertical BNC's mating plug arrives from above and its knurled coupling nut slides down
     over the jack's barrel; Task 7 found 13 mm averaging film caps 6.7 and 7.1 mm from the axis
     -- under the nut. A part shorter than the nut's lowest edge may sit under it."""
-    from hardware.gen.gen_shook_pcb import (BNC_FOOTPRINT, BNC_NUT_CLEARANCE_S_MIN_MM,
+    from hardware.gen.gen_tilt_pcb import (BNC_FOOTPRINT, BNC_NUT_CLEARANCE_S_MIN_MM,
                                             BNC_NUT_KEEPOUT_MARGIN_MM, BNC_PLUG_NUT_OD_MM,
                                             part_heights_mm)
     # the generator enforces the same rule from the same sources
@@ -542,10 +542,10 @@ def test_the_bnc_nut_keepout_sees_a_tall_part_under_the_nut():
     """Positive control: the board-free measure the test above uses flags a 13 mm film cap
     whose courtyard comes within 6.7 mm of the axis (C28 on the board Task 7 reviewed), and
     passes one whose courtyard is 8.85 mm away, outside the 8.25 mm circle."""
-    from hardware.gen.gen_shook_pcb import bnc_nut_keepout, rect_circle_gap
+    from hardware.gen.gen_tilt_pcb import bnc_nut_keepout, rect_circle_gap
     kx, ky, kr, kh = bnc_nut_keepout((0.0, 0.0))
     assert (round(kr, 2), round(kh, 2)) == (8.25, 3.18)
-    film = "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"  # fab-prep Task 5b
+    film = "wl-xtilt:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"  # fab-prep Task 5b
     near = _placed_courtyard(film, 0.0, 6.7 + 4.15, 0.0)  # courtyard top edge local -4.15
     far = _placed_courtyard(film, 0.0, 13.0, 0.0)
     assert rect_circle_gap(near, kx, ky) < kr
@@ -557,7 +557,7 @@ def test_the_bnc_nut_keepout_sees_a_tall_part_under_the_nut():
 # ---------------------------------------------------------------------------
 from hardware.gen import dfm_check  # noqa: E402
 
-_SENSOR_FP = "wl-xshook:ADXL354_LCC14"
+_SENSOR_FP = "wl-xtilt:ADXL354_LCC14"
 _BOLT_HOLE_FP = "MountingHole:MountingHole_2.2mm_M2"
 
 #: The ONLY violations either DRC run may report, each keyed by its type and the library
@@ -566,17 +566,17 @@ _BOLT_HOLE_FP = "MountingHole:MountingHole_2.2mm_M2"
 #: courtyards overlap and the hole is inside the sensor's courtyard.
 #:
 #: Why it is deliberate, in the documents that rule it:
-#: - hardware/shook/floorplan.md, "Why the bolt sits where the sensor is": the resin shell is
+#: - hardware/tilt/floorplan.md, "Why the bolt sits where the sensor is": the resin shell is
 #:   acceptable only if the load path chair -> bolt -> bushing -> boss -> PCB -> sensor is
 #:   short and stiff, which "only holds if the boss is *directly* under the accelerometer, not
-#:   merely nearby" (wl_xshook/geometry.py: BOLT_XY_MM[0] == ACC_XY_MM, asserted by
+#:   merely nearby" (wl_xtilt/geometry.py: BOLT_XY_MM[0] == ACC_XY_MM, asserted by
 #:   tests/test_geometry.py::test_a_bolt_lands_directly_under_the_accelerometer). The hole is
 #:   drilled into the bare board before the LCC is reflowed over it, and the land pattern has
 #:   no copper at its centre (clear by 0.8 mm radially).
 #: - enclosure/README.md, "The sensor-boss clamp pillar (Task 12b)": the lid's pillar presses
 #:   the PCB onto that boss's shoulder, landing just outside the sensor's courtyard; the
 #:   sensor-to-bolt geometry is what it is built round.
-#: gen_shook_pcb.py's self_check() asserts the same pair present, by name, for the same reason.
+#: gen_tilt_pcb.py's self_check() asserts the same pair present, by name, for the same reason.
 DRC_EXCEPTIONS = frozenset({
     ("courtyards_overlap", frozenset({_SENSOR_FP, _BOLT_HOLE_FP})),
     ("npth_inside_courtyard", frozenset({_SENSOR_FP, _BOLT_HOLE_FP})),
@@ -625,7 +625,7 @@ def _unexpected(report: dict) -> list[str]:
 @pytest.mark.committed_board
 @_needs_kicad_cli
 def test_the_committed_board_passes_its_own_drc():
-    """`kicad-cli pcb drc --severity-all` with the board's own rules (shook.kicad_pro): no
+    """`kicad-cli pcb drc --severity-all` with the board's own rules (tilt.kicad_pro): no
     violation outside DRC_EXCEPTIONS and nothing unconnected. Run on a scratch copy
     (dfm_check.run_board_drc()), so no report lands in-tree."""
     bad = _unexpected(dfm_check.run_board_drc())
@@ -635,7 +635,7 @@ def test_the_committed_board_passes_its_own_drc():
 @pytest.mark.committed_board
 @_needs_kicad_cli
 def test_the_committed_board_passes_the_dfm_check():
-    """The same, with the fab's published figures added (hardware/shook/fab/fab-dfm.kicad_dru,
+    """The same, with the fab's published figures added (hardware/tilt/fab/fab-dfm.kicad_dru,
     appended on a scratch copy with black mask's bridge set -- dfm_check.run_dfm(), the
     procedure that file's header gives): silk-to-pad, text height and stroke, hole and edge
     clearances, mask bridge."""
@@ -675,7 +675,7 @@ def test_every_silkscreen_reference_meets_the_fabs_minimums():
 
 #: The references the silkscreen pass hides for want of a clear place (fab-prep Task 3,
 #: 2026-12-06), each by what it IS -- (library id, value, the nets on its pads) -- never by
-#: designator. hardware/shook/floorplan.md, "Hidden silkscreen references", names them for
+#: designator. hardware/tilt/floorplan.md, "Hidden silkscreen references", names them for
 #: Task 7's fab-look. Pinned exactly, so a regression cannot hide more without this failing
 #: (and an improvement that shows one more updates this list and that section together).
 _R = "Resistor_SMD:R_0603_1608Metric"
@@ -730,7 +730,7 @@ def test_the_hidden_references_are_exactly_the_known_thirteen():
 # The sensor's own capacitors beside it, and what may stand under the lid's clamp pillar
 # (fab-prep Task 8b, 2026-12-07; owner decision "Move them close")
 # ---------------------------------------------------------------------------
-from hardware.gen.gen_shook_pcb import (  # noqa: E402
+from hardware.gen.gen_tilt_pcb import (  # noqa: E402
     enclosure_sensor_geometry,
     part_heights_mm,
     sensor_band_conflicts,
@@ -741,7 +741,7 @@ def _sensor_pins_by_name() -> tuple[str, dict[str, str]]:
     """(the sensor's reference, {datasheet pin name: pad number}). The sensor is the part on
     the board with the ADXL354's own footprint; its pin names are the schematic's, read from
     the exported netlist's `(pinfunction ...)`, never typed here as numbers."""
-    from hardware.gen.check_shook_netlist import _NODE_RE
+    from hardware.gen.check_tilt_netlist import _NODE_RE
     from tests.test_netlist import NETLIST, _ensure_netlist
     _ensure_netlist()
     (sensor,) = [r for r, lib, *_rest in _placed_footprints(BOARD.read_text())
@@ -758,7 +758,7 @@ def _figure_58_found(text: str) -> dict[tuple[str, str], tuple[str, float] | Non
     there, the nearest capacitor of that value between the pin's net and AGND, pad centre to
     pad centre (derived from the board's own geometry). Resolved by pin NAME, net and value,
     never by designator."""
-    from hardware.gen import gen_shook_pcb as G
+    from hardware.gen import gen_tilt_pcb as G
     sensor, names = _sensor_pins_by_name()
     pads = read_pads(text)
     values = {r: v for r, lib, _x, _y, _rot, v in _placed_footprints(text)
@@ -784,7 +784,7 @@ def _figure_58_problems(text: str) -> list[str]:
     (`SENSOR_CAP_MAX_MM`), the 0.1 uF the nearer of the two, and no capacitor serving two
     pins -- VSUPPLY and VDDIO are the same net, so the nearest-by-net search could otherwise
     count one pair twice."""
-    from hardware.gen import gen_shook_pcb as G
+    from hardware.gen import gen_tilt_pcb as G
     found = _figure_58_found(text)
     out = []
     for (pin_name, value), hit in sorted(found.items()):
@@ -837,7 +837,7 @@ def test_the_figure_58_check_sees_a_capacitor_moved_away_or_missing():
     """Controls for the check above, on the committed board with one thing broken each: a
     capacitor the check found is moved 30 mm away, or its value is changed. Each must be
     reported, by pin -- a check that passes these would pass a board with no decoupling."""
-    from hardware.gen import gen_shook_pcb as G
+    from hardware.gen import gen_tilt_pcb as G
     text = BOARD.read_text()
     found = _figure_58_found(text)
     for pin_name in G.SENSOR_SUPPLY_PINS:
@@ -858,7 +858,7 @@ def test_the_sensor_capacitor_limits_are_the_rule_bar_two_named_allowances():
     of the column right of the sensor (SENSOR_COLUMN_END_MAX_MM, derived in its comment). The
     VDDIO allowance of Task 8b (9.25 mm, to VSUPPLY's capacitor across the package) is retired:
     VDDIO now has its own pair."""
-    from hardware.gen import gen_shook_pcb as G
+    from hardware.gen import gen_tilt_pcb as G
     allowances = {k: v for k, v in G.SENSOR_CAP_MAX_MM.items() if v != G.SENSOR_DECOUPLING_MAX_MM}
     assert allowances == {("VSUPPLY", "1uF"): G.SENSOR_COLUMN_END_MAX_MM,
                           ("V1P8DIG", "1uF"): G.SENSOR_COLUMN_END_MAX_MM}
@@ -883,7 +883,7 @@ def test_no_via_reaches_into_the_sensors_pads():
 
 
 def test_the_sensor_band_model_reads_the_enclosures_own_geometry():
-    """gen_shook_pcb.py reads the pillar and boss out of enclosure/gen_enclosure.py's source
+    """gen_tilt_pcb.py reads the pillar and boss out of enclosure/gen_enclosure.py's source
     (the board generator must not need the CAD stack); this checks what it read against the
     enclosure module itself, imported."""
     ge = pytest.importorskip("enclosure.gen_enclosure")
@@ -899,7 +899,7 @@ def test_the_sensor_band_model_reads_the_enclosures_own_geometry():
 
 def _band_part(name, lib_mod, x, y, rot=0.0):
     """A synthetic placed part for the model's controls: (name, courtyard box, height, THT)."""
-    from hardware.gen.gen_shook_pcb import has_through_hole_leads
+    from hardware.gen.gen_tilt_pcb import has_through_hole_leads
     return (name, _placed_courtyard(lib_mod, x, y, rot), part_heights_mm()[lib_mod][0],
             has_through_hole_leads(*lib_mod.split(":", 1)))
 
@@ -1001,8 +1001,8 @@ def test_every_part_clears_the_clamp_pillar_and_the_sensor_boss():
 def test_the_sensor_capacitors_grid_is_the_routers():
     """`SENSOR_CAP_GRID_MM` is stated in the generator, which does not import the router; this
     is what keeps it the router's `GRID` (fab-prep Task 8b)."""
-    import gen_shook_pcb as G  # noqa: PLC0415
-    import shook_router as R  # noqa: PLC0415
+    import gen_tilt_pcb as G  # noqa: PLC0415
+    import tilt_router as R  # noqa: PLC0415
     assert G.SENSOR_CAP_GRID_MM == R.GRID
 
 
@@ -1011,7 +1011,7 @@ def test_each_paired_bias_divider_sits_as_one_pair():
     """fab-prep Task 8b (`PAIRED_BIAS_DIVIDER_NETS`): a named LTC1966 bias divider's two
     resistors stand side by side, one row_cluster pitch apart -- not split across the Detector
     shelf's rows, as `BIAS_Z`'s was (34 mm, a ~70 mm route). Found by net, never designator."""
-    from hardware.gen.gen_shook_pcb import CLUSTER_GAP, PAIRED_BIAS_DIVIDER_NETS
+    from hardware.gen.gen_tilt_pcb import CLUSTER_GAP, PAIRED_BIAS_DIVIDER_NETS
     text = BOARD.read_text()
     placed = {r: (lib, x, y, rot) for r, lib, x, y, rot, _v in _placed_footprints(text)}
     pads = read_pads(text)
@@ -1126,16 +1126,16 @@ def test_the_22nf_check_sees_a_capacitor_moved_away_or_missing():
 
 def _clamp_bypass_problems(text: str) -> list[str]:
     """Where the output clamp's +5V5 pin lacks a 0.1 uF to AGND within CLAMP_BYPASS_MAX_MM on
-    the board `text`. The clamp is the three-pad part joining AGND, +5V5 and SHOOK_OUT (the
+    the board `text`. The clamp is the three-pad part joining AGND, +5V5 and TILT_OUT (the
     BAT54S at the BNC), found by its nets."""
     pads = read_pads(text)
     by_ref: dict[str, list] = {}
     for p in pads:
         by_ref.setdefault(p.ref, []).append(p)
     clamps = [r for r, ps in by_ref.items()
-              if len(ps) == 3 and {p.net for p in ps} == {"AGND", "+5V5", "SHOOK_OUT"}]
+              if len(ps) == 3 and {p.net for p in ps} == {"AGND", "+5V5", "TILT_OUT"}]
     if len(clamps) != 1:
-        return [f"expected one output clamp on AGND/+5V5/SHOOK_OUT, found {clamps}"]
+        return [f"expected one output clamp on AGND/+5V5/TILT_OUT, found {clamps}"]
     (pin,) = [p for p in by_ref[clamps[0]] if p.net == "+5V5"]
     hits = sorted((math.dist((c.x, c.y), (pin.x, pin.y)), r)
                   for r, c in _caps_between(text, CLAMP_BYPASS_CAP, "+5V5"))
@@ -1149,7 +1149,7 @@ def _clamp_bypass_problems(text: str) -> list[str]:
 @pytest.mark.committed_board
 def test_the_output_clamp_has_its_own_5v5_capacitor():
     """N9 of the 2026-12-08 layout review: the BNC clamp's +5V5 pin has a 0.1 uF to AGND
-    within 2 mm, so a clamped transient on SHOOK_OUT returns locally rather than through
+    within 2 mm, so a clamped transient on TILT_OUT returns locally rather than through
     21 mm of +5V5 track to the nearest bypass."""
     problems = _clamp_bypass_problems(BOARD.read_text())
     assert not problems, problems
@@ -1160,7 +1160,7 @@ def test_the_clamp_check_sees_its_capacitor_moved_away():
     """Control: the capacitor the check finds, moved 30 mm off, is reported."""
     text = BOARD.read_text()
     pads = read_pads(text)
-    (clamp,) = {p.ref for p in pads if p.net == "SHOOK_OUT" and p.ref.startswith("D")}
+    (clamp,) = {p.ref for p in pads if p.net == "TILT_OUT" and p.ref.startswith("D")}
     (pin,) = [p for p in pads if p.ref == clamp and p.net == "+5V5"]
     _d, ref = min((math.dist((c.x, c.y), (pin.x, pin.y)), r)
                   for r, c in _caps_between(text, CLAMP_BYPASS_CAP, "+5V5"))
@@ -1171,7 +1171,7 @@ def test_the_clamp_check_sees_its_capacitor_moved_away():
 #: R2. No copper of any net within this radius of a chair-bonded mounting hole's centre, on
 #: F.Cu or B.Cu, mm -- the owner's figure (2026-12-08), restated here rather than imported so a
 #: change to the router cannot move what this test enforces. Derived in
-#: shook_router.HOLE_COPPER_KEEPOUT_R from enclosure/README.md: the DIN 125 M2 washer that may
+#: tilt_router.HOLE_COPPER_KEEPOUT_R from enclosure/README.md: the DIN 125 M2 washer that may
 #: sit on the top face at H2-H4 ("5mm OD/2.5mm radius"); the bushing on the bottom face is
 #: inside it.
 HOLE_KEEPOUT_R_MM = 2.5
@@ -1190,7 +1190,7 @@ def _hole_keepout_intrusions(text: str) -> list[str]:
     ones) and any copper zone on an outer layer. The ONE exception is by footprint and place:
     the sensor's own pads round the hole it is centred on (see the test's docstring), which
     may come no nearer than SENSOR_PAD_HOLE_FLOOR_MM."""
-    from hardware.gen.shook_router import parse_segments
+    from hardware.gen.tilt_router import parse_segments
     pads = read_pads(text)
     lib_of = {r: lib for r, lib, *_rest in _placed_footprints(text)}
     sensor_at = {(x, y) for _r, lib, x, y, _rot, _v in _placed_footprints(text)
@@ -1302,7 +1302,7 @@ def test_the_sensor_pad_exemption_has_a_floor():
 def test_each_chair_bonded_hole_carries_a_keepout_rule_area():
     """DRC enforces R2 as well as the router: one rule area per unplated hole, on F.Cu and
     B.Cu, forbidding tracks, vias and copper pour, whose polygon clears HOLE_KEEPOUT_R_MM all
-    round the hole's centre (shook_router.render_hole_keepouts()). Found by position."""
+    round the hole's centre (tilt_router.render_hole_keepouts()). Found by position."""
     text = BOARD.read_text()
     areas = []
     i = 0

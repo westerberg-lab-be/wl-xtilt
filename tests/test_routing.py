@@ -2,12 +2,12 @@
 
 These do NOT re-check what `kicad-cli pcb drc` checks — DRC is the authority on clearance,
 shorts and connectivity, it runs in seconds, and duplicating it here would only produce a
-second, worse implementation to keep in sync. `hardware/shook/routing.md` carries the real DRC
+second, worse implementation to keep in sync. `hardware/tilt/routing.md` carries the real DRC
 result.
 
 What these guard instead are the two things DRC cannot see:
 
-1. **That there is any copper at all.** `shook_router.py`'s first two runs reported "78 of 82
+1. **That there is any copper at all.** `tilt_router.py`'s first two runs reported "78 of 82
    nets routed" and wrote a board containing **zero segments** — every A* search began already
    standing on its own goal. Every other check passed: the file was valid, ERC was clean, the
    footprints were placed. It was caught by one number in a summary line. A test that simply
@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from hardware.gen.shook_router import (  # noqa: E402
+from hardware.gen.tilt_router import (  # noqa: E402
     RETIRED_SWITCHING_NETS,
     SWITCHING_NETS,
     SWITCHING_SLACK_MM,
@@ -45,7 +45,7 @@ from hardware.gen.shook_router import (  # noqa: E402
 # was fixed -- so the tests went green while `routing.md`, using the other copy, reported
 # zero track segments on a fully routed board.
 
-BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
+BOARD = REPO_ROOT / "hardware/tilt/tilt.kicad_pcb"
 
 @pytest.fixture(scope="module")
 def board():
@@ -140,7 +140,7 @@ def test_each_ground_plane_filled_as_exactly_one_polygon(board):
     larger one. `zone_fill_summary()` keeps them apart.
 
     That this can FAIL is not assumed either: run `zone_fill_summary()` against the Phase 1
-    board (`git show <phase-1-sha>:hardware/shook/shook.kicad_pcb`) and it reports 7 polygons
+    board (`git show <phase-1-sha>:hardware/tilt/tilt.kicad_pcb`) and it reports 7 polygons
     for that board's single B.Cu pour -- one body of 4678.9 mm² and six fragments of
     0.6-24.6 mm². The parser can see fragmentation; it is this board that has none.
     """
@@ -168,14 +168,14 @@ def test_pack_sense_stays_clear_of_the_high_pass_nodes(board):
 
     The floor applies to the HIGH-IMPEDANCE high-pass nodes, FA_* and FB_* (filter-internal,
     inside the shelf). HP_* are unity-follower outputs -- driven -- and must themselves cross
-    the channel PACK_SENSE runs down; shook_router.DRIVEN_HP_NET_RE says why, and routing.md
+    the channel PACK_SENSE runs down; tilt_router.DRIVEN_HP_NET_RE says why, and routing.md
     reports their approach."""
     q = R.quiet_node_separation(board)
     assert q["segments"] > 0, "PACK_SENSE has no copper -- the measurement checked nothing"
     assert q["closest_mm"] >= R.QUIET_NODE_MIN_SEPARATION_MM, (
         f"PACK_SENSE comes {q['closest_mm']:.2f} mm (edge to edge, same layer) from "
         f"{q['closest_to']}, under the {R.QUIET_NODE_MIN_SEPARATION_MM} mm floor. Fix it by "
-        f"placement or net order (shook_router.net_order), never by hand.")
+        f"placement or net order (tilt_router.net_order), never by hand.")
 
 
 def test_the_separation_measure_sees_a_parallel_run():
@@ -215,7 +215,7 @@ def test_every_switching_net_stayed_in_its_corner(board):
         back = sorted(set(RETIRED_SWITCHING_NETS) & on_board)
         assert RETIRED_SWITCHING_NETS, "nothing to look for -- the guard is vacuous"
         assert not back, (
-            f"{back} are on the board while shook_router.SWITCHING_NETS is empty: a switcher "
+            f"{back} are on the board while tilt_router.SWITCHING_NETS is empty: a switcher "
             f"is back without its locality constraint. Declare its nets there.")
         return
 
@@ -269,7 +269,7 @@ def test_every_track_belongs_to_a_real_net(board):
 # generator regresses even before anyone re-routes, that one fails if the committed artifact
 # stops matching the generator.
 # ---------------------------------------------------------------------------
-from hardware.gen.shook_router import render_ground_planes  # noqa: E402
+from hardware.gen.tilt_router import render_ground_planes  # noqa: E402
 
 
 def test_render_ground_planes_emits_one_zone_per_inner_layer():
@@ -293,7 +293,7 @@ def test_render_ground_planes_emits_one_zone_per_inner_layer():
 # clearance model that under-blocks produces a board that looks routed and shorts, and a
 # rotation bug misplaces every pad on a rotated footprint identically, so nothing looks odd.
 # ---------------------------------------------------------------------------
-from hardware.gen import shook_router as R  # noqa: E402
+from hardware.gen import tilt_router as R  # noqa: E402
 
 
 def test_the_clearance_model_actually_keeps_nets_apart():
@@ -868,7 +868,7 @@ def test_no_track_ends_inside_a_pads_bounding_box_but_off_its_copper(board):
 # ---------------------------------------------------------------------------
 # Task 8 (Phase 3, 4 layers): design rules.
 #
-# `write_design_rules()` writes into `shook.kicad_pro`, not the board -- tested here against
+# `write_design_rules()` writes into `tilt.kicad_pro`, not the board -- tested here against
 # a temp project file, never the committed one.
 # ---------------------------------------------------------------------------
 
@@ -878,7 +878,7 @@ def test_write_design_rules_declares_four_layers_and_keeps_the_net_class_clearan
     4-layer copper count, and the net-class clearance is still CLEARANCE.
 
     The first is asserted against `write_design_rules()`'s own return value, not a
-    `shook.kicad_pro` JSON key -- investigated first (see that function's docstring):
+    `tilt.kicad_pro` JSON key -- investigated first (see that function's docstring):
     `board.design_settings` has no field for copper layer count anywhere in KiCad's own
     schema, checked against both the real committed project file and KiCad 10.0.5's own
     libkicommon binary. Layer count is a `.kicad_pcb`-only concept (Task 5's `kicad_pcb.py`
@@ -925,7 +925,7 @@ class _FakeRouter:
 def _board_text(footprint_embedded_fonts: int, net_table: bool = True) -> str:
     """A minimal board in one of the three states the real file is ever in.
 
-    `footprint_embedded_fonts=0, net_table=True` is what `gen_shook_pcb.py` writes. One
+    `footprint_embedded_fonts=0, net_table=True` is what `gen_tilt_pcb.py` writes. One
     `(embedded_fonts no)` per footprint plus no net table is what BOTH `kicad-cli pcb upgrade`
     and a pcbnew re-save produce -- measured on the real board, see
     `assert_freshly_generated()`'s own table.
@@ -1016,7 +1016,7 @@ def test_router_copper_uuids_are_derived_from_the_copper():
     """Same copper in, same UUIDs out; different copper, different UUIDs. See
     test_placement_generator.py::test_placement_is_byte_reproducible for why this matters
     (pcbnew sorts tracks by UUID within a net, so a random UUID reorders the file)."""
-    from hardware.gen.shook_router import render_segments, render_vias, render_ground_planes
+    from hardware.gen.tilt_router import render_segments, render_vias, render_ground_planes
     codes = {"A": 1, "B": 2, "AGND": 3}
     segs = [(1.0, 2.0, 3.0, 2.0, 0, 0.2, "A"), (1.0, 2.0, 3.0, 2.0, 1, 0.2, "A"),
             (1.0, 2.0, 3.0, 2.0, 0, 0.2, "B")]
@@ -1042,7 +1042,7 @@ def test_identical_copper_is_emitted_once():
     pcbnew then keeps the duplicate KIID AND saves the pair in a nondeterministic order
     (measured by the post-Task-9 review) -- silently breaking byte-reproducibility. An exact
     duplicate is the same copper, so it is dropped at emission rather than written."""
-    from hardware.gen.shook_router import render_segments, render_vias
+    from hardware.gen.tilt_router import render_segments, render_vias
     codes = {"A": 1}
     seg = (1.0, 2.0, 3.0, 2.0, 0, 0.2, "A")
     assert render_segments([seg, seg], codes) == render_segments([seg], codes)
@@ -1114,7 +1114,7 @@ def test_both_planes_stand_clear_of_every_bolt_hole(board):
     filled board: the hole's centre is outside every filled polygon, and every polygon edge
     is at least drill radius + clearance from it. The 0.15 mm zone clearance alone gave
     0.1505 mm (fab-prep Task 2's DFM run, 8 findings)."""
-    from hardware.gen.shook_router import NPTH_PLANE_CLEARANCE
+    from hardware.gen.tilt_router import NPTH_PLANE_CLEARANCE
     assert NPTH_PLANE_CLEARANCE >= _FAB_NPTH_TO_COPPER_MM
     holes = _bolt_holes(board)
     assert len(holes) == 4, f"expected the four captive-bolt holes, found {holes}"
@@ -1532,7 +1532,7 @@ def _ltc1966_bypass_lengths(board_text: str) -> dict[str, tuple[str, float | Non
 def test_each_ltc1966_vdd_bypass_is_routed_short_and_without_a_via(board):
     """W1 of the 2026-12-08 layout review: pin 7 to its own bypass capacitor at most
     LTC1966_BYPASS_ROUTED_MAX_MM of track on one layer. The router lays these first
-    (shook_router.bypass_pairs(), Router.route_pairs())."""
+    (tilt_router.bypass_pairs(), Router.route_pairs())."""
     got = _ltc1966_bypass_lengths(board)
     bad = {u: v for u, v in got.items()
            if v[1] is None or v[1] > LTC1966_BYPASS_ROUTED_MAX_MM + 1e-9}
@@ -1554,7 +1554,7 @@ def _opamp_own_bypass() -> dict[str, str]:
     """{op-amp: its own bypass capacitor}, from the sheet generators' own records (the
     frontend's `u_opamp`/`opamp_byp_c`, the detector's `u_max`/`max_byp_c` and
     `u_sum`/`sum_byp_c`) -- by function, never by designator."""
-    from hardware.gen import gen_shook_pcb as gen
+    from hardware.gen import gen_tilt_pcb as gen
     _f, fr = gen._frontend.build()
     _d, dt = gen._detector.build()
     return {fr["u_opamp"]: fr["opamp_byp_c"], dt["u_max"]: dt["max_byp_c"],
@@ -1565,7 +1565,7 @@ def _opamp_bypass_problems(board_text: str, own: dict[str, str]) -> tuple[list[s
     """(problems, {op-amp: (its capacitor, routed length or None)}) on the board `board_text`.
     The op-amps are every 14-pad part with AGND on pad 11 and a supply on pad 4, and must be
     exactly `own`'s. Each one's own capacitor must join pin 4's net to AGND, be the capacitor
-    on that net nearest pin 4 (so shook_router.bypass_pairs() pairs the two), and be reached
+    on that net nearest pin 4 (so tilt_router.bypass_pairs() pairs the two), and be reached
     from pin 4 in OPAMP_BYPASS_ROUTED_MAX_MM of track on one layer."""
     pads = read_pads(board_text)
     segs = _segments(board_text)
@@ -1602,9 +1602,9 @@ def _opamp_bypass_problems(board_text: str, own: dict[str, str]) -> tuple[list[s
 @pytest.mark.committed_board
 def test_each_opamps_own_bypass_is_routed_short_and_without_a_via(board):
     """W2 of the 2026-12-08 layout review (round 2): each MCP6004's own 0.1 uF stands beside
-    pin 4 (gen_shook_pcb.opamp_bypass_cluster()), is the capacitor on that net nearest the
+    pin 4 (gen_tilt_pcb.opamp_bypass_cluster()), is the capacitor on that net nearest the
     pin, and is reached in OPAMP_BYPASS_ROUTED_MAX_MM of track on one layer -- the router lays
-    it first (shook_router.bypass_pairs(), Router.route_pairs())."""
+    it first (tilt_router.bypass_pairs(), Router.route_pairs())."""
     problems, got = _opamp_bypass_problems(board, _opamp_own_bypass())
     assert not problems, "\n  ".join(["", *problems, f"all: {got}"])
 

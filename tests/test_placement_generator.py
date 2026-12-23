@@ -1,8 +1,8 @@
-"""Placement checks that run `gen_shook_pcb.py` and read WHAT IT PRODUCES.
+"""Placement checks that run `gen_tilt_pcb.py` and read WHAT IT PRODUCES.
 
 WHY THIS FILE EXISTS, AND WHY IT IS NOT PART OF test_placement.py
 
-`tests/test_placement.py` reads `hardware/shook/shook.kicad_pcb` -- the committed board.
+`tests/test_placement.py` reads `hardware/tilt/tilt.kicad_pcb` -- the committed board.
 That is the right thing for it to do: it exists to catch defects in the artifact that gets
 fabricated. But it meant every assertion in it was about a file that Phase 3 regenerates
 exactly once, in Task 9, and which for the whole of Phase 2 and most of Phase 3 still
@@ -15,20 +15,20 @@ result by regenerating locally, and then -- correctly, because Phase 3 commits a
 board exactly once -- reverted the board. Everything that verification established (142
 components placed, zero unexpected collisions, `J2` on the board edge, the gauge LEDs in one
 bar) was true, was checked, and left **nothing behind that could fail later**. Anyone editing
-`gen_shook_pcb.py` before Task 9 would break it silently; only another manual regeneration
+`gen_tilt_pcb.py` before Task 9 would break it silently; only another manual regeneration
 would notice.
 
 That is this repository's own documented failure shape -- verification that happened once and
 did not become a guard -- so this file closes it. Every test here runs the real
-`gen_shook_pcb.main()` into a **temporary directory** and asserts against the board it writes.
-None of them reads or writes `hardware/shook/shook.kicad_pcb`, so they say nothing about the
+`gen_tilt_pcb.main()` into a **temporary directory** and asserts against the board it writes.
+None of them reads or writes `hardware/tilt/tilt.kicad_pcb`, so they say nothing about the
 committed board and cannot be satisfied by it; equally, they did not go stale when Task 9
 replaced it -- which is the property this file was built for, and it held: Task 9's
 regeneration changed the committed artifact and not one assertion here.
 
 HOW THE REDIRECTION WORKS, AND WHY THE GENERATOR DID NOT NEED CHANGING
 
-`gen_shook_pcb.py` writes through exactly two module-level names -- `OUT` (the directory it
+`gen_tilt_pcb.py` writes through exactly two module-level names -- `OUT` (the directory it
 mkdirs) and `PCB_PATH` (the file it writes, stats and reads back) -- and `main()` looks both
 up as globals at call time. Monkeypatching the pair redirects every write, including the
 read-back `main()` does of its own output. No argument threading, no refactor, and nothing
@@ -47,11 +47,11 @@ REPO_ROOT = Path(__file__).parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from hardware.gen import gen_shook_pcb as gen  # noqa: E402
-from hardware.gen.check_shook_netlist import DEFAULT_NET_PATH, parse_netlist  # noqa: E402
-from wl_xshook.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM  # noqa: E402
+from hardware.gen import gen_tilt_pcb as gen  # noqa: E402
+from hardware.gen.check_tilt_netlist import DEFAULT_NET_PATH, parse_netlist  # noqa: E402
+from wl_xtilt.geometry import ACC_XY_MM, BOARD_OUTLINE_MM, BOLT_XY_MM  # noqa: E402
 
-# test_netlist.py owns the ONE mechanism in this repo for "make hardware/shook/shook.net
+# test_netlist.py owns the ONE mechanism in this repo for "make hardware/tilt/tilt.net
 # reflect the current schematic, or skip loudly if kicad-cli is absent" -- see its
 # `_ensure_netlist()` docstring and the two fix rounds behind it. `main()` cannot run without
 # that netlist, so this file reuses that function rather than growing a third copy of a thing
@@ -60,7 +60,7 @@ from test_netlist import _ensure_netlist  # noqa: E402
 
 from test_placement import _placed_footprints  # noqa: E402
 
-COMMITTED_BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
+COMMITTED_BOARD = REPO_ROOT / "hardware/tilt/tilt.kicad_pcb"
 
 #: Tolerance for "is this courtyard inside this region", in mm. Not a design allowance: a
 #: part packed against its region's own edge has its courtyard corner re-derived as
@@ -76,7 +76,7 @@ EDGE_EPS_MM = 1e-6
 #: Keyed by SHEET rather than by designator on purpose: `sch.footprints` from each sheet's
 #: `build()` enumerates that sheet's references itself, so this mapping never has to list a
 #: designator and therefore cannot be invalidated by the renumbering Phase 2 did (floorplan.md:
-#: "Do not trust a designator in this document without checking it against shook-bom.csv").
+#: "Do not trust a designator in this document without checking it against tilt-bom.csv").
 SHEET_REGION = {
     "frontend": "REGION_SENSOR",
     "detector": "REGION_DETECTOR",
@@ -87,7 +87,7 @@ SHEET_REGION = {
 
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory):
-    """Run the REAL `gen_shook_pcb.main()` into a temp dir; return everything it wrote.
+    """Run the REAL `gen_tilt_pcb.main()` into a temp dir; return everything it wrote.
 
     Module-scoped so the four sheet generators, the 229KB netlist parse and the 131-part
     pack are paid once for the whole file rather than once per test.
@@ -102,8 +102,8 @@ def generated(tmp_path_factory):
     _ensure_netlist()
     before = COMMITTED_BOARD.read_bytes()
 
-    out_dir = tmp_path_factory.mktemp("shook_pcb")
-    pcb = out_dir / "shook.kicad_pcb"
+    out_dir = tmp_path_factory.mktemp("tilt_pcb")
+    pcb = out_dir / "tilt.kicad_pcb"
 
     mp = pytest.MonkeyPatch()
     try:
@@ -121,17 +121,17 @@ def generated(tmp_path_factory):
     finally:
         mp.undo()
 
-    assert rc == 0, f"gen_shook_pcb.main() returned {rc}, not 0"
+    assert rc == 0, f"gen_tilt_pcb.main() returned {rc}, not 0"
     assert pcb.exists(), f"main() returned 0 but wrote no board at {pcb}"
 
     # The redirection is COMPLETE, not merely intended. If a future edit adds a second write
     # path that bypasses PCB_PATH, this is what says so -- before any test below has drawn a
     # conclusion from a run that quietly clobbered the committed artifact.
     assert COMMITTED_BOARD.read_bytes() == before, (
-        "running the placement generator modified hardware/shook/shook.kicad_pcb. It is "
+        "running the placement generator modified hardware/tilt/tilt.kicad_pcb. It is "
         "supposed to write only through OUT/PCB_PATH, which this fixture redirects; a "
         "second write path has been added. Phase 3 regenerates the committed board exactly "
-        "once, in Task 9 -- see gen_shook_pcb.py's own module docstring."
+        "once, in Task 9 -- see gen_tilt_pcb.py's own module docstring."
     )
 
     text = pcb.read_text()
@@ -198,7 +198,7 @@ def test_the_three_gauge_leds_are_one_bar(generated):
     assert span < 25.0, f"gauge LEDs span {span:.2f}mm in x -- not one bar behind one cutout"
 
     # Evenly spaced, in ascending designator order: what actually makes a "bar" read as a
-    # gauge rather than as three indicators that happen to share a row. gen_shook_indicators
+    # gauge rather than as three indicators that happen to share a row. gen_tilt_indicators
     # allocates the three gauge segments in threshold order, so sorting by x must reproduce
     # sorting by reference number.
     order = [r for r, _x, _y in sorted(leds, key=lambda t: t[1])]
@@ -212,7 +212,7 @@ def test_the_three_gauge_leds_are_one_bar(generated):
 def test_u5_and_h1_are_concentric_on_the_accelerometer(generated):
     """spec Sec.7.2's entire load path: chair -> bolt -> bushing -> resin in compression under
     the boss -> PCB -> sensor. That only holds if the boss is DIRECTLY under the
-    accelerometer, not merely nearby, which is why `wl_xshook/geometry.py` makes `ACC_XY_MM`
+    accelerometer, not merely nearby, which is why `wl_xtilt/geometry.py` makes `ACC_XY_MM`
     and `BOLT_XY_MM[0]` one tuple. This is the board-side half of that coincidence;
     `tests/test_geometry.py` checks the geometry-module side independently."""
     _r, _lm, ux, uy, _rot, _v = generated["by_ref"]["U5"]
@@ -238,7 +238,7 @@ def test_every_part_stays_inside_its_own_floorplan_region(generated, sheet_of):
     _pw_sch, pw = gen._power.build()
     on_the_face = {pw["switch"][0]}
     # The swap marker's hold timer (plan Task 4) is a detector-sheet block that does not fit
-    # REGION_DETECTOR; gen_shook_pcb.py's REGION_MARKER says why and where. Its SPDT group
+    # REGION_DETECTOR; gen_tilt_pcb.py's REGION_MARKER says why and where. Its SPDT group
     # stays with the output buffer, in REGION_DETECTOR.
     _dt_sch, dt = gen._detector.build()
     in_marker = {dt["u_mark_cmp"], dt["hold_d"], *dt["mark_sense_r"], *dt["hold_rc"],
@@ -247,9 +247,9 @@ def test_every_part_stays_inside_its_own_floorplan_region(generated, sheet_of):
                  dt["u_rail_fail"], *dt["rail_fail_r"], dt["rail_fail_c"]}
     # The averaging bank (each LTC1966's `c_ave`, the third of its four caps) overhangs
     # REGION_DETECTOR's left edge into the 3 mm gap beside the marker region and the sensor
-    # shelf since fab-prep Task 5b (gen_shook_pcb.py, at `film_bank`): TDK B32529's 8.3 mm
+    # shelf since fab-prep Task 5b (gen_tilt_pcb.py, at `film_bank`): TDK B32529's 8.3 mm
     # courtyard no longer fits three abreast left of H3. Its left limit is that gap's far side,
-    # the same bound gen_shook_pcb.py asserts; every other edge is the region's.
+    # the same bound gen_tilt_pcb.py asserts; every other edge is the region's.
     bank = set(dt["axis_c"][2::4])
     bank_x0 = max(gen.REGION_MARKER[2], gen.REGION_SENSOR[2])
     _w, board_h = BOARD_OUTLINE_MM
@@ -325,7 +325,7 @@ def test_the_regions_that_share_a_y_band_do_not_share_an_x_range(generated):
 # Phase 3 Task 4 -- the three spec Sec.4 placement constraints (floorplan.md's own "Phase 3
 # placement constraints" table). These live in PLACEMENT, not connectivity -- Phase 2 could
 # not implement them because it never regenerates the board -- and they cannot be delegated
-# to the router: shook_router.py minimizes a cost function over its own grid with no term
+# to the router: tilt_router.py minimizes a cost function over its own grid with no term
 # for radiated emission, so a route that is cheap by VIA_COST can still enclose a large
 # loop, and a clean DRC will not report it. Real assertions against `generated`, not
 # xfail(strict=True) markers: Task 3b's fix to this same file (the `generated` fixture,
@@ -335,7 +335,7 @@ def test_the_regions_that_share_a_y_band_do_not_share_an_x_range(generated):
 # Two of the three were measurably UNMET on the placement this file's other tests already
 # cover (floorplan.md's own numbers, reproduced independently while building these tests):
 # the shield pad 31.6mm from J3, and the Sec.4.2 capacitor 22.1mm from the LDO. Both are
-# fixed in gen_shook_pcb.py (the shield pad's own reserved slot beside J3; the LDO's own
+# fixed in gen_tilt_pcb.py (the shield pad's own reserved slot beside J3; the LDO's own
 # reserved slot beside the doubler cluster) -- see that file's own comments at each site for
 # the measurements and the alternatives that did not work. The pump-capacitor constraint
 # needed no fix: measured already inside its own radius before this task touched anything.
@@ -368,7 +368,7 @@ def test_the_shield_tie_pad_is_co_located_with_j3s_shell_bond(generated):
     task's fix (shelf_fill()'s tallest-first sort has no adjacency term at all); this test
     is the durable guard, not that one measurement."""
     tp = _pos_of_value(generated["placed"], "SHIELD tie (foil liner)")
-    j3 = _pos_of_value(generated["placed"], "SHOOK_OUT (BNC)")
+    j3 = _pos_of_value(generated["placed"], "TILT_OUT (BNC)")
     d = math.dist(tp, j3)
     assert d < 15.0, (
         f"the shield-bond pad is {d:.2f}mm from J3's shell bond -- spec Sec.4.1 wants one "
@@ -429,7 +429,7 @@ def test_placement_is_byte_reproducible(generated, tmp_path):
     UUID from a stable content key, which fixes both the UUIDs and the order they sort in.
     """
     mp = pytest.MonkeyPatch()
-    pcb = tmp_path / "shook.kicad_pcb"
+    pcb = tmp_path / "tilt.kicad_pcb"
     try:
         mp.setattr(gen, "OUT", tmp_path)
         mp.setattr(gen, "PCB_PATH", pcb)
@@ -533,7 +533,7 @@ def test_a_label_goes_round_a_pad_and_is_hidden_when_boxed_in():
 
 
 def test_fab_references_are_fit_for_the_assembly_drawing():
-    """fab-prep Task 6 fix rounds 2 and 3, gen_shook_pcb.fab_references(): every `${REFERENCE}`
+    """fab-prep Task 6 fix rounds 2 and 3, gen_tilt_pcb.fab_references(): every `${REFERENCE}`
     on a Fab layer smaller than FAB_REF_MIN_MM is raised to it, stroke in proportion; larger
     ones, silk and other text are left alone; a footprint excluded from the BOM loses its Fab
     reference, its silk one kept; one named in the moves is placed there, angle kept; a second
@@ -570,7 +570,7 @@ def test_fab_references_are_fit_for_the_assembly_drawing():
     assert gen.fab_references(flat, gen.FAB_REF_MIN_MM, {}) == flat.replace(
         "(size 0.4 0.4) (thickness 0.06)", "(size 0.5 0.5) (thickness 0.075)").replace(
         '\n(fp_text user "${REFERENCE}" (at 0 0) (layer "F.Fab"))', "")
-    board = (REPO_ROOT / "hardware" / "shook" / "shook.kicad_pcb").read_text()
+    board = (REPO_ROOT / "hardware" / "tilt" / "tilt.kicad_pcb").read_text()
     starts = [m.start() for m in re.finditer(r"^\t\(footprint ", board, re.M)]
     fab = {}
     for a, b in zip(starts, starts[1:] + [len(board)]):

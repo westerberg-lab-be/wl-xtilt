@@ -1,7 +1,7 @@
 """fab-prep Task 5: the parts map -- every BOM line gets a real maker part and a statement of
 who places it, ahead of the PCBWay turnkey order (5 boards, 1 assembled).
 
-`hardware/shook/fab/parts-map.csv` is hand-kept. Its columns follow wl-sync's
+`hardware/tilt/fab/parts-map.csv` is hand-kept. Its columns follow wl-sync's
 `hardware/breakout/fab/jlc-parts.csv` (Value, Footprint, Placement, MPN, Manufacturer, LCSC
 Part #, Substitutes, Spec, PCBWay, Note) and add what wl-sync's PCBWay turnkey export writes
 (Line, Qty, Designators, Description, Package, Type) plus each row's check evidence (Part data,
@@ -13,7 +13,7 @@ Footprint (library prefix dropped) fnmatch the row's. Nothing here resolves a pa
 designator; the two checks that need one particular part find it by the nets it bridges.
 
 Every distributor figure is a read on the date in the evidence file its row's Checked cell names
-(`hardware/shook/fab/sources/parts-evidence-<date>.json`: 2026-12-07 for the map as built, and
+(`hardware/tilt/fab/sources/parts-evidence-<date>.json`: 2026-12-07 for the map as built, and
 2026-12-08 for the two rows the owner-approved Rf_a / R_sum value change added, 2026-12-12 for the 34.0k row, 2026-12-23 for U12's), and every
 datasheet figure carries its document and page. Nothing is measured.
 
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hardware.gen.check_shook_netlist import parse_netlist  # noqa: E402
+from hardware.gen.check_tilt_netlist import parse_netlist  # noqa: E402
 from hardware.gen import npf_budget as B  # noqa: E402
 from test_bom import SCH_DIR, _bom_rows, _quantity, parse_placed_parts  # noqa: E402
 from test_netlist import NETLIST, _ensure_netlist  # noqa: E402
@@ -47,7 +47,7 @@ EVIDENCE = SCH_DIR / "fab" / "sources" / "parts-evidence-2026-12-07.json"
 #: change, design-review.md row 27) and the 22 nF C0G row (the reroute's R1, row 28). A row is
 #: never checked against a file of another date.
 EVIDENCE_FILES = sorted((SCH_DIR / "fab" / "sources").glob("parts-evidence-*.json"))
-BOARD = SCH_DIR / "shook.kicad_pcb"
+BOARD = SCH_DIR / "tilt.kicad_pcb"
 
 COLUMNS = ["Value", "Footprint", "Placement", "MPN", "Manufacturer", "Description", "Package",
            "Type", "Substitutes", "Spec", "PCBWay", "Line", "Qty", "Designators", "LCSC Part #",
@@ -301,7 +301,7 @@ def test_placement_classes_follow_their_rules():
         if r["Placement"] == "hand-fit":
             assert re.search(r"\bhand-fit because\b", r["Note"], re.I), (
                 f"{r['Value']}: hand-fit without a stated reason")
-    sheets = [SCH_DIR / "shook.kicad_sch"] + sorted((SCH_DIR / "sheets").glob("*.kicad_sch"))
+    sheets = [SCH_DIR / "tilt.kicad_sch"] + sorted((SCH_DIR / "sheets").glob("*.kicad_sch"))
     assert not any("(dnp yes)" in f.read_text() for f in sheets)
     assert not [r for r in _map() if r["Placement"] == "dnp"]
 

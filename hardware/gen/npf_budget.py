@@ -8,7 +8,7 @@ and gauge, §5 holdover, §6 swap marker). Chain, pack inward:
 
 NOTHING HERE IS MEASURED. Every constant is a datasheet figure (document, revision, section or
 table named beside it) or is derived from those, or is reused from the repository's own existing
-budget (gen_shook_power.py's +5V5 headroom block) and says so. Where a datasheet publishes only a
+budget (gen_tilt_power.py's +5V5 headroom block) and says so. Where a datasheet publishes only a
 typical, or tabulates a figure only at a condition other than ours, the comment says that and
 says what was done with it. Where no datasheet could be read, the constant is marked UNVERIFIED.
 
@@ -153,9 +153,9 @@ PARTS: dict[str, Part] = {
     # JS202011CQN is REPLACED (spec §4.2 item 6 pre-authorises this). EG1218: SPDT (pole 2 of the
     # old DPDT served only the charger interlock, which is gone), 0.2 A @ 30 VDC. Not in KiCad's
     # stock library (EG1271/EG1224 are, EG1218 is not): Task 2 generates its footprint in
-    # gen_wl_xshook_footprints.py from the drawing below (3 x phi0.90 holes on a 2.50 mm pitch).
+    # gen_wl_xtilt_footprints.py from the drawing below (3 x phi0.90 holes on a 2.50 mm pitch).
     "sw1": Part(
-        "sw1", "EG1218", "E-Switch", "wl-xshook:SW_Slide_SPDT_E-Switch_EG1218",
+        "sw1", "EG1218", "E-Switch", "wl-xtilt:SW_Slide_SPDT_E-Switch_EG1218",
         "E-Switch drawing P040040 Rev C (EG1218, 10/30/07), Notes 4 (electrical rating 0.2 A @ "
         "30 VDC), 8 (contact resistance 50 mohm max), 10 (insulation resistance 100 Mohm min). "
         "Replaces C&K JS202011CQN: C&K JS Series datasheet (Farnell-hosted copy 3296256, catalog "
@@ -201,7 +201,7 @@ PARTS: dict[str, Part] = {
         "cable only; tested with NP-F750, stated to fit F550/F770/F960; 4 x phi4 mm holes on "
         "66 x 69 mm; 215 mm lead to a 2.1 mm barrel plug (cut and crimped to J1's housing). "
         "UNVERIFIED: no current rating published; F970 not named."),
-    # Reuses J1's existing JST-PH footprint and part (gen_shook_power.py FOOTPRINT_CONN2).
+    # Reuses J1's existing JST-PH footprint and part (gen_tilt_power.py FOOTPRINT_CONN2).
     "pack_conn": Part(
         "pack_conn", "S2B-PH-K-S(LF)(SN)", "JST", "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal",
         "JST PH connector catalog (ePH.pdf): Current rating 2 A AC/DC (AWG #24); Voltage rating "
@@ -235,7 +235,7 @@ NON_SWITCHING: dict[str, str] = {
 # ---------------------------------------------------------------------------------------------
 V_PACK_MAX = 8.4          # 2S Li-ion full charge (spec §4.2 item 2).
 V_REF3V0 = 3.000          # +3V0REF nominal (REF3030).
-# gen_shook_power.py lines_headroom: "+5V5 = Vref*4.40 = 5.245-5.509V across either die"
+# gen_tilt_power.py lines_headroom: "+5V5 = Vref*4.40 = 5.245-5.509V across either die"
 # (SLVS582L / SNVS764Q Vref min 1.192 V, max 1.252 V; R1 34.0k / R2 10.0k). The reference's
 # spread only: the 1 % resistors' tolerance is not in it (5.165-5.595 V with it stacked on).
 # R1 was 34.8k and the window 5.340-5.609 V until 2026-12-12 (LTC1966 operating maximum 5.5 V).
@@ -369,7 +369,7 @@ def v_min_ldo() -> float:
 # Battery gauge (spec §4.3): halve the VBAT_SENSE ratio, keep the ladder.
 # ---------------------------------------------------------------------------------------------
 # VBAT_SENSE_R_HI / _LO are defined above LOAD_MA (the divider is a VBAT load).
-GAUGE_LADDER_R_HI = (243e3, 226e3, 210e3)   # gen_shook_indicators.py GAUGE_CHANNELS, unchanged
+GAUGE_LADDER_R_HI = (243e3, 226e3, 210e3)   # gen_tilt_indicators.py GAUGE_CHANNELS, unchanged
 GAUGE_LADDER_R_LO = 100e3
 
 
@@ -424,7 +424,7 @@ def bank_series_v_rated() -> float:
 # GAUGE1 goes dark when VBAT_SENSE falls to its +3V0REF tap. Its realized threshold (6.98 V) is a
 # nominal; the cue can fire lower. Error sources, each at its datasheet bound:
 #   - REF3030E: 0.1 % initial; 0.205 % over 0-70 C with its 15 ppm/C drift (REF30_* below);
-#   - every gauge resistor 1 % (gen_shook_indicators.py: one 1 % grade for every fixed
+#   - every gauge resistor 1 % (gen_tilt_indicators.py: one 1 % grade for every fixed
 #     resistor), set in the direction that lowers the trip; TCR is not included;
 #   - LM339DR (TI SLCS006Z, May 2025, §6.10 "Electrical Characteristics for LMx39 and LMx39A",
 #     p. 10, LM339 column; LM339 "Full range" is 0-70 C, note 2): VIO 5 mV max at 25 C, 9 mV
@@ -511,7 +511,7 @@ def mark_v() -> float:
 
 # ---------------------------------------------------------------------------------------------
 # Rail-failure override (Task 5 controller ruling C1, 2026-12-06). Requirement: in an overlong
-# swap the output reads dead (SHOOK_OUT < 50 mV) within 2 s of +5V5 leaving regulation, not
+# swap the output reads dead (TILT_OUT < 50 mV) within 2 s of +5V5 leaving regulation, not
 # "swapping". Nothing in the swap-marker circuit did that: the marker is a ratio of +3V0REF,
 # which regulates until VBAT is near 3.2 V, ~100-160 s after removal (simulated).
 #

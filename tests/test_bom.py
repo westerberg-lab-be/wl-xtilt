@@ -54,22 +54,22 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCH_DIR = ROOT / "hardware" / "shook"
+SCH_DIR = ROOT / "hardware" / "tilt"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-# test_netlist.py owns the ONE mechanism in this repo for "make hardware/shook/shook.net
+# test_netlist.py owns the ONE mechanism in this repo for "make hardware/tilt/tilt.net
 # reflect the current schematic, or skip loudly if kicad-cli is absent" -- see its
 # `_ensure_netlist()` docstring and the two fix rounds behind it. The C4/C5 test below
 # needs net topology, so it reuses that function rather than growing a second copy of a
 # thing that has already had to be corrected twice. `tests/` is on sys.path under
 # pytest's default prepend import mode (no __init__.py here), which is what makes the
 # bare module name work.
-from hardware.gen.check_shook_netlist import parse_netlist  # noqa: E402
+from hardware.gen.check_tilt_netlist import parse_netlist  # noqa: E402
 from test_netlist import NETLIST, _ensure_netlist  # noqa: E402
 from hardware.gen import npf_budget as B  # noqa: E402
 
-BOM_CSV = SCH_DIR / "shook-bom.csv"
+BOM_CSV = SCH_DIR / "tilt-bom.csv"
 
 #: Values that name an axial/radial through-hole part. Any of these on an SMD
 #: footprint is procurement-check.md finding 1 recurring.
@@ -131,7 +131,7 @@ def parse_placed_parts():
     bypass capacitors: 146.
     """
     seen = {}
-    files = [SCH_DIR / "shook.kicad_sch"] + sorted((SCH_DIR / "sheets").glob("*.kicad_sch"))
+    files = [SCH_DIR / "tilt.kicad_sch"] + sorted((SCH_DIR / "sheets").glob("*.kicad_sch"))
     for f in files:
         text = f.read_text()
         for block in re.findall(r"\(symbol\s+\(lib_id.*?\n\t\)", text, re.S):
@@ -281,7 +281,7 @@ def _quantity(text: str) -> float:
 
 
 def _bom_rows() -> dict[str, dict[str, str]]:
-    """{reference: CSV row} from the committed shook-bom.csv -- the artifact a purchaser reads.
+    """{reference: CSV row} from the committed tilt-bom.csv -- the artifact a purchaser reads.
     Its Reference cells are grouped ("C2-C5", "R1,R4"), so ranges are expanded."""
     out = {}
     with BOM_CSV.open(newline="") as fh:
@@ -299,13 +299,13 @@ def _bom_rows() -> dict[str, dict[str, str]]:
 def test_the_sensors_1uf_capacitors_carry_their_rating_to_the_bom():
     """fab-prep Task 8c: the four 1 uF capacitors ADXL354 Rev. B Figure 58 (p. 22) draws at the
     sensor's supply pins are chosen on DC bias, not on their value -- X7R 25 V 0603, one named
-    part (gen_shook_frontend.SENSOR_BULK_C, with the cited derating). A 1 uF X5R 0603 loses
+    part (gen_tilt_frontend.SENSOR_BULK_C, with the cited derating). A 1 uF X5R 0603 loses
     about a quarter of its capacitance at the 3.0 V rail. The ratings and the part number must
     reach the BOM row a purchaser reads, and the row must hold those four alone: grouped on
     Value, Footprint and MPN, an MPN-less 1 uF 0603 elsewhere (the reference's output cap) stays
     on its own row. Resolved by net: every 1 uF between a sensor supply net and AGND on the
     frontend sheet."""
-    from hardware.gen import gen_shook_frontend as F
+    from hardware.gen import gen_tilt_frontend as F
     from test_netlist import _sheet_refs
     _ensure_netlist()
     pads = parse_netlist(NETLIST)
@@ -342,11 +342,11 @@ def test_parts_chosen_on_a_hidden_parameter_carry_it_to_the_bom():
     board") is exactly what broke. Every part is now found by the nets it bridges.
 
     FIX ROUND 1 (2026-12-06). The first version checked only that each limit was PRESENT on
-    the schematic. It passed while none of the NP-F limits reached shook-bom.csv (README's
+    the schematic. It passed while none of the NP-F limits reached tilt-bom.csv (README's
     --fields list did not name them) and would have passed with any value at all. Each limit
     is now read from BOTH the schematic and the committed CSV and compared to the figure
     npf_budget.py derived the design from:
-      - output ferrite (OUT_PROT-SHOOK_OUT): DCR_max -- interface-note.md's published 100ohm
+      - output ferrite (OUT_PROT-TILT_OUT): DCR_max -- interface-note.md's published 100ohm
         output impedance (spec Sec.4.3); not an npf_budget figure, so presence only;
       - pack-entry ferrite (PACK_RAW-PACK_F): Z_min == FERRITE_Z_MIN_OHM (why it was chosen
         over a 120 ohm part) and I_rated_min == inrush_peak_a() (it carries the whole peak);
@@ -367,7 +367,7 @@ def test_parts_chosen_on_a_hidden_parameter_carry_it_to_the_bom():
         return sorted(r for r, by_pad in pads.items()
                       if r.rstrip("0123456789") in prefixes and {a, b} <= set(by_pad.values()))
 
-    out_fb = bridging({"FB", "L"}, "OUT_PROT", "SHOOK_OUT")
+    out_fb = bridging({"FB", "L"}, "OUT_PROT", "TILT_OUT")
     entry_fb = bridging({"FB", "L"}, "PACK_RAW", "PACK_F")
     tvs = bridging({"D"}, "PACK_RAW", "AGND")
     bank = sorted(r for r, by_pad in pads.items() if r.startswith("C")
