@@ -1,9 +1,9 @@
 schema: 1
-slug: wl-xshook
+slug: wl-xtilt
 class: device
 lifecycle: active
 visibility: public
-remote: https://github.com/westerberg-lab-be/wl-xshook.git
+remote: https://github.com/westerberg-lab-be/wl-xtilt.git
 
 summary: >-
   A battery-powered box bolted to the primate chair that measures how much the
@@ -17,9 +17,9 @@ status:
     automotive version 2026-12-23; design review signed by the owner that day.
     Not ordered, built or measured.
   next: >-
-    The PCBWay order (hardware/shook/fab/README.md), planned for January 2027:
-    recheck part stock on the day (hardware/shook/fab-look.md); then
-    unit 1's bring-up (hardware/shook/bring-up.md).
+    The PCBWay order (hardware/tilt/fab/README.md), planned for January 2027:
+    recheck part stock on the day (hardware/tilt/fab-look.md); then
+    unit 1's bring-up (hardware/tilt/bring-up.md).
   describes: 8da6219ec849dfe025e94492f552c6326f3a9d09
 
 # Nothing this package produces runs on a lab host: it is a board, an analog

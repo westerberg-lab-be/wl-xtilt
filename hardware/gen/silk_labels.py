@@ -9,7 +9,7 @@ This module reads a rendered board and picks, for each footprint, a label positi
 clears every pad, every hole, every footprint's silkscreen and every label already placed,
 by at least the fab's pad-to-silkscreen gap plus a margin. It moves text only: no copper and
 no part moves, so the route does not change. A part with no clear place is returned as None
-and its reference is written hidden; gen_shook_pcb.py prints the list.
+and its reference is written hidden; gen_tilt_pcb.py prints the list.
 
 The label box is the ink of KiCad's stroke font at `size` with stroke `stroke`, taken
 conservatively: each character as wide as the text is high (KiCad 10.0.5's widest reference
@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from kicad_pcb import _child_tag, _find_balanced, _split_children, place_point
 
 #: Clearance from a label's ink to any pad's copper or to another silkscreen item, mm:
-#: the fabs' pad-to-silkscreen 0.15 (JLCPCB, hardware/shook/fab/fab-dfm.kicad_dru; PCBWay
+#: the fabs' pad-to-silkscreen 0.15 (JLCPCB, hardware/tilt/fab/fab-dfm.kicad_dru; PCBWay
 #: publishes none) plus 0.05.
 LABEL_CLEARANCE = 0.20
 #: From a label's ink to a hole's wall, mm.
@@ -78,7 +78,7 @@ def _arc_points(cx, cy, r, a0, a1, n=24):
 def read_geometry(board_text: str, courtyards: dict[str, tuple[float, float, float, float]],
                   outline: tuple[float, float, float, float]) -> Geometry:
     """Pads, holes and footprint silkscreen of a board as Board.render() writes it, in board
-    coordinates. `courtyards` is each part's placed courtyard box (gen_shook_pcb.real_bbox()).
+    coordinates. `courtyards` is each part's placed courtyard box (gen_tilt_pcb.real_bbox()).
     Pad and silk angles are multiples of 90 on this board; anything else is refused."""
     parts: dict[str, Part] = {}
     pads, holes, silk, silk_fill = [], [], [], []

@@ -1,15 +1,15 @@
-# wl-xshook → wl-xhub → wl-sync interface note
+# wl-xtilt → wl-xhub → wl-sync interface note
 
 **Written 2026-08-15.** `wl-sync`'s own breakout-board design has carried an open question since
 it was written: §12 open item 5, blocked — per that project's own implementation plan
 (`docs/superpowers/plans/2026-08-13-breakout-pcb.md`, §12.5) — on "ask whoever is building the
-custom device." `wl-xshook` is that device. **This note is the answer**, and together with a
+custom device." `wl-xtilt` is that device. **This note is the answer**, and together with a
 BNC–BNC coax it is the whole of what this project owes `wl-sync`. (Since 2026-12-14 the coax goes to
 `wl-xhub`, not to `wl-sync`; see the 2026-12-23 amendment.)
 
 Every figure below is checked directly against this project's own schematic generators
-(`hardware/gen/gen_shook_power.py`, `gen_shook_frontend.py`, `gen_shook_detector.py`) and the
-`wl_xshook.convert.Calibration` defaults (`wl_xshook/convert.py`), not read off the design spec and
+(`hardware/gen/gen_tilt_power.py`, `gen_tilt_frontend.py`, `gen_tilt_detector.py`) and the
+`wl_xtilt.convert.Calibration` defaults (`wl_xtilt/convert.py`), not read off the design spec and
 trusted on its word — see "Status," at the foot of this note, for what that checking does and
 does not mean given that no physical unit exists yet. Full derivation — the signal chain, the
 combiner mathematics — lives in
@@ -31,14 +31,15 @@ which replaced that spec's §5 on 2026-12-06. This note restates the settled con
 > it was. What changed is the receiver, and what the NI record can show. See "The path from the BNC
 > to the record," next.
 
-> **Renamed 2026-12-23:** `wl-shook` became `wl-xshook`. Same device, same contract. Dated specs,
-> plans and other repositories may still say `wl-shook`.
+> **Renamed 2026-12-23:** `wl-shook` became `wl-xshook` that morning and `wl-xtilt` later the same
+> day, and its output signal, "Shook", became **"Tilt"** (net `SHOOK_OUT` is now `TILT_OUT`). Same
+> device, same contract. Dated specs, plans and other repositories may still use the old names.
 
 ---
 
 ## The path from the BNC to the record
 
-`wl-xshook` BNC → coax → `wl-xhub` (samples it) → fiber → `wl-sync`'s board (a DAC turns it back into
+`wl-xtilt` BNC → coax → `wl-xhub` (samples it) → fiber → `wl-sync`'s board (a DAC turns it back into
 a voltage) → the NI and the motion comparator.
 
 The hub's side below is its **design**, read on 2026-12-23 in its own repository
@@ -75,7 +76,7 @@ hub nor this device has been built, so none of it has been measured.
 | High-pass corner | **2 Hz**, 2nd order (2.004 Hz as realized) |
 | Output impedance | **100 Ω series**, with clamp diodes to the rails at the connector |
 | Polarity | **Non-inverted** — more motion is more volts |
-| Grounding | **Floating.** Battery only — no supply drawn from the rig, and no mains reference while the device is running. **Qualified 2026-12-06:** only with a **port-less** NP-F pack, and never with a cable in a seated pack's port — see "Grounding with an NP-F pack," below. The owner's ruling for `wl-xshook`, 2026-12-06 |
+| Grounding | **Floating.** Battery only — no supply drawn from the rig, and no mains reference while the device is running. **Qualified 2026-12-06:** only with a **port-less** NP-F pack, and never with a cable in a seated pack's port — see "Grounding with an NP-F pack," below. The owner's ruling for `wl-xtilt`, 2026-12-06 |
 | Swap marker *(added 2026-12-06)* | **0.125 V nominal (≈124 mV realized) ± 25 mV** while no pack is seated and for **~2 s (1.5–3.0 s worst-case window)** after one is, for any absence of ~70 ms or more — see "What the pedestal is for," below, for the shorter absences |
 
 No scaling is needed anywhere on the path: the hub buffers this 0–5 V output at unity gain, and
@@ -98,7 +99,7 @@ No scaling is needed anywhere on the path: the hub buffers this 0–5 V output a
 >   that needs the envelope timing to better than ±12% must measure it per unit rather than
 >   read it here.[^tau]
 
-[^tau]: *Added 2026-12-08 (derived, not measured or simulated; `hardware/shook/design-review.md`
+[^tau]: *Added 2026-12-08 (derived, not measured or simulated; `hardware/tilt/design-review.md`
     row 27).* The 187 ms and 165–209 ms are Z<sub>OUT</sub> × C<sub>AVE</sub> alone. With one
     axis driven and the others at rest, each RMS node also sees R_sum's path to the other two
     converters in parallel with Z<sub>OUT</sub> (R_sum plus the other two branches,
@@ -117,7 +118,7 @@ No scaling is needed anywhere on the path: the hub buffers this 0–5 V output a
 > box's supply. Nothing on the board can see either. **Use port-less NP-F packs only, and never
 > leave a cable in a seated pack's port.** This is the rule `wl-juicer` set for its own NP-F
 > packs (its local, unpushed `wl-juicer-build` branch, design spec §7.3, owner ruling R-L56 4),
-> which cites this note for the hazard. For `wl-xshook` the owner ruled the same on 2026-12-06:
+> which cites this note for the hazard. For `wl-xtilt` the owner ruled the same on 2026-12-06:
 > **port-less NP-F packs only.** Since 2026-12-23 this covers the packs in `wl-xhub` too: its ground
 > is this device's ground while the coax is connected.
 
@@ -150,7 +151,7 @@ about 393 µV rms per axis at its input, or 1.2 mg. At rest the output then read
 post-converter gain is four times higher (`hardware/spice/results.md`, "Task 9, continued";
 re-run 2026-12-08 at the corrected gain trim, Rf_a 121 k, which the simulation now sets to the gain
 a nominal sensor trims to: it was +7.9 / +32 mV at the old trim's nominal, which would not have
-met the spin target with a real sensor; `hardware/shook/design-review.md` row 27).
+met the spin target with a real sensor; `hardware/tilt/design-review.md` row 27).
 Two assumptions carry that figure. The sensor's response above its 1.9 kHz bandwidth is taken
 as a single pole, and 254 µV rms of the 393 µV comes from above 2 kHz (re-run 2026-12-07, fab-prep Task 7, with the fitted REF30E's noise, which left the 2026-12-07 figures, +7.9 mV and +32 mV, unchanged; the current figures, +9.5 mV and +38 mV, are the 2026-12-08 re-run at the corrected gain trim). The LTC1966 is also
 assumed to track a noise input that small as it would a tone, which its data sheet does not
@@ -167,7 +168,7 @@ This device puts out three levels (since 2026-12-06), and the fiber path adds a 
 - **−5.0 V — not measured.** `wl-xhub` or its link could not measure this channel: the hub is dead,
   a fiber is out, or its converter failed. Read anything at or below −4.90 V this way. It says
   **nothing about this device**, which may be running normally, and it must never be read as 0 V.
-  This device cannot produce it. In `wl_xshook.convert`, `volts_to_g()` returns NaN here as it does at
+  This device cannot produce it. In `wl_xtilt.convert`, `volts_to_g()` returns NaN here as it does at
   0 V, and `device_live()` returns False for both, so check for −4.90 V first to tell them apart.
 - **0 V — not alive.** Off, unplugged, broken, or out of battery. A swap that outlasts the
   holdover also reads here, deliberately: a rail-failure comparator pulls the marker to ground
@@ -245,8 +246,8 @@ chose *deliberately, in place of hardware* that could have closed it electricall
 decisions 8 and 9 of the design spec. The second is the operating rule for the NP-F pack.
 
 ```
-wl-xshook … ON, green
-wl-xshook pack … SWAP AT 1 BAR, BETWEEN TRIALS
+wl-xtilt … ON, green
+wl-xtilt pack … SWAP AT 1 BAR, BETWEEN TRIALS
 ```
 
 > **Changed 2026-12-06.** The second line used to be `wl-shook USB … DISCONNECTED`. The USB port
@@ -256,7 +257,7 @@ wl-xshook pack … SWAP AT 1 BAR, BETWEEN TRIALS
 > When a pre-session checklist that covers this device is written in `wl-works`, it should carry
 > the swap line above, not the USB line. Nothing in `wl-works` has been changed from here.
 
-**`wl-xshook … ON, green`.** A device that was never switched on emits 0 V, and the downstream
+**`wl-xtilt … ON, green`.** A device that was never switched on emits 0 V, and the downstream
 comparator reads 0 V as perfect stillness — the task then runs ungated for the entire session,
 with nothing else complaining (design spec §9, decision 8). A flat battery fails exactly the same
 silent way, since this design has no low-battery cutoff (decision 9) — which is why one checklist
@@ -267,11 +268,11 @@ that nothing on the panel is a light source in front of an animal performing vis
 psychophysics (design spec §6, decision 11) — so the momentary gauge is the only way to check
 "on" that exists. No green light means stop, whether the cause is the switch or a flat pack;
 this line is not asking the checker to tell those two failures apart. This same line also covers the power-on transient: switch
-`wl-xshook` on **before** the session, never during — the high-pass capacitors and the RMS
+`wl-xtilt` on **before** the session, never during — the high-pass capacitors and the RMS
 converters take a second or two to settle at power-up, and the comparator reads that settling as
 motion (design spec §6).
 
-**`wl-xshook pack … SWAP AT 1 BAR, BETWEEN TRIALS`.** Swap the NP-F pack, with the device left
+**`wl-xtilt pack … SWAP AT 1 BAR, BETWEEN TRIALS`.** Swap the NP-F pack, with the device left
 ON, **between trials, while at least the lowest gauge bar still lights** (press `TEST`). The
 lowest bar is the swap cue: the on-board holdover is sized to carry the device for 15 s from
 that threshold with no pack seated, so the signal chain keeps its state and there is no
@@ -302,7 +303,7 @@ pedestal is for," above, for what that looks like afterward in the recorded data
 ## Status
 
 Every figure in "The contract," above, is checked directly against this project's own schematic
-generators and the `wl_xshook.convert.Calibration` defaults, not merely read off the design spec —
+generators and the `wl_xtilt.convert.Calibration` defaults, not merely read off the design spec —
 verified while writing this note. They agree exactly; there is no open disagreement between what
 this project designed and what it has actually generated.
 
@@ -317,10 +318,10 @@ simulated there and here.
 
 **No physical unit exists.** The schematic is ERC-clean and the board is routed on four layers,
 with 0 unconnected items in DRC of the filled board, and the fabrication outputs are in
-`hardware/shook/fab/`. Nothing has been bench-measured. Every number above is derived, sourced or
+`hardware/tilt/fab/`. Nothing has been bench-measured. Every number above is derived, sourced or
 simulated, none of it measured — read this note as the designed contract, not as a
 calibration certificate.
 
 > *Until 2026-12-06 this section said routing had not started and was held behind the pin-1
-> handedness check. That check closed on 2026-08-15 (`hardware/shook/design-review.md` row 11)
+> handedness check. That check closed on 2026-08-15 (`hardware/tilt/design-review.md` row 11)
 > and the board has since been routed.*

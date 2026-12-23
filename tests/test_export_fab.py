@@ -1,11 +1,11 @@
-"""fab-prep Task 6: hardware/gen/export_fab.py and the PCBWay fab outputs in hardware/shook/fab/.
+"""fab-prep Task 6: hardware/gen/export_fab.py and the PCBWay fab outputs in hardware/tilt/fab/.
 
 Adapted from wl-sync tests/hardware/test_export_fab.py @ 6548c0a9dfd10be3a451718410f8aa048d45d576,
 the tests of the file the exporter is ported from. The owner's ruling of 2026-12-06 (PCBWay only,
 5 boards, 1 assembled, turnkey) drops every JLCPCB file, so the JLCPCB tests (its BOM, CPL,
 sourcing list, LCSC numbers, `JLC MPN`, JLCPCB's pad hole-to-hole check) have no counterpart here,
 and the breakout-specific ones (J19, J56, the headers, the locked ratings) are replaced by checks
-against wl-xshook's own parts map (hardware/shook/fab/parts-map.csv), which tests/test_parts_map.py
+against wl-xtilt's own parts map (hardware/tilt/fab/parts-map.csv), which tests/test_parts_map.py
 already holds to the schematic and the BOM.
 
 Two kinds of test, as in wl-sync. The first need no KiCad: they read the committed outputs and
@@ -40,9 +40,9 @@ if str(ROOT) not in sys.path:
 from hardware.gen import export_fab as ef  # noqa: E402
 from test_parts_map import NO_MPN_ROWS, EXPORT_KINDS  # noqa: E402
 
-SHOOK = ROOT / "hardware" / "shook"
-FAB = SHOOK / "fab"
-BOARD = SHOOK / "shook.kicad_pcb"
+TILT = ROOT / "hardware" / "tilt"
+FAB = TILT / "fab"
+BOARD = TILT / "tilt.kicad_pcb"
 MAP = FAB / "parts-map.csv"
 KICAD = pytest.mark.skipif(shutil.which("kicad-cli") is None,
                            reason="kicad-cli not on PATH: the fab outputs cannot be regenerated "
@@ -62,7 +62,7 @@ NOT_EXPORTED = {"parts-map.csv", "fab-dfm.kicad_dru", "README.md"}
 BOM_HEADER = "Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes"
 CPL_HEADER = "Designator,Mid X,Mid Y,Layer,Rotation"
 
-#: The board's outline, 96 x 66 mm from (0, 0) (gen_shook_pcb.BOARD_OUTLINE_MM), and the
+#: The board's outline, 96 x 66 mm from (0, 0) (gen_tilt_pcb.BOARD_OUTLINE_MM), and the
 #: drill/place origin every file is plotted from: its lower-left corner (fix round 1).
 OUTLINE = (96.0, 66.0)
 ORIGIN = (0.0, 66.0)
@@ -97,7 +97,7 @@ def map_row_of() -> dict[str, dict]:
 
 
 def bom() -> list[dict]:
-    return rows(FAB / "shook-bom-pcbway.csv")
+    return rows(FAB / "tilt-bom-pcbway.csv")
 
 
 def bom_by_ref() -> dict[str, dict]:
@@ -126,13 +126,13 @@ def board_footprints(text: str | None = None) -> dict[str, dict]:
 def test_expected_files_are_pcbways_only():
     """The owner's ruling (2026-12-06): Gerbers and drill, their zip, the position file, and
     PCBWay's BOM and centroid. No JLCPCB file."""
-    want = sorted([f"gerber/shook-{g}.gbr" for g in (
+    want = sorted([f"gerber/tilt-{g}.gbr" for g in (
         "F_Cu", "In1_Cu", "In2_Cu", "B_Cu", "F_Paste", "B_Paste", "F_Silkscreen",
         "B_Silkscreen", "F_Mask", "B_Mask", "Edge_Cuts")]
-        + ["gerber/shook-job.gbrjob", "gerber/shook.drl", "shook-gerber.zip", "shook-pos.csv",
-           "shook-bom-pcbway.csv", "shook-cpl-pcbway.csv", "shook-assembly-top.pdf"])
+        + ["gerber/tilt-job.gbrjob", "gerber/tilt.drl", "tilt-gerber.zip", "tilt-pos.csv",
+           "tilt-bom-pcbway.csv", "tilt-cpl-pcbway.csv", "tilt-assembly-top.pdf"])
     assert ef.expected_files() == want
-    assert ef.expected_files(back=True) == sorted(want + ["shook-assembly-bottom.pdf"])
+    assert ef.expected_files(back=True) == sorted(want + ["tilt-assembly-bottom.pdf"])
     assert not [f for f in ef.expected_files(back=True) if "jlc" in f.lower()]
 
 
@@ -146,7 +146,7 @@ def test_committed_file_set():
 
 
 def test_zip_is_the_gerber_directory_with_fixed_times():
-    with zipfile.ZipFile(FAB / "shook-gerber.zip") as z:
+    with zipfile.ZipFile(FAB / "tilt-gerber.zip") as z:
         infos = z.infolist()
         assert [i.filename for i in infos] == sorted(
             f.removeprefix("gerber/") for f in ef.expected_files() if f.startswith("gerber/"))
@@ -175,7 +175,7 @@ def test_gerbers_follow_pcbways_kicad_guide():
     assert len(copper) == 4
     for g in copper:
         assert "G04 #@! TO.N," in g.read_text(), f"{g.name}: no netlist attributes"
-    assert (FAB / "gerber" / "shook-job.gbrjob").exists()
+    assert (FAB / "gerber" / "tilt-job.gbrjob").exists()
 
 
 def test_the_place_origin_is_the_lower_left_corner():
@@ -203,14 +203,14 @@ def test_every_file_is_in_pcbways_frame():
     """x to the right and y up from the lower-left corner: every centroid row, every position
     file row and every drill hit lies in (0, 0)-(96, 66), and the Edge.Cuts outline is exactly
     that rectangle."""
-    for r in rows(FAB / "shook-cpl-pcbway.csv"):
+    for r in rows(FAB / "tilt-cpl-pcbway.csv"):
         x, y = float(r["Mid X"][:-2]), float(r["Mid Y"][:-2])
         assert 0 < x < OUTLINE[0] and 0 < y < OUTLINE[1], r
-    for r in rows(FAB / "shook-pos.csv"):
+    for r in rows(FAB / "tilt-pos.csv"):
         assert 0 < float(r["PosX"]) < OUTLINE[0] and 0 < float(r["PosY"]) < OUTLINE[1], r
-    for _, x, y in drill_hits((FAB / "gerber" / "shook.drl").read_text()):
+    for _, x, y in drill_hits((FAB / "gerber" / "tilt.drl").read_text()):
         assert 0 < x < OUTLINE[0] and 0 < y < OUTLINE[1], (x, y)
-    edge = gerber_points((FAB / "gerber" / "shook-Edge_Cuts.gbr").read_text())
+    edge = gerber_points((FAB / "gerber" / "tilt-Edge_Cuts.gbr").read_text())
     xs, ys = {round(p[0], 3) for p in edge}, {round(p[1], 3) for p in edge}
     assert xs == {0.0, OUTLINE[0]} and ys == {0.0, OUTLINE[1]}
 
@@ -248,7 +248,7 @@ def test_drill_is_one_file_that_marks_plated_and_unplated_holes():
     the Gerbers' frame (fix round 1). wl-sync writes them apart; the split survives here inside the one file, where KiCad
     marks each tool Plated or NonPlated: the board's four np_thru_hole pads (the M2 mounting holes)
     are exactly the unplated hits, at their own positions, and every via is plated."""
-    text = (FAB / "gerber" / "shook.drl").read_text()
+    text = (FAB / "gerber" / "tilt.drl").read_text()
     assert "; #@! TF.FileFunction,MixedPlating,1,4" in text
     assert "; FORMAT={-:-/ absolute / metric / decimal}" in text and "METRIC" in text
     tools, hits = drill_tools(text), drill_hits(text)
@@ -337,9 +337,9 @@ def test_back_silkscreen_is_the_art_and_nothing_else():
     quote form's to carry (Task 7); this is the file's half of it."""
     boxes = back_art_boxes()
     texts = sorted(k for k, _ in boxes if k.startswith("text"))
-    assert texts == ["text 'Westerberg Lab'", "text 'westerberglab.be'", "text 'wl-xshook'"]
+    assert texts == ["text 'Westerberg Lab'", "text 'westerberglab.be'", "text 'wl-xtilt'"]
     assert len(boxes) >= 10
-    gbo = (FAB / "gerber" / "shook-B_Silkscreen.gbr").read_text()
+    gbo = (FAB / "gerber" / "tilt-B_Silkscreen.gbr").read_text()
     pts = [to_board(*p) for p in gerber_points(gbo)]
     assert len(pts) > 200 and gbo.count("G36*") >= 2
     for what, b in boxes:
@@ -349,7 +349,7 @@ def test_back_silkscreen_is_the_art_and_nothing_else():
 
 def test_back_silk_check_sees_a_stray_mark():
     """Control: the committed back legend with one flash added at the board's corner is caught."""
-    gbo = (FAB / "gerber" / "shook-B_Silkscreen.gbr").read_text()
+    gbo = (FAB / "gerber" / "tilt-B_Silkscreen.gbr").read_text()
     stray = gbo.replace("M02*", "X2000000Y64000000D03*\nM02*")
     pts = [to_board(*p) for p in gerber_points(stray)]
     assert outside_the_art(pts, back_art_boxes()) == [(2.0, 2.0)]
@@ -378,7 +378,7 @@ def fab_reference_missing(fps: dict[str, dict]) -> list[str]:
 def test_every_bom_part_carries_its_reference_on_fab():
     """The drawing names parts from F.Fab. Every BOM part's footprint carries the
     `${REFERENCE}` text there -- the four project footprints by their generator,
-    gen_wl_xshook_footprints.fp_fab_ref() (fix round 1), never by a hand edit. Control: the
+    gen_wl_xtilt_footprints.fp_fab_ref() (fix round 1), never by a hand edit. Control: the
     same footprint with its Fab reference taken out is caught."""
     fps = board_footprints()
     way = [x for r in bom() for x in refs(r["Designator"])]
@@ -389,7 +389,7 @@ def test_every_bom_part_carries_its_reference_on_fab():
     for name in ("ADXL354_LCC14", "C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529",
                  "R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal",
                  "SW_Slide_SPDT_E-Switch_EG1218"):
-        lib = (ROOT / "hardware" / "lib" / "wl-xshook.pretty" / f"{name}.kicad_mod").read_text()
+        lib = (ROOT / "hardware" / "lib" / "wl-xtilt.pretty" / f"{name}.kicad_mod").read_text()
         assert '(fp_text user "${REFERENCE}"' in lib and '(layer "F.Fab")' in lib, name
 
 
@@ -415,7 +415,7 @@ def words_of(pdf: Path | None, layers: list[str]) -> tuple[str, set[str]]:
 
 def drawing_words() -> tuple[str, set[str]]:
     """The committed top assembly drawing's words (see words_of)."""
-    return words_of(FAB / "shook-assembly-top.pdf", ef.ASSEMBLY_LAYERS)
+    return words_of(FAB / "tilt-assembly-top.pdf", ef.ASSEMBLY_LAYERS)
 
 
 def hidden_on_silk() -> set[str]:
@@ -440,7 +440,7 @@ def test_assembly_drawing_names_every_bom_part():
     missing = sorted(way - words, key=ref_key)
     assert not missing, f"{how}: not in the drawing: {missing}"
     assert hidden_on_silk(), "no reference is hidden on silk: the drawing would prove nothing extra"
-    assert not (FAB / "shook-assembly-bottom.pdf").exists()
+    assert not (FAB / "tilt-assembly-bottom.pdf").exists()
 
 
 @KICAD
@@ -545,7 +545,7 @@ def test_the_assembly_drawing_is_scaled_so_every_reference_reads():
     board, and it covered the lower-right corner), so the smallest BOM reference on F.Fab prints
     at least 1.5 mm tall. The scale is read from the PDF (the outline's width on paper over the
     board's 96 mm), the text heights from the board. No drill mark covers a reference."""
-    page, outline, around, scale = drawing_frame(FAB / "shook-assembly-top.pdf")
+    page, outline, around, scale = drawing_frame(FAB / "tilt-assembly-top.pdf")
     assert (round(page[0]), round(page[1])) == (420, 297), "not the board's A3 paper"
     assert around == [], f"a border or title block around the board: {around}"
     centre = ((outline[0] + outline[2]) / 2, (outline[1] + outline[3]) / 2)
@@ -559,7 +559,7 @@ def test_the_assembly_drawing_is_scaled_so_every_reference_reads():
         f"{ref}: {smallest} mm on the board, {smallest * scale:.2f} mm at scale {scale:.4f}")
     # drill marks are the only fills KiCad would write here, and they print over the
     # references of the through-hole parts (JP1, JP2, RV1, SW1): the drawing carries none
-    assert filled_paths(page_stream(FAB / "shook-assembly-top.pdf")) == 0
+    assert filled_paths(page_stream(FAB / "tilt-assembly-top.pdf")) == 0
 
 
 def test_the_frame_check_sees_a_border_and_a_drill_mark():
@@ -602,8 +602,8 @@ def test_no_two_references_on_the_drawing_overlap():
     """Fix round 3: on the drawing every reference stands clear of every other (H1's, the
     captive bolt on U5, overstruck U5's), and its words are exactly the BOM's designators: every
     one present, and none of a part nobody assembles (H1-H4, TP1, TP2: the board generator gives
-    them no Fab reference, gen_shook_pcb.fab_references())."""
-    boxes = reference_boxes(FAB / "shook-assembly-top.pdf")
+    them no Fab reference, gen_tilt_pcb.fab_references())."""
+    boxes = reference_boxes(FAB / "tilt-assembly-top.pdf")
     way = {x for r in bom() for x in refs(r["Designator"])}
     words = [b[0] for b in boxes]
     assert len(words) == len(set(words)), "a reference printed twice"
@@ -621,14 +621,14 @@ def test_overlap_check_sees_two_texts_on_one_place():
 
 # ---- PCBWay's turnkey BOM ---------------------------------------------------------------------
 def test_pcbway_bom_header_and_lines():
-    first = (FAB / "shook-bom-pcbway.csv").read_text().splitlines()[0]
+    first = (FAB / "tilt-bom-pcbway.csv").read_text().splitlines()[0]
     assert first == BOM_HEADER
     b = bom()
     assert [int(r["Line#"]) for r in b] == list(range(1, len(b) + 1))
     assert all(int(r["Qty"]) == len(refs(r["Designator"])) for r in b)
     assert {r["Type"] for r in b} == {"SMD", "THT"}
     assert {r["Substitutes"] for r in b} == {"Yes", "No"}, "Substitutes is never blank"
-    first = (FAB / "shook-cpl-pcbway.csv").read_text().splitlines()[0]
+    first = (FAB / "tilt-cpl-pcbway.csv").read_text().splitlines()[0]
     assert first == CPL_HEADER
 
 
@@ -712,7 +712,7 @@ def test_cpl_is_the_boms_smd_parts_only():
     wl-sync's rule, kept: the BOM's SMD parts, in designator order, and nothing else."""
     smd = sorted((x for r in bom() if r["Type"] == "SMD" for x in refs(r["Designator"])),
                  key=ref_key)
-    cpl = [r["Designator"] for r in rows(FAB / "shook-cpl-pcbway.csv")]
+    cpl = [r["Designator"] for r in rows(FAB / "tilt-cpl-pcbway.csv")]
     assert cpl == smd and len(cpl) == 137
 
 
@@ -747,7 +747,7 @@ def test_every_polarized_part_is_turned_as_the_board_turns_it():
     clarified with us". The file therefore carries KiCad's own orientation (degrees,
     anticlockwise seen from the top, zero at the footprint's library orientation), to be
     checked in PCBWay's placement preview (Task 7's README)."""
-    cpl = rows(FAB / "shook-cpl-pcbway.csv")
+    cpl = rows(FAB / "tilt-cpl-pcbway.csv")
     fps = board_footprints()
     pol = [r for r in cpl if any(fnmatchcase(fps[r["Designator"]]["lib"].split(":")[1], p)
                                  for p in POLARIZED)]
@@ -765,7 +765,7 @@ def test_every_polarized_part_is_turned_as_the_board_turns_it():
 
 def test_rotation_check_sees_a_turned_part():
     """Control: one polarized part turned 180 degrees, and one moved 0.01 mm, are caught."""
-    cpl = rows(FAB / "shook-cpl-pcbway.csv")
+    cpl = rows(FAB / "tilt-cpl-pcbway.csv")
     fps = board_footprints()
     d = next(i for i, r in enumerate(cpl) if r["Designator"] == "D1")
     turned = [dict(r) for r in cpl]
@@ -777,16 +777,16 @@ def test_rotation_check_sees_a_turned_part():
 
 
 def test_position_file_is_kicads_for_every_placed_footprint():
-    """shook-pos.csv is kicad-cli's own position file (CSV, mm, both sides, drill/place origin:
+    """tilt-pos.csv is kicad-cli's own position file (CSV, mm, both sides, drill/place origin:
     PCBWay's KiCad 9.0 guide, Placement-dialog screenshot): every footprint the board does not
     keep out of position files, each where the board puts it."""
-    first = (FAB / "shook-pos.csv").read_text().splitlines()[0]
+    first = (FAB / "tilt-pos.csv").read_text().splitlines()[0]
     assert first == "Ref,Val,Package,PosX,PosY,Rot,Side"
-    pos = {r["Ref"] for r in rows(FAB / "shook-pos.csv")}
+    pos = {r["Ref"] for r in rows(FAB / "tilt-pos.csv")}
     fps = board_footprints()
     assert pos == {x for x, f in fps.items() if "exclude_from_pos_files" not in f["attr"]}
     assert len(pos) == 159
-    for r in rows(FAB / "shook-pos.csv"):
+    for r in rows(FAB / "tilt-pos.csv"):
         x, y = to_board(float(r["PosX"]), float(r["PosY"]))
         f = fps[r["Ref"]]
         assert abs(x - f["x"]) < 1e-4 and abs(y - f["y"]) < 1e-4, r
@@ -839,7 +839,7 @@ def test_pcbway_refuses_a_line_without_substitutes_or_a_yes_without_spec(tmp_pat
     got = ef.pcbway(PART, [dict(ROW, Substitutes="Yes", Spec="10k, 1%")], POS, {"R1": "SMD"},
                     tmp_path)
     assert got["pcbway_parts"] == 1
-    line = rows(tmp_path / "shook-bom-pcbway.csv")[0]
+    line = rows(tmp_path / "tilt-bom-pcbway.csv")[0]
     assert (line["Description"], line["Substitutes"]) == ("Resistor, 10k, 1%", "Yes")
     got = ef.pcbway(PART, [dict(ROW, PCBWay="off")], POS, {"R1": "SMD"}, tmp_path)
     assert got["pcbway_off"] == ["R1"] and got["pcbway_parts"] == 0
@@ -864,10 +864,10 @@ def test_no_mpn_is_a_blank_mpn_flagged_and_counted(tmp_path):
     got = ef.pcbway(PART, [dict(ROW, MPN="NO MPN", Manufacturer="", Note="none listed")], POS,
                     {"R1": "SMD"}, tmp_path)
     assert got["pcbway_no_mpn"] == ["R1"]
-    line = rows(tmp_path / "shook-bom-pcbway.csv")[0]
+    line = rows(tmp_path / "tilt-bom-pcbway.csv")[0]
     assert line["MPN"] == "" and line["Manufacturer"] == ""
     assert line["Description"] == "NO MPN in the sources: Resistor, 10k. none listed"
-    assert rows(tmp_path / "shook-cpl-pcbway.csv")[0]["Designator"] == "R1"
+    assert rows(tmp_path / "tilt-cpl-pcbway.csv")[0]["Designator"] == "R1"
 
 
 def test_cpl_leaves_out_tht_and_no_part(tmp_path):
@@ -878,8 +878,8 @@ def test_cpl_leaves_out_tht_and_no_part(tmp_path):
     pos = POS + [{"Ref": "J1", "PosX": "5", "PosY": "6", "Side": "top", "Rot": "90"}]
     got = ef.pcbway(parts, pmap, pos, {"R1": "SMD", "J1": "THT", "TP1": "SMD"}, tmp_path)
     assert (got["pcbway_parts"], got["pcbway_smd"]) == (2, 1)
-    assert [r["Designator"] for r in rows(tmp_path / "shook-cpl-pcbway.csv")] == ["R1"]
-    assert {r["Designator"] for r in rows(tmp_path / "shook-bom-pcbway.csv")} == {"R1", "J1"}
+    assert [r["Designator"] for r in rows(tmp_path / "tilt-cpl-pcbway.csv")] == ["R1"]
+    assert {r["Designator"] for r in rows(tmp_path / "tilt-bom-pcbway.csv")} == {"R1", "J1"}
 
 
 def test_footprint_types_reads_the_attribute_then_the_pads():
@@ -947,7 +947,7 @@ def test_export_writes_the_expected_files_and_reports(fresh):
     have = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
     assert have == ef.expected_files()
     assert summary["pcbway_parts"] == 159 and summary["pcbway_smd"] == 137
-    assert summary["pcbway_lines"] == len(rows(out / "shook-bom-pcbway.csv"))
+    assert summary["pcbway_lines"] == len(rows(out / "tilt-bom-pcbway.csv"))
     assert len(summary["pcbway_no_mpn"]) == NO_MPN_ROWS
     assert summary["pcbway_off"] == []
 

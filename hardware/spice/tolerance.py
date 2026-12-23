@@ -23,7 +23,7 @@ Networks (per copy):
               each 0..IIB max with GAUGE1's own pair within IIO max (0-70 C bounds)
   rail_fail   VBAT at which the TLV7041 override asserts (falling): VBAT -> R55/R56 against
               +3V0REF; resistor TCR 25 ppm/C at a drawn ambient, VIO, hysteresis 0..25 mV
-  mark_v      the marker level at SHOOK_OUT before the output's own divider: MARK_V from
+  mark_v      the marker level at TILT_OUT before the output's own divider: MARK_V from
               +3V0REF -> R53/R54, the switch's 50 nA leakage, the buffer's 4.5 mV offset
   pack_rise   PACK_F at which a seated pack reads present (comparator output high at a +5V5
               drawn over 5.245-5.509 V less 0..0.35 V VOH drop, through R49)
@@ -88,7 +88,7 @@ def _ref(rng, n: int) -> np.ndarray:
 def deck(d: R.Design, n: int, seed: int) -> tuple[str, dict]:
     """The ngspice deck, and the per-copy offsets applied after the .dc (VIO, hysteresis...)."""
     rng = np.random.default_rng(seed)
-    L = ["* wl-xshook threshold Monte Carlo (fab-prep Task 9) -- SIMULATED, NOT MEASURED",
+    L = ["* wl-xtilt threshold Monte Carlo (fab-prep Task 9) -- SIMULATED, NOT MEASURED",
          "Vs sweep 0 0"]
     post: dict[str, np.ndarray] = {}
     # gauge1

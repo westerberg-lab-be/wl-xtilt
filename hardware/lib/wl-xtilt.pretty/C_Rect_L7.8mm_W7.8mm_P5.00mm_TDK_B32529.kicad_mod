@@ -1,0 +1,77 @@
+(footprint "C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+	(version 20241229)
+	(generator "wl-xtilt-gen")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "TDK B32529 film capacitor, radial, pin pitch 5.00mm, body 7.8 x 7.8 x 13.0mm max (TDK B3252* data sheet, June 2026, p.6, 63 V DC 2.2 uF row; leads p.2). Pads as the stock C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2.")
+	(tags "C Rect film radial pin pitch 5.00mm TDK B32529")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 1.6 1.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "2" thru_hole circle
+		(at 5 0)
+		(size 1.6 1.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_rect
+		(start -1.4 -3.9)
+		(end 6.4 3.9)
+		(stroke (width 0.1) (type solid))
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -1.55 -4.05)
+		(end 6.55 4.05)
+		(stroke (width 0.15) (type solid))
+		(fill no)
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -1.65 -4.15)
+		(end 6.65 4.15)
+		(stroke (width 0.05) (type solid))
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(property "Reference" "REF**"
+		(at 2.5 -5.15 0)
+		(layer "F.SilkS")
+		(effects (font (size 1 1) (thickness 0.15)))
+	)
+	(property "Value" "C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"
+		(at 2.5 5.15 0)
+		(layer "F.Fab")
+		(effects (font (size 1 1) (thickness 0.15)))
+	)
+	(fp_text user "${REFERENCE}"
+		(at 2.5 0 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/wl-xtilt.3dshapes/C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

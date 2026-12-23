@@ -16,10 +16,10 @@ What this design says, read 2026-12-06 from its own documents and schematic:
   copper-foil liner gets ONE soldered tie to board ground, "co-located with the BNC shell bond,
   so ... no loop can form inside the box"; "**No chassis bond, no earth reference, no netted
   mounting holes.**"
-- `hardware/gen/gen_shook_detector.py`: the BNC is `Connector:Conn_Coaxial`, pin `In` on the
+- `hardware/gen/gen_tilt_detector.py`: the BNC is `Connector:Conn_Coaxial`, pin `In` on the
   output net, pin `Ext` (shield) on `AGND` directly; the liner tie is a `Connector:TestPoint`
   valued "SHIELD tie (foil liner)" on `AGND`.
-- `hardware/gen/gen_shook_pcb.py` `MOUNTING_HOLE_FP`: the four captive-bolt holes carry no pad
+- `hardware/gen/gen_tilt_pcb.py` `MOUNTING_HOLE_FP`: the four captive-bolt holes carry no pad
   and no net, because the bolts go to the chair.
 - The schematic carries two 3-pin jumpers (`Jumper:Jumper_3_Bridged12`) with one pin on `AGND`:
   the accelerometer range and full-scale selects. They are configuration links inside the
@@ -45,16 +45,16 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from hardware.gen import npf_budget  # noqa: E402
-from hardware.gen.check_shook_netlist import (  # noqa: E402
+from hardware.gen.check_tilt_netlist import (  # noqa: E402
     _NODE_RE,
     parse_component_fields,
     parse_netlist,
 )
 from hardware.gen.kicad_pcb import _find_balanced  # noqa: E402
 from tests.test_netlist import NETLIST, _ensure_netlist  # noqa: E402
-from wl_xshook.geometry import BOLT_XY_MM  # noqa: E402
+from wl_xtilt.geometry import BOLT_XY_MM  # noqa: E402
 
-BOARD = REPO_ROOT / "hardware/shook/shook.kicad_pcb"
+BOARD = REPO_ROOT / "hardware/tilt/tilt.kicad_pcb"
 GROUND = "AGND"
 
 #: Symbol libraries whose parts put a conductor where something outside the board can touch
@@ -253,7 +253,7 @@ def test_bnc_control_shield_moved_to_another_net(tmp_path):
     d = _design()
     bnc = d.bnc()
     bad = bnc_shield_problems(_mutated(tmp_path, _move_node(bnc, d.pins_named(bnc, "Ext")[0],
-                                                           "SHOOK_OUT")))
+                                                           "TILT_OUT")))
     assert any("BNC shield" in b for b in bad), bad
 
 
@@ -266,7 +266,7 @@ def test_bnc_control_board_shell_pad_on_another_net():
     block = _find_balanced(text, start)
     pad2 = re.search(r'\(pad\s+"2"\s+thru_hole', block)
     pblock = _find_balanced(block, pad2.start())
-    mutated_pad = _PAD_NET_RE.sub('(net "SHOOK_OUT")', pblock, count=1)
+    mutated_pad = _PAD_NET_RE.sub('(net "TILT_OUT")', pblock, count=1)
     assert mutated_pad != pblock
     mutated = text[:start] + block.replace(pblock, mutated_pad, 1) + text[start + len(block):]
     bad = bnc_shield_problems(d, mutated)
@@ -387,7 +387,7 @@ def designed_ground_terminals(d: Design) -> dict[tuple[str, str], str]:
 
 
 def _shield_ties(d: Design) -> list[str]:
-    """Test points on AGND that are the liner tie by what they say they are (gen_shook_detector
+    """Test points on AGND that are the liner tie by what they say they are (gen_tilt_detector
     values it "SHIELD tie (foil liner)"). Any other test point on AGND is not designed."""
     return [r for r in d.by_part("TestPoint")
             if GROUND in d.pads[r].values() and "SHIELD" in d.lib[r][2].upper()]

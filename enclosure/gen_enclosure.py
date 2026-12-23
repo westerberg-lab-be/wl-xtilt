@@ -1,4 +1,4 @@
-"""Parametric wl-xshook enclosure for the Formlabs Form 4B.
+"""Parametric wl-xtilt enclosure for the Formlabs Form 4B.
 
 Printed in Rigid 4000, not Rigid 10K: 10K is ~2.5x stiffer but glass-filled and
 brittle, and this box is unbolted and re-bolted every time the chair is cleaned,
@@ -15,12 +15,12 @@ argument rather than a preference -- the bushing/clamp-load assessment for the
 boss that sits under the ADXL354 (this file's `boss_centres()[0]`).
 
 GEOMETRY DISCIPLINE, load-bearing not stylistic: every coordinate this module
-places is IMPORTED from wl_xshook.geometry, never restated. `boss_centres()`
+places is IMPORTED from wl_xtilt.geometry, never restated. `boss_centres()`
 returns `list(BOLT_XY_MM)` verbatim -- boss #0 lands under the accelerometer
 only because BOLT_XY_MM[0] == ACC_XY_MM already, one module away, and is
 checked there (tests/test_geometry.py). Two generators each keeping their own
 copy of that one coordinate is exactly how a resin enclosure this thin (4 GPa,
-not 70) quietly stops being acceptable -- see wl_xshook/geometry.py's own
+not 70) quietly stops being acceptable -- see wl_xtilt/geometry.py's own
 docstring. Do not add a local BOSS_XY_MM or similar; import boss_centres()'s
 own source instead.
 
@@ -43,7 +43,7 @@ left open: without it the PCB only RESTS on the sensor boss's shoulder
 free to separate under vibration -- spec Sec.7.1 forbids exactly that anywhere
 in the load path. A normal washer-and-bolt sandwich cannot close it at this
 one boss: U5's own 6 x 6mm ceramic body (half-width 3.0mm, confirmed directly
-against hardware/lib/wl-xshook.pretty/ADXL354_LCC14.kicad_mod's F.Fab/F.SilkS
+against hardware/lib/wl-xtilt.pretty/ADXL354_LCC14.kicad_mod's F.Fab/F.SilkS
 body rect, exactly (-3,-3) to (3,3) in the footprint's own frame) sits on the
 board's TOP face directly over the boss, so even the smallest M2 hardware
 would land on the package, not the board -- see enclosure/README.md's "boss
@@ -55,7 +55,7 @@ build_lid() below closes that gap with a two-stage pillar landing in the
 grew both the boss and this annulus -- see BOSS_D_MM's own comment), centred
 on sensor_clamp_centre() -- offset from ACC_XY_MM toward -Y ("south"), not an
 arbitrary axis: every real part floorplan.md places in the sensor corner was
-read back from hardware/shook/shook.kicad_pcb's own placed footprints
+read back from hardware/tilt/tilt.kicad_pcb's own placed footprints
 (hardware/gen/kicad_pcb.py's footprint_courtyard()/place_point(), the same
 technique that module's own docstring documents), not reasoned from U5's
 symmetric footprint alone. The other three axis-aligned directions land at
@@ -189,7 +189,7 @@ from build123d import (
     export_stl,
 )
 
-from wl_xshook.geometry import (
+from wl_xtilt.geometry import (
     ACC_XY_MM,
     BOARD_OUTLINE_MM,
     BOARD_THICKNESS_MM,
@@ -203,7 +203,7 @@ from wl_xshook.geometry import (
 #: defect, because the boss lands on the board's BOTTOM (bare, single-sided
 #: assembly -- every one of this board's 133 footprints, U5 included, is on
 #: F.Cu; nothing is ever placed on B.Cu, confirmed against the committed
-#: hardware/shook/shook.kicad_pcb) while the sensor sits on the TOP. A boss
+#: hardware/tilt/tilt.kicad_pcb) while the sensor sits on the TOP. A boss
 #: slightly larger than the part it supports gives the solder joints directly
 #: above it MORE direct support, not less -- see README.md's clamp-load section.
 #:
@@ -217,7 +217,7 @@ from wl_xshook.geometry import (
 #: that is a 5.06x stiffer neck, not a 50% one. Re-verified radially against the
 #: real, committed board, not carried over from a prior round's note: the boss's
 #: new 5.75mm reach still clears every real neighbour (nearest is C15, 7.00mm from
-#: ACC_XY_MM along +Y -- 1.25mm to spare) and hardware/gen/gen_shook_pcb.py's own
+#: ACC_XY_MM along +Y -- 1.25mm to spare) and hardware/gen/gen_tilt_pcb.py's own
 #: SENSOR_SHELF_Y0_MM still starts packing the sensor-sheet parts at y=25.0, now
 #: 1.25mm clear of the boss's own y=23.75 reach (25.0 - 23.75) -- tightened from the
 #: old 2.0mm margin, but still clear, not a collision. TASK 12C FIX ROUND 1: this
@@ -227,25 +227,25 @@ from wl_xshook.geometry import (
 #: automated check: tests/test_enclosure.py::
 #: test_sensor_shelf_start_still_clears_the_grown_boss imports BOTH constants and
 #: fails the moment they drift into each other, without either one moving from
-#: where it already lives (see "Should BOSS_D_MM move to wl_xshook.geometry?"
+#: where it already lives (see "Should BOSS_D_MM move to wl_xtilt.geometry?"
 #: below -- this is a coupling check between two existing constants, not a
 #: relocation of either). See enclosure/README.md, "Task 12c," for the full
 #: neighbour survey and the buckling re-derivation (a real finite-element
 #: eigenvalue solve, cross-checked against an independent closed-form solution)
 #: this size was chosen against.
 #:
-#: NOT moved to wl_xshook.geometry despite sizing a feature that now reaches close
+#: NOT moved to wl_xtilt.geometry despite sizing a feature that now reaches close
 #: to real board neighbours -- reviewed, not skipped. Unlike BOARD_THICKNESS_MM (a
 #: literal physical property of the real board that this generator needs to find a
 #: real surface the pillar must touch, independently checked against the committed
 #: board by its own test), BOSS_D_MM is a property of the ENCLOSURE -- a mechanical
 #: sizing choice, not a fact about the board. Its one point of contact with PCB
-#: layout (gen_shook_pcb.py's own shelf_fill() start position, above) is a fact
+#: layout (gen_tilt_pcb.py's own shelf_fill() start position, above) is a fact
 #: about an ALREADY-COMMITTED board that will not be regenerated in response to
 #: enclosure changes; it is re-checked here, by reading the real board back, not by
 #: a second generator importing this constant. A future task that needs
-#: gen_shook_pcb.py to assert this relationship in code, not prose, is the point to
-#: revisit this call -- see wl_xshook/geometry.py's own note on this same review.
+#: gen_tilt_pcb.py to assert this relationship in code, not prose, is the point to
+#: revisit this call -- see wl_xtilt/geometry.py's own note on this same review.
 BOSS_D_MM = 11.5
 
 #: Boss height above the cavity floor, millimetres.
@@ -314,7 +314,7 @@ BUSHING_D_MM = 3.30
 #: liner must NOT cover. The liner is tied to AGND at one point (spec Sec.4.1); the
 #: bushing inside each boss is bolted to the chair (spec Sec.7.2). Foil bridging the
 #: two bonds AGND to the chair and destroys the float, which is the same failure
-#: gen_shook_pcb.py:134-139 leaves the mounting holes unnetted to prevent -- that
+#: gen_tilt_pcb.py:134-139 leaves the mounting holes unnetted to prevent -- that
 #: comment reasons about the PAD and is silent about the FOIL, and its premise
 #: ("the enclosure is 3D-printed resin (non-conductive)") stops being true the
 #: moment the liner exists. BOSS_D_MM/2 + 2.0mm: clears the boss with a margin a
@@ -382,12 +382,12 @@ PART_HEIGHTS_MM = {
         15.5, "CDE DGH series catalog (Mar-24), DGH105Q2R7 row: L 14 mm, alpha 1.5 mm, "
               "L1 = L + alpha (npf_budget.PARTS['bank_cell']); radial can standing on the board"),
     "Connector_Coaxial:BNC_TEConnectivity_1478204_Vertical": (
-        13.70, "Amphenol RF 112404 dwg (the BOM part, gen_shook_detector.py 2026-08-17 note): "
+        13.70, "Amphenol RF 112404 dwg (the BOM part, gen_tilt_detector.py 2026-08-17 note): "
                "18.20 overall - 4.50 pin protrusion; the original TE C-1478204 Rev C gives "
                "the same figure (README.md, 'Component heights'); KiCad ships no model for it"),
-    "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529": (
+    "wl-xtilt:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529": (
         13.0, "TDK B3252* data sheet (June 2026) p.6, 63 V DC, 2.2 uF row, B32529D0225: max. "
-              "w x h x l 7.8 x 13.0 x 7.8 (gen_shook_detector.FOOTPRINT_C_AVE / "
+              "w x h x l 7.8 x 13.0 x 7.8 (gen_tilt_detector.FOOTPRINT_C_AVE / "
               "FOOTPRINT_HOLD_C, fab-prep Task 5b; the WIMA MKS 2 body it replaced was also "
               "H 13)"),
     "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical": (11.05, _STOCK),
@@ -395,15 +395,15 @@ PART_HEIGHTS_MM = {
         9.0, _STOCK + "; no MPN on the BOM yet, so no maker's height exists to prefer"),
     "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical": (
         8.54, _STOCK + " (pin tips; the shunt sits over them)"),
-    "wl-xshook:SW_Slide_SPDT_E-Switch_EG1218": (
+    "wl-xtilt:SW_Slide_SPDT_E-Switch_EG1218": (
         7.40, "E-Switch drawing P040040 Rev C (EG1218, 10/30/07): body 5.40 + actuator 2.00"),
-    "wl-xshook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal": (
+    "wl-xtilt:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal": (
         5.1, "YAGEO PNP series spec (April 3, 2024 V.4): PNP300 phiD 4.6 +/- 0.5, lying flat "
              "(npf_budget.PARTS['inrush'])"),
     "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal": (
         4.8, "JST PH catalogue (ePH.pdf) p.1, side-entry assembly layout '(4.8)'"),
     "Button_Switch_THT:SW_PUSH_6mm": (4.3, _STOCK),
-    "wl-xshook:ADXL354_LCC14": (
+    "wl-xtilt:ADXL354_LCC14": (
         2.25, "ADI E-14-1 package drawing, Max (U5_BODY_MAX_HEIGHT_MM; part-selection.md 2.2)"),
     "Diode_SMD:D_SMA": (2.22, _STOCK),
     "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm": (1.75, _STOCK),
@@ -424,7 +424,7 @@ PART_HEIGHTS_MM = {
     "Inductor_SMD:L_0603_1608Metric": (0.8, _STOCK),
     "Resistor_SMD:R_0603_1608Metric": (0.45, _STOCK),
     # fab-prep Task 5 fix round 1: R56 (the rail-failure divider's low leg) moved to 0805; its
-    # part is chosen (YAGEO RT0805BRD071M05L, hardware/shook/fab/parts-map.csv), so the maker's
+    # part is chosen (YAGEO RT0805BRD071M05L, hardware/tilt/fab/parts-map.csv), so the maker's
     # height is used, kept as the larger of it and the stock model's 0.45 mm (fix round 2).
     "Resistor_SMD:R_0805_2012Metric": (
         0.60, "YAGEO RT series datasheet (Feb. 12, 2026 V.17) p.4 Table 1: RT0805 H 0.50 +/- 0.10 mm, "
@@ -495,7 +495,7 @@ LID_DISH_FLOOR_MM = 1.0
 #: E-Switch EG1218 (SW1), drawing P040040 Rev C (10/30/07), read 2026-12-06 from E-Switch's
 #: own configured-product spec sheet: actuator 2.00 x 2.00 mm, 2.00 mm above a 5.40 mm body;
 #: note 7, "TRAVEL: 2.5mm". The actuator is centred on the body at mid-travel, and the body
-#: on terminal 2 (gen_wl_xshook_footprints.EG1218_PITCH = 2.50 from the origin at terminal 1).
+#: on terminal 2 (gen_wl_xtilt_footprints.EG1218_PITCH = 2.50 from the origin at terminal 1).
 EG1218_ACT_L_MM = 2.00
 EG1218_TRAVEL_MM = 2.5
 EG1218_BODY_CENTRE_X_MM = 2.50
@@ -540,7 +540,7 @@ LID_OPENINGS = (
                16.0, 16.0, 24.0, "BNC -- coupling-nut clearance"),
     # The power switch, E-Switch EG1218 since NP-F power (plan Task 2 replaced the C&K
     # JS202011CQN, rated 6 VDC). A slot along the knob's travel -- see SW1_SLOT_*.
-    LidOpening("wl-xshook:SW_Slide_SPDT_E-Switch_EG1218", 1, (EG1218_BODY_CENTRE_X_MM, 0.0),
+    LidOpening("wl-xtilt:SW_Slide_SPDT_E-Switch_EG1218", 1, (EG1218_BODY_CENTRE_X_MM, 0.0),
                SW1_SLOT_L_MM, SW1_SLOT_W_MM, 0.0, "power switch -- slot over the knob's travel"),
     # The plunger is the footprint's F.Fab circle, (3.25, 2.25) from pad 1.
     LidOpening("Button_Switch_THT:SW_PUSH_6mm", 1, (3.25, 2.25),
@@ -566,7 +566,7 @@ LID_OPENINGS = (
 # ---------------------------------------------------------------------------
 #: U5's own body half-width, millimetres -- the PACKAGE, not the 4.2mm-half-width
 #: courtyard BOSS_D_MM's own comment cites above. Confirmed directly against the library
-#: footprint (hardware/lib/wl-xshook.pretty/ADXL354_LCC14.kicad_mod): its F.Fab/F.SilkS
+#: footprint (hardware/lib/wl-xtilt.pretty/ADXL354_LCC14.kicad_mod): its F.Fab/F.SilkS
 #: body rectangle is exactly (-3,-3) to (3,3) in the footprint's own local frame -- an
 #: exact match to the datasheet package drawing's 6.00mm SQ Typ body dimension
 #: (hardware/part-selection.md Sec.2.2), not the datasheet's own looser front-page
@@ -656,7 +656,7 @@ PILLAR_NECK_H_MM = U5_BODY_MAX_HEIGHT_MM + PILLAR_CLEARANCE_MM
 
 #: Sensor-boss clamp pillar's diameter above the neck, millimetres. NOT constrained by
 #: U5's courtyard at all (see PILLAR_NECK_H_MM's own comment) -- sized instead against the
-#: real placed neighbours in hardware/shook/shook.kicad_pcb: the nearest of them on the -Y
+#: real placed neighbours in hardware/tilt/tilt.kicad_pcb: the nearest of them on the -Y
 #: side the pillar is offset toward (sensor_clamp_centre()) is C15, a THT box-film filter
 #: capacitor, 11.375mm clear of ACC_XY_MM (re-verified this round against the real,
 #: committed board, not carried over from a prior round's figure -- it moved from 11.0mm
@@ -693,11 +693,11 @@ PILLAR_NECK_H_MM = U5_BODY_MAX_HEIGHT_MM + PILLAR_CLEARANCE_MM
 #: gone on passing while checking two parts nowhere near the pillar.
 #:
 #: fab-prep Task 8b (2026-12-07): the sensor's three 0.1 uF capacitors now sit beside its
-#: right-hand pins (hardware/shook/floorplan.md, "The sensor's capacitors"). The nearest
+#: right-hand pins (hardware/tilt/floorplan.md, "The sensor's capacitors"). The nearest
 #: courtyard to this axis is the VSUPPLY capacitor's, at 4.65 mm (derived from the committed
 #: board), so the fat stage clears it by 0.65 mm in XY, and it is an 0.8 mm part under a
 #: step 2.5 mm up in any case. The test is now a height model, the one
-#: hardware/gen/gen_shook_pcb.py's sensor_band_conflicts() applies. This diameter is unchanged.
+#: hardware/gen/gen_tilt_pcb.py's sensor_band_conflicts() applies. This diameter is unchanged.
 PILLAR_FAT_D_MM = 8.0
 
 #: Nominal axial interference the pillar is printed long by, millimetres -- PROVISIONAL,
@@ -851,7 +851,7 @@ PILLAR_INTERFERENCE_MM = 0.15
 OUT = Path(__file__).parent / "out"
 
 #: The committed board, read at build time so no position is ever retyped here.
-BOARD_PATH = Path(__file__).parents[1] / "hardware/shook/shook.kicad_pcb"
+BOARD_PATH = Path(__file__).parents[1] / "hardware/tilt/tilt.kicad_pcb"
 
 # ---------------------------------------------------------------------------
 # The NP-F battery plate (NP-F power, spec Sec.7; plan Task 7)
@@ -1062,7 +1062,7 @@ PACK_SADDLE_L_MM = TIE_W_MM + 2 * TIE_CLEARANCE_MM + 2 * PACK_SADDLE_SKIN_MM
 def boss_centres() -> list[tuple[float, float]]:
     """Boss positions, straight from the board's bolt positions. Never a local copy.
 
-    This is the entire coupling: wl_xshook/geometry.py fixes BOLT_XY_MM[0] ==
+    This is the entire coupling: wl_xtilt/geometry.py fixes BOLT_XY_MM[0] ==
     ACC_XY_MM once, tests/test_geometry.py checks it there, and every consumer
     -- this one included -- inherits the invariant by importing rather than
     retyping it. `tests/test_enclosure.py::test_boss_centres_track_the_board_
@@ -1078,7 +1078,7 @@ def sensor_clamp_centre() -> tuple[float, float]:
     Offset PILLAR_CENTRE_R_MM from ACC_XY_MM -- imported, never restated, the same
     discipline boss_centres() holds for BOLT_XY_MM -- toward -Y ("south" of the sensor).
     That direction is load-bearing, not arbitrary: every real neighbour floorplan.md
-    places in the sensor corner was read back from hardware/shook/shook.kicad_pcb's own
+    places in the sensor corner was read back from hardware/tilt/tilt.kicad_pcb's own
     placed footprints (hardware/gen/kicad_pcb.py's footprint_courtyard() + place_point()),
     not reasoned from U5's own symmetric footprint alone. +Y lands 2.625mm from C15 (the
     worst of the four), +X lands 7.00mm from C16, and -X lands 7.00mm from C15 (tall THT
@@ -1173,7 +1173,7 @@ def board_placements(footprint_id: str, expect: int) -> list[tuple[float, float,
     itself "bitten twice": `LID_OPENINGS` named `D6`-`D10`, and Phase 2 inserted parts
     upstream of the indicator LEDs and renumbered the whole `D` prefix. `board_xy()` only
     ever asserted that a reference *exists* -- `D6` always does -- not that it still names
-    the same part, so nothing caught it. See `hardware/shook/floorplan.md`'s "same warning
+    the same part, so nothing caught it. See `hardware/tilt/floorplan.md`'s "same warning
     one level worse" note. NP-F power did it again one prefix over: the BNC was `J3` and is
     now `J2`, because the USB-C receptacle that was `J2` is gone.
 
@@ -1186,7 +1186,7 @@ def board_placements(footprint_id: str, expect: int) -> list[tuple[float, float,
     Instance counts on the board NP-F power Task 6 regenerated (and in the current netlist,
     test_lid_openings_resolve_correctly_against_the_current_netlist):
     `Connector_Coaxial:BNC_TEConnectivity_1478204_Vertical` 1,
-    `wl-xshook:SW_Slide_SPDT_E-Switch_EG1218` 1, `Button_Switch_THT:SW_PUSH_6mm` 1,
+    `wl-xtilt:SW_Slide_SPDT_E-Switch_EG1218` 1, `Button_Switch_THT:SW_PUSH_6mm` 1,
     `Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical` 1, `LED_SMD:LED_1206_3216Metric` 3,
     `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` 4, `Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_
     Horizontal` 1.
@@ -1548,7 +1548,7 @@ def build_lid():
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    for name, part in (("shook-base", build_base()), ("shook-lid", build_lid())):
+    for name, part in (("tilt-base", build_base()), ("tilt-lid", build_lid())):
         export_step(part, str(OUT / f"{name}.step"))
         export_stl(part, str(OUT / f"{name}.stl"))
         # Read the produced solid back rather than trusting the export call

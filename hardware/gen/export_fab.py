@@ -1,23 +1,23 @@
 # Ported from wl-sync @ 6548c0a9dfd10be3a451718410f8aa048d45d576 (hardware/gen/export_fab.py,
 # the last commit that changed it: "fab: J19 is Amphenol L717SDC37P1BCH4F (1B: 10.3 mm
 # backset, 2.84 mm rows)"; wl-sync origin/main was a49ee29aa32b450192996dac60505ea4941e5253
-# when it was copied, 2026-12-07, wl-xshook fab-prep Task 6). Do not change the shared parts
+# when it was copied, 2026-12-07, wl-xtilt fab-prep Task 6). Do not change the shared parts
 # here without back-porting: fixes found here belong upstream, and drift between the two
 # copies is the failure mode this note exists to make visible.
 #
 #   diff <(git -C ../wl-sync show 6548c0a9dfd10be3a451718410f8aa048d45d576:hardware/gen/export_fab.py) \
 #        hardware/gen/export_fab.py
 #
-# Unlike kicad_sch.py and silk_art.py this copy is not verbatim: wl-xshook orders from PCBWay
+# Unlike kicad_sch.py and silk_art.py this copy is not verbatim: wl-xtilt orders from PCBWay
 # alone (owner, 2026-12-06), so the diff above shows these local changes, each on purpose:
-#   1. Names and paths: shook, hardware/shook/, fab/parts-map.csv.
+#   1. Names and paths: tilt, hardware/tilt/, fab/parts-map.csv.
 #   2. JLCPCB's files are gone: bom_cpl() (its BOM, CPL and sourcing list), jlc_mpn() and the
-#      "JLC MPN" column. The zip is shook-gerber.zip, not -jlc.
+#      "JLC MPN" column. The zip is tilt-gerber.zip, not -jlc.
 #   3. Gerber and drill settings are PCBWay's KiCad 9.0 guide's, not JLCPCB's KiCad 8 guide's
 #      (the docstring lists them and every difference). Kept from wl-sync on purpose: the
 #      no-refill rule and the fixed stamps.
 #   4. The drill/place origin (fab-prep Task 6 fix round 1, controller ruling): the board sets
-#      it at its lower-left corner (gen_shook_pcb.py), PCBWay's centroid frame, and every file
+#      it at its lower-left corner (gen_tilt_pcb.py), PCBWay's centroid frame, and every file
 #      is plotted from it -- the drill file too (`--drill-origin plot`, where PCBWay's
 #      screenshot shows Absolute), or it would not line up. check_place_origin() refuses a
 #      board whose origin is anywhere else.
@@ -35,7 +35,7 @@
 #      CANDIDATE for wl-sync. The map's Description is checked against this exact table
 #      (tests/test_parts_map.py EXPORT_KINDS mirrors it), so the two change together.
 #   9. assembly(), has_back_parts() and fix_pdf_stamp(): a top assembly drawing,
-#      shook-assembly-top.pdf, for the designators the silkscreen hides (fab-prep Task 6 fix
+#      tilt-assembly-top.pdf, for the designators the silkscreen hides (fab-prep Task 6 fix
 #      rounds 1-3): Edge.Cuts and F.Fab only, autoscaled and centred on the board's paper, with
 #      no drawing sheet and no drill marks. A bottom one only if a part sits on
 #      the back, which has_back_parts() reads from each footprint's own (layer ...) token. Its
@@ -44,28 +44,28 @@
 #      the count by placement; this one names the PCBWay lines, parts and SMD count, then the
 #      NO MPN count with its references, and the parts off the turnkey order. The file count
 #      includes the bottom drawing when there is one.
-"""Fabrication and assembly outputs for the shook board, for PCBWay (fab-prep Task 6; ported
+"""Fabrication and assembly outputs for the tilt board, for PCBWay (fab-prep Task 6; ported
 from wl-sync's breakout exporter, see the header above).
 
     python3 hardware/gen/export_fab.py [--board BOARD] [--schematic SCH] [--out DIR] [--parts MAP]
 
-Writes, from the routed board, its schematic and the parts map, into hardware/shook/fab/ by
+Writes, from the routed board, its schematic and the parts map, into hardware/tilt/fab/ by
 default:
 
-    gerber/shook-*.gbr           11 Gerbers: F.Cu, In1.Cu, In2.Cu, B.Cu, both pastes, both
+    gerber/tilt-*.gbr           11 Gerbers: F.Cu, In1.Cu, In2.Cu, B.Cu, both pastes, both
                                  silkscreens, both masks, Edge.Cuts; and the job file
-    gerber/shook.drl             Excellon, plated and unplated holes in one file
-    shook-gerber.zip             gerber/ zipped, for PCBWay's upload
-    shook-assembly-top.pdf       the top assembly drawing: the outline and F.Fab, every
+    gerber/tilt.drl             Excellon, plated and unplated holes in one file
+    tilt-gerber.zip             gerber/ zipped, for PCBWay's upload
+    tilt-assembly-top.pdf       the top assembly drawing: the outline and F.Fab, every
                                  part's reference, autoscaled on the board's A3 sheet (and
-                                 shook-assembly-bottom.pdf, only if a part sits on the back:
+                                 tilt-assembly-bottom.pdf, only if a part sits on the back:
                                  none does)
-    shook-pos.csv                KiCad's position file, every placed footprint (mm)
-    shook-bom-pcbway.csv         PCBWay's turnkey BOM: Line#, Qty, Designator, MPN,
+    tilt-pos.csv                KiCad's position file, every placed footprint (mm)
+    tilt-bom-pcbway.csv         PCBWay's turnkey BOM: Line#, Qty, Designator, MPN,
                                  Manufacturer, Description, Package, Type (SMD/THT),
                                  Substitutes (Yes/No); every fitted part, connectors and
                                  through-hole parts included, but the map's `PCBWay` "off" rows
-    shook-cpl-pcbway.csv         PCBWay's centroid: Designator, Mid X, Mid Y, Layer,
+    tilt-cpl-pcbway.csv         PCBWay's centroid: Designator, Mid X, Mid Y, Layer,
                                  Rotation (mm), the BOM's SMD parts only
 
 The settings follow PCBWay's own guide, "How to Export Gerber, Drill Files, BOM, and
@@ -99,7 +99,7 @@ left corner as the origin's reference point" (help center, "How to create a Cent
 ...", last updated 26/02/2024), and for KiCad, "place the origin at the bottom left corner of
 the PCB board frame" (help center, "Generate Position File Centroid File in Kicad", last updated
 16/07/2024); both read 2026-12-07. The board's drill/place origin is set there by its generator
-(gen_shook_pcb.py, fab-prep Task 6 fix round 1), and the Gerbers, the position file and -- unlike
+(gen_tilt_pcb.py, fab-prep Task 6 fix round 1), and the Gerbers, the position file and -- unlike
 the guide's screenshot, which drills from Absolute -- the drill file are all plotted from it, so
 every file shares one frame: x to the right and y up from the lower-left corner, the board
 spanning (0, 0) to (96, 66). check_place_origin() refuses a board whose origin is not the lower-
@@ -108,21 +108,21 @@ left corner of its Edge.Cuts outline.
 The assembly drawing. PCBWay: "designators in pick&place file should match the designators in
 silkscreen layer or assembly drawing file" ("The Necessary Files & Info for Assembly Orders",
 pcbway.com/smt_ordering_guide.html, read 2026-12-07). The silkscreen hides the references it
-has no clear place for, so shook-assembly-top.pdf (kicad-cli pcb export pdf: Edge.Cuts and
+has no clear place for, so tilt-assembly-top.pdf (kicad-cli pcb export pdf: Edge.Cuts and
 F.Fab, black and white, no property pop-ups, autoscaled and centred on the board's A3 paper)
 names every part from its F.Fab reference text, and only the parts PCBWay assembles: the board
 generator gives the mounting holes and test pads no Fab reference
-(gen_shook_pcb.fab_references()). F.SilkS is left out: it would print a second copy of each
+(gen_tilt_pcb.fab_references()). F.SilkS is left out: it would print a second copy of each
 visible reference, and the Task 6 review found those colliding (C27/D3, C31/D5, JP2/U9). So is
 the drawing sheet: autoscale does not keep its title block clear, and it covered the board's
 lower-right corner. So are the drill marks, which would print over the references of the
 through-hole parts. Autoscale puts the outline at 3.49x on A3, and the generator raises every
-Fab reference to at least 0.5 mm (gen_shook_pcb.FAB_REF_MIN_MM), so the smallest prints 1.75 mm
+Fab reference to at least 0.5 mm (gen_tilt_pcb.FAB_REF_MIN_MM), so the smallest prints 1.75 mm
 tall. A bottom drawing is written only when a part sits on the back. The PDF's one write-time
 stamp, /CreationDate, is a fixed-width string in KiCad's PDF and is rewritten to STAMP's date
 at the same width, so the cross-reference offsets stay valid and the bytes repeat.
 
-The parts come from hardware/shook/fab/parts-map.csv (fab-prep Task 5), the hand-kept map from
+The parts come from hardware/tilt/fab/parts-map.csv (fab-prep Task 5), the hand-kept map from
 each part (Value and Footprint, each an fnmatch pattern, first row that matches) to its maker
 part and who places it: `pcbway` (PCBWay buys and places it), `hand-fit` (bought and fitted by
 hand), `dnp`, or `no-part` (a bare pad: TP1, TP2). A part of the schematic that no row matches
@@ -172,12 +172,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOOK = ROOT / "hardware" / "shook"
-BOARD = SHOOK / "shook.kicad_pcb"
-SCHEMATIC = SHOOK / "shook.kicad_sch"
-OUT = SHOOK / "fab"
-PARTS = SHOOK / "fab" / "parts-map.csv"
-NAME = "shook"
+TILT = ROOT / "hardware" / "tilt"
+BOARD = TILT / "tilt.kicad_pcb"
+SCHEMATIC = TILT / "tilt.kicad_sch"
+OUT = TILT / "fab"
+PARTS = TILT / "fab" / "parts-map.csv"
+NAME = "tilt"
 
 LAYERS = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu", "F.Paste", "B.Paste", "F.Silkscreen",
           "B.Silkscreen", "F.Mask", "B.Mask", "Edge.Cuts"]

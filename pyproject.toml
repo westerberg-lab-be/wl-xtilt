@@ -1,5 +1,5 @@
 [project]
-name = "wl-xshook"
+name = "wl-xtilt"
 version = "0.1.0"
 description = "Chair-motion sensor: total motion energy as one analog channel"
 requires-python = ">=3.13"
@@ -14,8 +14,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["wl_xshook*"]
+include = ["wl_xtilt*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["committed_board: reads hardware/shook/shook.kicad_pcb or routing.md, so it is stale while the schematic is ahead of the board (Tasks 2–5)"]
+markers = ["committed_board: reads hardware/tilt/tilt.kicad_pcb or routing.md, so it is stale while the schematic is ahead of the board (Tasks 2–5)"]

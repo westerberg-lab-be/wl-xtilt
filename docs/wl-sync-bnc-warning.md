@@ -1,6 +1,6 @@
 # For `wl-sync`: the panel-mount BNC footprint will drill through your board
 
-**Written 2026-08-15 from `wl-xshook`, where this defect was found in an already-committed
+**Written 2026-08-15 from `wl-xtilt`, where this defect was found in an already-committed
 placement.** It is written to be handed over as-is. Nothing in `wl-sync` has been changed.
 
 **Urgency:** `wl-sync`'s breakout board has **no `.kicad_pcb` yet**, so it has not been bitten.
@@ -18,13 +18,13 @@ Half an inch away from the signal pin.
 
 **Its courtyard is (−4.75, −4.5) to (4.5, 4.5).** Pad 2 lies completely outside it.
 
-On `wl-xshook` that hole landed on top of two MCP6004 quad op-amps — the entire detector output
+On `wl-xtilt` that hole landed on top of two MCP6004 quad op-amps — the entire detector output
 stage. Seven pins fell **inside the drill diameter**; 30 pads overlapped the ring. A fabricated
 board would have had a 9.65 mm hole where its output stage should be.
 
 ## Why no check caught it, and why yours won't either
 
-`wl-xshook`'s placement `self_check()` compares **courtyards**, and reported "0 unexpected
+`wl-xtilt`'s placement `self_check()` compares **courtyards**, and reported "0 unexpected
 collisions". That is not a bug in the check — it is the check being handed a footprint whose
 courtyard is not its extent, so it compared the wrong rectangle. Everything else was equally
 blind:
@@ -59,7 +59,7 @@ you: `hardware/gen/check_taskpc_digital_netlist.py:806` requires
 `footprints.get(ref) == "Connector_Coaxial:BNC_PanelMountable_Vertical"`. Change it in the same
 commit or the fix looks like a regression.
 
-62 of these on one board is not the same problem `wl-xshook` had with one. It is **62 × 15.24 mm
+62 of these on one board is not the same problem `wl-xtilt` had with one. It is **62 × 15.24 mm
 rings, each 12.7 mm off-centre**, on a board that has to fit a lot of panel connectors.
 
 ## What to decide, before layout
@@ -67,15 +67,15 @@ rings, each 12.7 mm off-centre**, on a board that has to fit a lot of panel conn
 Two legitimate readings, and they are genuinely different designs:
 
 1. **The footprint is wrong for the intent.** If those BNCs are meant to stand *on the PCB*, use
-   a PCB-mount part. `wl-xshook` moved to
+   a PCB-mount part. `wl-xtilt` moved to
    `Connector_Coaxial:BNC_TEConnectivity_1478204_Vertical` — pin 1 centre signal, pin 2 four
    ground posts, courtyard enclosing every pad, furthest pad centre 3.17 mm out. Same
    `Connector:Conn_Coaxial` symbol and the same pin numbering, so the schematic, the netlist and
    the interface contract are unchanged. **Orderable as Amphenol RF `112404`** — land-pattern
    verified pad-for-pad against this exact footprint. **Not** TE `1-1478204-0`: that was
-   `wl-xshook`'s own original recommendation for this footprint and has since gone **Obsolete
+   `wl-xtilt`'s own original recommendation for this footprint and has since gone **Obsolete
    with 0 stock at DigiKey** (absent from Newark and LCSC too, checked 2026-08-17). Don't
-   re-derive the TE part number from this document — `wl-xshook`'s own BOM has already moved to
+   re-derive the TE part number from this document — `wl-xtilt`'s own BOM has already moved to
    `112404`.
 
 2. **The footprint is right and the floorplan has to account for it.** If those BNCs really are
@@ -89,7 +89,7 @@ the geometry and in no document.
 ## The check worth stealing
 
 Independent of which reading you take, this is the assertion that would have caught it on the day
-the footprint was chosen — `wl-xshook` has it as `tests/test_placement.py`:
+the footprint was chosen — `wl-xtilt` has it as `tests/test_placement.py`:
 
 ```python
 def test_every_footprints_courtyard_encloses_its_own_pads():
@@ -101,7 +101,7 @@ def test_every_footprints_courtyard_encloses_its_own_pads():
 ```
 
 Plus two more in the same file: no pad of one component may overlap another's, and nothing may
-sit inside another part's hole. All three failed on `wl-xshook`'s committed board and pass now.
+sit inside another part's hole. All three failed on `wl-xtilt`'s committed board and pass now.
 
 A stock KiCad footprint whose courtyard understates its extent is not necessarily *wrong* for its
 own purposes — a bulkhead connector's body hole is arguably not "courtyard". But it is wrong as
@@ -129,11 +129,11 @@ Both checked read-only against the current `wl-sync` working copy.
    `kicad-cli pcb upgrade` promotes the stale `REF**` over the correct reference. On that board
    this hits the MDR68, the mini-XLRs and the mini-DIN, whose panel is machined to match them.
 
-   `wl-xshook` fixed the same thing in its own footprint generator by emitting `property` at the
-   root; the reasoning is in `hardware/gen/gen_wl_xshook_footprints.py`'s `fp_property_ref()`.
+   `wl-xtilt` fixed the same thing in its own footprint generator by emitting `property` at the
+   root; the reasoning is in `hardware/gen/gen_wl_xtilt_footprints.py`'s `fp_property_ref()`.
 
 **And a note on the vendored files**, since a previous handoff described them as byte-identical
 apart from headers: `kicad_pcb.py` differs on 6 lines, all comments. `kicad_sch.py` differs on 41
 substantive lines — but they are **upstream additions** (`dnp` support in `Sch.place()`, and
-`merge_max_refs()`), not edits made in `wl-xshook`. The vendoring constraint held; the description
+`merge_max_refs()`), not edits made in `wl-xtilt`. The vendoring constraint held; the description
 was just imprecise once `wl-sync` moved on.

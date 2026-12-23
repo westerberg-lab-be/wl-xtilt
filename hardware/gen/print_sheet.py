@@ -3,14 +3,14 @@ paper before ordering (fab-prep Task 7).
 
     python3 hardware/gen/print_sheet.py [--board BOARD] [--out PDF]
 
-Writes hardware/shook/first-article/shook-print-1to1-top.pdf: the outline (Edge.Cuts), the
+Writes hardware/tilt/first-article/tilt-print-1to1-top.pdf: the outline (Edge.Cuts), the
 top copper (F.Cu, holes drawn at their real size), the paste (F.Paste), the courtyards
 (F.CrtYd) and the fabrication layer's outlines and references (F.Fab), black and white, at
 1:1 (SCALE below), centred on the board's own A3 sheet, with no drawing sheet. Print it at
 100 % on A3 landscape (or centre the page), "actual size", never "fit to page", and measure the outline with a ruler before trusting it: it must read
 96 x 66 mm. Then stand each through-hole and mechanical part (the BNC, the switches, the film
 capacitors, the supercapacitors, the pack connector, the trimmer, the jumpers, the
-wirewound resistor) on its pads and courtyard. hardware/shook/bring-up.md says when.
+wirewound resistor) on its pads and courtyard. hardware/tilt/bring-up.md says when.
 
 It is not a fab output: PCBWay gets nothing from it, and export_fab.py does not write it. The
 PDF's one write-time stamp is fixed the way export_fab.py fixes its own (the same function),
@@ -26,8 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_fab as ef  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-BOARD = REPO / "hardware" / "shook" / "shook.kicad_pcb"
-OUT = REPO / "hardware" / "shook" / "first-article" / "shook-print-1to1-top.pdf"
+BOARD = REPO / "hardware" / "tilt" / "tilt.kicad_pcb"
+OUT = REPO / "hardware" / "tilt" / "first-article" / "tilt-print-1to1-top.pdf"
 LAYERS = ["Edge.Cuts", "F.Cu", "F.Paste", "F.CrtYd", "F.Fab"]
 #: Not 1, on purpose. KiCad 10.0.5 centres the board on the sheet only when the scale is not
 #: exactly 1 (or autoscale); at exactly 1 it plots in the board's own coordinates, which puts

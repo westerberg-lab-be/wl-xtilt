@@ -15,5 +15,5 @@
 	(lib (name "Jumper") (type "KiCad") (uri "${KICAD10_SYMBOL_DIR}/Jumper.kicad_sym") (options "") (descr "Jumper and solder-jumper symbols"))
 	(lib (name "Analog") (type "KiCad") (uri "${KICAD10_SYMBOL_DIR}/Analog.kicad_sym") (options "") (descr "Analog ICs -- Task 6: LTC1966 true-RMS-to-DC converter"))
 	(lib (name "Comparator") (type "KiCad") (uri "${KICAD10_SYMBOL_DIR}/Comparator.kicad_sym") (options "") (descr "Voltage comparators -- Task 7: LM339 quad comparator"))
-	(lib (name "Transistor_BJT") (type "KiCad") (uri "${KICAD10_SYMBOL_DIR}/Transistor_BJT.kicad_sym") (options "") (descr "Bipolar junction transistors -- Task 7: MMBT3904 (via extends-free Q_NPN_BEC root, see gen_shook_indicators.py)"))
+	(lib (name "Transistor_BJT") (type "KiCad") (uri "${KICAD10_SYMBOL_DIR}/Transistor_BJT.kicad_sym") (options "") (descr "Bipolar junction transistors -- Task 7: MMBT3904 (via extends-free Q_NPN_BEC root, see gen_tilt_indicators.py)"))
 )

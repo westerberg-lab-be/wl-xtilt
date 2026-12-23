@@ -182,7 +182,7 @@ def test_the_gnd_clamp_keeps_ltc4412_gate_inside_its_absolute_maximum():
 
 
 def test_the_rail_failure_trip_sits_between_the_regulation_floor_and_the_swap_cue():
-    """Task 5 ruling C1: SHOOK_OUT reads dead within 2 s of +5V5 leaving regulation; the
+    """Task 5 ruling C1: TILT_OUT reads dead within 2 s of +5V5 leaving regulation; the
     worst-case high trip stays below v_min_ldo() (so a 15 s swap on an end-of-life bank never
     trips it).
 

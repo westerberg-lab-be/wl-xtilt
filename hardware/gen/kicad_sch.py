@@ -18,10 +18,10 @@
 # find_max_refs; both first appear in 4638ba8's diff. This file's own body was already
 # byte-identical to wl-sync @ 4638ba8, not e21a7bd, before this citation fix -- only the
 # citation was stale, not the vendored content, confirmed by `diff` against both commits).
-# wl-shook's Task 1 vendored before this fix existed, and it stayed latent because gen_shook.py
-# (Task 3) only ever built the hierarchy ROOT (shook.kicad_sch) -- a root's own
+# wl-shook's Task 1 vendored before this fix existed, and it stayed latent because gen_tilt.py
+# (Task 3) only ever built the hierarchy ROOT (tilt.kicad_sch) -- a root's own
 # default self-referential (instances (path ...)) is correct. Task 4 is this repo's
-# first CHILD sheet (power.kicad_sch, under shook.kicad_sch), which is exactly the
+# first CHILD sheet (power.kicad_sch, under tilt.kicad_sch), which is exactly the
 # case wl-sync's own hardware/README.md documents this fix for ("A CHILD sheet's own
 # components must NOT reuse that file's own root uuid as their (instances (path
 # ...)) prefix..."). Backported whole, not cherry-picked, including ref_start/

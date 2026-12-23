@@ -25,7 +25,7 @@
 # file actually contains is not that -- still a hardcoded emission, exactly like the
 # vendored copy's own hardcoded 2-layer text, just hardcoded to four instead. The
 # choice of four layers, the Sig/GND/GND/Sig role assignment and this dielectric split
-# are wl-xshook's own (spec Sec.2.3), not part of any back-port. Left for whoever next
+# are wl-xtilt's own (spec Sec.2.3), not part of any back-port. Left for whoever next
 # holds both trees to judge.
 #
 # BACK-PORT, 2026-12-06 (fab-prep Task 2), read from wl-sync @ 85a902b's own
@@ -59,7 +59,7 @@
 # reconciled, not carried: features unused here.
 #   1720695: footprint_courtyard_bbox(), the legacy `fp_text reference|value` drop, a second
 #     four-layer render path, place()'s dnp/board_only/sch_path keywords, edge_poly(),
-#     keepout_poly(), drawing_rect(), drawing_line(). gen_shook_pcb.py has its own courtyard
+#     keepout_poly(), drawing_rect(), drawing_line(). gen_tilt_pcb.py has its own courtyard
 #     reader (local_courtyard()); no footprint this board places carries a legacy fp_text; the
 #     stack-up is the fab-prep Task 2 back-port above; nothing here draws keep-outs or
 #     drawings through Board.
@@ -166,7 +166,7 @@ LOCAL_FPROOT = Path(__file__).resolve().parent.parent / "lib"
 
 #: Namespace for content-keyed board UUIDs. Fixed forever: changing it re-keys every item on
 #: the board, which is exactly the whole-file churn `uid(key)` exists to prevent.
-#: That is why it still says wl-shook, the package's name until 2026-12-23.
+#: That is why it still says wl-shook, the package's first name (until 2026-12-23).
 _UUID_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/jakewesterberg/wl-shook/kicad_pcb")
 
 
@@ -522,7 +522,7 @@ def four_layer_stackup(*, outer_cu: float, inner_cu: float, prepreg: float, core
 
 #: The stack-up Board.render() writes when the caller gives none: the generic FR4 split this
 #: file has written since Phase 3 Task 5 (see render()'s comment). Kept for any caller that
-#: names no fabricator; gen_shook_pcb.py gives JLCPCB's build since fab-prep Task 2.
+#: names no fabricator; gen_tilt_pcb.py gives JLCPCB's build since fab-prep Task 2.
 GENERIC_STACKUP = (
     "\t\t(stackup\n"
     '\t\t\t(layer "F.SilkS" (type "Top Silk Screen"))\n'
@@ -970,7 +970,7 @@ class Board:
         # block in the wrong file, which write_design_rules()'s own docstring records KiCad
         # refusing to load at all.
         #
-        # STACKUP THICKNESSES: total held at 1.6mm, unchanged -- wl_xshook/geometry.py's
+        # STACKUP THICKNESSES: total held at 1.6mm, unchanged -- wl_xtilt/geometry.py's
         # BOARD_THICKNESS_MM (1.6) is cross-checked against this board's own
         # `(general (thickness ...))` by tests/test_enclosure.py and feeds the enclosure's
         # clamp-pillar length, so drifting it moves a physical, printed part. Copper is 0.035mm
@@ -991,11 +991,11 @@ class Board:
         # (4.5/0.02) are carried over unchanged from the 2-layer template's own single
         # dielectric rather than inventing new per-layer values. If a real fab's stock 4-layer
         # stackup is chosen later and it disagrees with 1.6mm or this split, update both this
-        # comment and wl_xshook/geometry.py's BOARD_THICKNESS_MM together.
+        # comment and wl_xtilt/geometry.py's BOARD_THICKNESS_MM together.
         #
         # UPDATE, fab-prep Task 2 (2026-12-06): the generic split above is now only the
         # default (GENERIC_STACKUP), written when the caller gives no `stackup`.
-        # gen_shook_pcb.py gives JLCPCB's build, JLC041611-7628 (its STACKUP, with the
+        # gen_tilt_pcb.py gives JLCPCB's build, JLC041611-7628 (its STACKUP, with the
         # source): copper 0.035 / prepreg 0.203 / copper 0.030 / core 1.03 / copper 0.030 /
         # prepreg 0.203 / copper 0.035, so the INNER copper is 0.030mm finished, not the
         # 0.035mm stated above. `(general (thickness 1.6))` is deliberately kept at 1.6, the

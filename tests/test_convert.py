@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from wl_xshook.convert import (
+from wl_xtilt.convert import (
     ISOTROPY_UNCERTAINTY,
     Calibration,
     device_live,
@@ -29,7 +29,7 @@ def test_spin_calibration_point_under_reads_by_the_combiner_band():
     # the SINGLE-axis corner, and the two are not the same number once the ideal
     # coefficients are realized in E96 resistors. For the shipped Ra=100k/Rb=140k the
     # two-axis corner is 0.9306 (corrected 2026-08-15; 0.929 is a+b, which the gain trim
-    # holds fixed by construction -- see gen_shook_detector.py's calibration annotation
+    # holds fixed by construction -- see gen_tilt_detector.py's calibration annotation
     # for the full derivation). So a true 1.000 g vector RMS reads 4.670 V, and inverting
     # that with the nominal (isotropic) constant recovers 0.9306 g, not 1.000 g.
     # Expected, not a bug.

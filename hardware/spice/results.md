@@ -3,7 +3,7 @@
 # NP-F hot-swap and swap marker: ngspice results (spec §8.4)
 
 Every number here comes from ngspice-47 running benches that `hardware/spice/run.py` generates
-from the exported netlist (`hardware/shook/shook.net`) and `hardware/gen/npf_budget.py`, using the
+from the exported netlist (`hardware/tilt/tilt.net`) and `hardware/gen/npf_budget.py`, using the
 behavioural models in `hardware/spice/models.lib`. Nothing on this page was measured on hardware.
 Bench verification of §8.4(a)–(d) and of the OFF drain is still owed on the first built unit
 (spec §8 item 6).
@@ -21,7 +21,7 @@ assertions are `tests/test_spice.py`.
 - **`power_path`**: pack (EMF, internal resistance, presence switch) → J1 → SMAJ11A → ferrite +
   1 µF (`PACK_F`) → LTC4412HV + AO4407A, with the BSS138-gated `GND_SW` and its BAT54 clamp → 4.7 Ω
   → 4 × DGH105Q2R7 → SW1 → `VBAT` → LP2951 → `+5V5` → REF3030 → `+3V0REF` → pack-present comparator,
-  hold timer, marker divider, the TLV7041 rail-failure override on `VBAT` → TS12A12511 → MCP6004 buffer → 100 Ω → ferrite → `SHOOK_OUT`
+  hold timer, marker divider, the TLV7041 rail-failure override on `VBAT` → TS12A12511 → MCP6004 buffer → 100 Ω → ferrite → `TILT_OUT`
   (BAT54S clamps, 1 nF, receiver). The signal chain ahead of `OUT_FILT` is its resting level (the
   pedestal ratio of `+3V0REF`). The rest of the 10 mA design load is one sink on `+5V5`.
 - **`swap_step`**: the whole signal chain, three axes, with `+5V5`, `+3V0REF` and `SWAP` replayed
@@ -53,19 +53,19 @@ pack seated at 16 s (a 15 s absence).
 | §8.4(c) back to rest after the hold, no motion, JP2 default (1.0 g FS) | within ±10 mV of the pre-swap rest | rest 249.84 mV; largest deviation after release **+2.0 mV**, +0.6 mV at the end of the run (2026-12-08, Rf_a 121 k: +1.75 / +0.51 mV before; was 6.5 mV with 1 µF coupling) |
 | §8.4(c), JP2 alternative (0.25 g FS) | same | **+8.25 mV** (2026-12-12, R6 34.0 k; +8.50 mV from 2026-12-08, Rf_a 121 k: the post-RMS gain is 1.2× higher; +7.0 mV from Task 8c until then; was +26.0 mV with 1 µF coupling: Finding 3). 1.75 mV inside the ±10 mV criterion at the bench's nominal RV1 (G′ 53.46). Derived worst case at the highest 0.25 g gain (RV1 = 0, G′ 56.21): +8.25 × 56.21 / 53.46 ≈ **+8.7 mV**, still inside ±10 mV (the 1.0 g setting's at G′ 16.01: about +2.5 mV) |
 | In-band gain with the 0.1 µF coupling capacitors (ruling C3) | output above rest within 1 % of the 1 µF design, 0.25 g sine on all axes | 2 Hz: 767.4 vs 771.1 mV, **−0.49 %**; 10 Hz: 1381.6 vs 1381.9 mV, **−0.02 %** (2026-12-08, Rf_a 121 k; 636.7 vs 639.8 and 1146.2 vs 1146.5 mV before: the ratios did not move) |
-| §8.4(d) override path in normal operation | `SHOOK_OUT` with the switch vs a wire, < 1 mV, OUT_FILT swept 0.25–5.0 V at 2 Hz | **0.62 µV** largest difference |
+| §8.4(d) override path in normal operation | `TILT_OUT` with the switch vs a wire, < 1 mV, OUT_FILT swept 0.25–5.0 V at 2 Hz | **0.62 µV** largest difference |
 | Contact bounce on seating | one marker; release 1.5–3.0 s after the last of 5 edges in 20 ms | one `SWAP` edge; release **2.02 s** after the last edge |
 | First insertion into an empty bank | pack current ≤ `npf_budget.inrush_peak_a()` 1.881 A | **1.709 A** from 2 µs after contact (body diode, LTC4412HV unpowered); normal power-on, `+5V5` in regulation 1.57 s after contact (1.62 s until 2026-12-12), no marker (`SWAP` stays 0 V) |
 | — the same insertion, first microsecond — not a test | — | **420 A** peak for ~0.7 µs: the 1 µF entry capacitor charging through 20 mΩ (Finding 2) |
-| Overlong swap (60 s), nominal and end-of-life bank (ruling C1) | `SHOOK_OUT` < 50 mV from 2 s after `+5V5` leaves regulation until re-seating | override trips **31.4 s / 19.0 s** after removal (`VBAT` 5.592 V), **3.5 s / 2.2 s before** `+5V5` leaves 5.245 V (34.9 s / 21.2 s; 1.2 s / 0.8 s before 5.340 V until 2026-12-12); `SHOOK_OUT` then **13.5 mV** at most to 60 s. (Task 9b, 200 mV dropout; it was 31.7 / 19.2 s, 3.3 / 2.1 s before, with 117 mV.) Without the TLV7041: 124 mV (the test's guard) |
-| Switch OFF with a pack seated | `SHOOK_OUT` < 50 mV within 1 s | **1.5 ms** (1.47 ms since Task 9b's dropout; 1.52 ms before it; this row said 1.4 ms until 2026-12-07, which no run reproduced); no marker on the way down |
+| Overlong swap (60 s), nominal and end-of-life bank (ruling C1) | `TILT_OUT` < 50 mV from 2 s after `+5V5` leaves regulation until re-seating | override trips **31.4 s / 19.0 s** after removal (`VBAT` 5.592 V), **3.5 s / 2.2 s before** `+5V5` leaves 5.245 V (34.9 s / 21.2 s; 1.2 s / 0.8 s before 5.340 V until 2026-12-12); `TILT_OUT` then **13.5 mV** at most to 60 s. (Task 9b, 200 mV dropout; it was 31.7 / 19.2 s, 3.3 / 2.1 s before, with 117 mV.) Without the TLV7041: 124 mV (the test's guard) |
+| Switch OFF with a pack seated | `TILT_OUT` < 50 mV within 1 s | **1.5 ms** (1.47 ms since Task 9b's dropout; 1.52 ms before it; this row said 1.4 ms until 2026-12-07, which no run reproduced); no marker on the way down |
 | Plate contacts after removal, **`SW1` ON** (the swap scenario) | `PACK_RAW` < 0.5 V within 1 s | below 0.5 V at **399 ms**; settles at **0.391 V**, held up by the 4 µA back-feed bound (`npf_budget.PACK_F_BACKFEED_A`) through the 100 k bleed |
 | Plate contacts after removal, **`SW1` OFF**, bank charged *(row added 2026-12-06, final review)* | — | **Not simulated; open.** With the BSS138 off, the LTC4412HV is powered from `SENSE` (the bank) and its GND current returns only through the 100 k bleed into `PACK_F` and the 4.01 MΩ sense divider to `AGND`, so `PACK_RAW` may sit at a µA-limited voltage, ~0.4 V to several volts (derived). This model enables the controller only above 2.5 V across it, so it cannot settle the value. Bench item, original spec §8.2a |
 | LTC4412HV GATE − GND at switch-off (abs. max −0.3 V; ruling C4) | ≥ −0.3 V, with and without the assumed GND–GATE junction | **−0.038 V** (junction) / **−0.043 V** (no junction), the BAT54 clamp's steady state. Without the snubber: −0.40 V for 0.45 ms (junction) / −2.31 V for 6.7 ms (no junction) |
 | LTC4412HV GATE − GND, first insertion | — | −0.11 V lowest (`GND_SW` is held at `AGND` by the BSS138; the snubber does not act) |
 
 **Re-run 2026-12-12, the rail change** (simulated, not measured; owner-approved,
-`shook/design-review.md` row 29). The LP2951's feedback resistor 34.8 k → 34.0 k. `run.py
+`tilt/design-review.md` row 29). The LP2951's feedback resistor 34.8 k → 34.0 k. `run.py
 --results` on the netlists before and after: `+5V5` through the swap 5.5294–5.5321 →
 5.4306–5.4334 V (ripple unchanged, 2.73 mV); return to rest +2.11 → +2.05 mV at 1.0 g FS and
 +8.50 → +8.25 mV at 0.25 g FS; `+5V5` in regulation after the first insertion 1.62 → 1.57 s; and
@@ -75,7 +75,7 @@ under 1 %, bar the no-snubber comparison's durations (up to 4 %). The vendor-mod
 vendor-model table below still quotes the runs at 34.8 k.
 
 **Re-run 2026-12-08, the Rf_a / R_sum value change** (simulated, not measured; owner-approved,
-`shook/design-review.md` row 27). Rf_a 100 k → 121 k, R_sum 200 k → 2.00 M, and the bench's RV1
+`tilt/design-review.md` row 27). Rf_a 100 k → 121 k, R_sum 200 k → 2.00 M, and the bench's RV1
 moved to the new 1.0 g nominal (Rg_a 9.87 kΩ, G' 13.26; was 10.0 kΩ, G' 11.0). `run.py --results`
 on the netlists before and after: only the post-RMS-gain figures moved — the §8.4(c) return to
 rest (+1.75 → +2.11 mV at 1.0 g FS, +7.03 → +8.50 mV at 0.25 g FS) and the in-band outputs above
@@ -83,8 +83,8 @@ rest (2 Hz 636.7 → 767.4 mV, 10 Hz 1146.2 → 1381.6 mV; their −0.49 % / −
 Every other figure is identical. That says nothing about F2: the behavioural LTC1966 drives each
 RMS node from an ideal source, so no bench here sees R_sum load the RMS nodes, and the 2.00 M
 change reaches these runs only as the three branch resistors' own values (and, in `noise.py`,
-their thermal noise). F2's MAX-term figures are derived (`gen_shook_detector.py` STEP 2, "F2").
-`noise.py`: `SHOOK_OUT` at rest 257.75 → 259.38 mV, post-RMS noise
+their thermal noise). F2's MAX-term figures are derived (`gen_tilt_detector.py` STEP 2, "F2").
+`noise.py`: `TILT_OUT` at rest 257.75 → 259.38 mV, post-RMS noise
 10.8 → 13.6 µV (0.1–10 Hz). Every test in `tests/test_spice.py` still passes.
 
 **Re-run 2026-12-07, fab-prep Task 8c** (simulated, not measured). The sheet gained the
@@ -115,7 +115,7 @@ part (Finding 1).
 ## Findings
 
 The rail figures inside these findings (`V_min_LDO` 5.8095 V, the 5.340 V floor, the 0.99 s lag)
-are those of R6 34.8 k; `shook/design-review.md` rows 20, 23 and 29 carry the 2026-12-12 ones.
+are those of R6 34.8 k; `tilt/design-review.md` rows 20, 23 and 29 carry the 2026-12-12 ones.
 
 1. **An overlong swap now reads as dead (ruling C1).** Before the fix nothing turned the marker
    off when the holdover ran out: the marker is a ratio of `+3V0REF`, which stays regulated until
@@ -258,7 +258,7 @@ dropout correction (12.57 s with the old 117 mV). The 11.26 s pairs the 0–70 �
 | Swap from the worst-case cue, behavioural bench, ngspice (simulated) | Result |
 |---|---|
 | 15 s absence from **6.612 V** (the REF30E-era cue; re-run 2026-12-12, R6 34.0 k), end-of-life bank, 10 mA | marker held **13.4 s**, then the override reads dead (`VBAT` 5.592 V); `+5V5` 5.288 V lowest, **inside its 5.245 V floor for the whole 15 s** (at 34.8 k it fell below that day's 5.340 V floor from 14.2 s); `VBAT` 5.488 V lowest |
-| 15 s absence from **6.589 V**, end-of-life bank, 10 mA | marker held **13.1 s**, then the override reads dead (`VBAT` 5.592 V, `SHOOK_OUT` 13.5 mV); `+5V5` 5.267 V lowest, below 5.340 V from 13.9 s; `VBAT` 5.467 V lowest |
+| 15 s absence from **6.589 V**, end-of-life bank, 10 mA | marker held **13.1 s**, then the override reads dead (`VBAT` 5.592 V, `TILT_OUT` 13.5 mV); `+5V5` 5.267 V lowest, below 5.340 V from 13.9 s; `VBAT` 5.467 V lowest |
 | 15 s absence from the nominal **6.980 V**, same bank | `+5V5` 5.5294–5.5321 V (2.73 mV ptp), `+3V0REF` 432 µV ptp, `VBAT` 5.858 V lowest, marker held throughout |
 
 The rows from 6.589 V and 6.980 V are at R6 34.8 k. The bench's `+5V5` is the nominal unit's
@@ -279,7 +279,7 @@ loads but is not used: it fixes dropout at 380 mV and has no line regulation.
 |---|---|---|---|
 | The LTspice conversion itself (nothing swapped), 15 s swap | LTspice 26.0.2.1, behavioural models | ngspice: marker 33.7 ms, release 2.044 s, `+5V5` ptp 2.71 mV, `+3V0REF` ptp 429 µV | marker 34.0 ms, release 2.044 s, `+5V5` ptp 2.68 mV, `+3V0REF` ptp 375 µV. The ptp figures are set by the step at removal and re-seating; the two solvers place their time points differently there |
 | §8.4(a)/(b), 15 s swap | ADI LTC4412 (`LTC4412.sub`, LTspice 26.0.2.1) | marker 33.7 ms, release 2.044 s, `VBAT` min 5.8654 V, `PACK_RAW` < 0.5 V at 399 ms | marker 34.1 ms, release 2.044 s, `VBAT` min 5.8657 V, `+5V5` ptp 2.66 mV, `+3V0REF` ptp 379 µV, `PACK_RAW` < 0.5 V at 399 ms. No difference beyond the solver's |
-| `SW1` OFF with a pack seated: LTC4412 GATE − GND | ADI LTC4412 | −0.038 V (assumed junction) / −0.043 V (none) | **≥ 0.000 V** over the 124 ms simulated: the model's own GATE follows its GND. The run then stalled ("tolerance relaxed") once the controller's GND had risen to within 1.6 V of its supply, below its operating range, and was stopped. `SHOOK_OUT` < 50 mV after 1.50 ms. *Completed after Task 9b with gear integration: see "Task 9, continued"* |
+| `SW1` OFF with a pack seated: LTC4412 GATE − GND | ADI LTC4412 | −0.038 V (assumed junction) / −0.043 V (none) | **≥ 0.000 V** over the 124 ms simulated: the model's own GATE follows its GND. The run then stalled ("tolerance relaxed") once the controller's GND had risen to within 1.6 V of its supply, below its operating range, and was stopped. `TILT_OUT` < 50 mV after 1.50 ms. *Completed after Task 9b with gear integration: see "Task 9, continued"* |
 | In-band gain, 0.25 g at 2 Hz, 0.1 µF vs 1 µF (cross-simulator check, behavioural LTC1966) | LTspice 26.0.2.1 | ngspice: 636.7 vs 639.8 mV above rest, −0.49 % | 637.0 vs 639.7 mV, −0.42 %; 10 Hz 1146.3 mV (ngspice 1146.2). *Run at the gain before 2026-12-08 (Rf_a 100 k, G' 11.0) and not re-run: the absolute voltages scale with the gain, the ratio compared does not* |
 | LTC1966 chain | ADI LTC1966 (`LTC1966.lib`) | — | **Not run.** Its internal 160 pF / 1 kΩ node holds LTspice to sub-microsecond steps; a 12 s bench wrote 424 MB in its first minute and was stopped. Its differential input resistance is 100 MΩ (`RS3`), not the data sheet's 8 MΩ typical, so it could not have tested Finding 3's input recovery as built. *Run after Task 9b as a one-channel bench: see "Task 9, continued"* |
 | §8.4(b), 15 s swap | TI TLV7031 for each TLV7032 channel, TI TLV7041 (ngspice, relaxed tolerances†) | same bench at the same tolerances: `PACK_ABSENT` 33.8 ms, release 2.044 s, level 124.006 mV, one `SWAP` edge | `PACK_ABSENT` **34.8 ms**, release 2.044 s, level 124.006 mV flat, one `SWAP` edge. The comparator's inputs cross at the same moment (33.67 / 33.70 ms); TI's output takes 1.08 ms to reach 2.5 V into the hold diode and 2.2 µF, the behavioural 0.17 ms |
@@ -299,14 +299,14 @@ that skips, saying why, when LTspice, ngspice or a model is absent.
 | Bench | Behavioural | Real-part model | Why they differ |
 |---|---|---|---|
 | First insertion into an empty bank (LTspice, ADI LTC4412) | peak 1.709 A from 2 µs (bound 1.881 A); 419.7 A in the first µs (the input capacitors through the contact); FET on (Vgs < −2 V) at 0.296 s; `+5V5` ≥ 5.340 V at 1.621 s; `VBAT` 7.242 V at 3 s | **1.709 A**; 400.1 A first µs; FET on at 0.297 s; `+5V5` at **1.623 s**; 7.237 V at 3 s; no marker | The peak flows through `Q1`'s body diode while the controller is still unpowered, so agreement there says little about ADI's model; what it tests is the later gate turn-on (0.297 vs 0.296 s) and power-up, which agree within a few mV and ms |
-| `SW1` OFF with a pack seated, GATE − GND (ruling C4) | −0.038 V (junction) / −0.043 V | **−0.0001 V** at 1.124 s over the full 1.5 s; `SHOOK_OUT` < 50 mV from 1.47 ms | ADI's model clamps GATE to its own GND internally; the behavioural model's assumed junction lets the BAT54 set −38 mV. It finishes with `.options method=gear cshunt=1e-15 gmin=1e-10` (84 s) |
+| `SW1` OFF with a pack seated, GATE − GND (ruling C4) | −0.038 V (junction) / −0.043 V | **−0.0001 V** at 1.124 s over the full 1.5 s; `TILT_OUT` < 50 mV from 1.47 ms | ADI's model clamps GATE to its own GND internally; the behavioural model's assumed junction lets the BAT54 set −38 mV. It finishes with `.options method=gear cshunt=1e-15 gmin=1e-10` (84 s) |
 | `PACK_PRESENT` thresholds, PACK_F ramp (ngspice, TI TLV7031)‡ | falling 4.9563 V, rising 5.5087 V | falling **4.9580 V**, rising **5.5072 V** (`+5V5` 5.533 V) | TI's model offsets; budget nominal 4.9747 / 5.4900 V at that `+5V5` (the budget carries the hysteresis at its typical) |
-| Overlong (60 s) swap, end-of-life bank, TI TLV7041 | override at 19.05 s, `VBAT` 5.5918 V; `+5V5` < 5.340 V at 19.83 s; `SHOOK_OUT` ≤ 13.5 mV after | **19.06 s**, `VBAT` **5.5908 V**; `+5V5` leaves at 19.82 s; `SHOOK_OUT` ≤ **18.5 mV**. Re-run 2026-12-07 (fab-prep Task 5 fix round 1, the REF30E's 37 µA in the load split; pack not re-seated at 61 s, where ngspice stopped on the re-insertion edge): **19.02 s**, `VBAT` 5.5908 V, `+5V5` leaves at 19.78 s, `SHOOK_OUT` ≤ 18.5 mV | TI's output low level into the marker switch; budget window 5.5172–5.6540 V (5.5365–5.6347 V with the REF30E), nominal 5.5971 V |
+| Overlong (60 s) swap, end-of-life bank, TI TLV7041 | override at 19.05 s, `VBAT` 5.5918 V; `+5V5` < 5.340 V at 19.83 s; `TILT_OUT` ≤ 13.5 mV after | **19.06 s**, `VBAT` **5.5908 V**; `+5V5` leaves at 19.82 s; `TILT_OUT` ≤ **18.5 mV**. Re-run 2026-12-07 (fab-prep Task 5 fix round 1, the REF30E's 37 µA in the load split; pack not re-seated at 61 s, where ngspice stopped on the re-insertion edge): **19.02 s**, `VBAT` 5.5908 V, `+5V5` leaves at 19.78 s, `TILT_OUT` ≤ 18.5 mV | TI's output low level into the marker switch; budget window 5.5172–5.6540 V (5.5365–5.6347 V with the REF30E), nominal 5.5971 V |
 | LTC1966, X channel, 0.25 g at 2 Hz (`HP_X` 45.29 mV peak; LTspice, `maxstep` 0.1 ms) | 31.582 mV, **−1.38 %** of the true RMS; ripple 6.68 mV p-p | 31.479 mV, **−1.70 %**; ripple 12.99 mV p-p | ADI's model is an implicit RMS (x²/y); the behavioural model averages x² and then takes the root, which halves the ripple. Both read low at 2 Hz: the coupling capacitor accounts for −0.49 % of the behavioural figure (two rows down) and almost none of ADI's; the rest is each converter's averaging of a 2 Hz input |
 | Same, 10 Hz (80.90 mV peak) | 56.860 mV, −0.60 %; ripple 2.42 mV p-p | 56.928 mV, **−0.48 %**; ripple 4.87 mV p-p | as above |
 | Coupling 0.1 µF vs 1 µF, 2 Hz | −0.49 % | −0.006 % | ADI's model has 100 MΩ across its inputs (`RS3`), so its coupling corner is 0.016 Hz; the data sheet's 8 MΩ typical (the behavioural model) puts it at 0.2 Hz. **The behavioural figure is the one to trust here** |
 | Step 0 → 0.25 g at 10 Hz / 2 Hz: one-period mean within 1 % of final | 0.780 s / 1.066 s | **0.427 s / 0.700 s** | The implicit RMS loop settles faster than mean-square-then-root with the same C_AVE |
-| Through to `SHOOK_OUT` at the 0.25 g setting (JP2 2–3) | 2 Hz 2.806 V, 10 Hz 4.852 V | ADI's RMS differences carry through unchanged: **−0.33 %** at 2 Hz, **+0.12 %** at 10 Hz | JP2 changes only the post-RMS gain. *Voltages at the gain before 2026-12-08 (Rf_a 100 k) and not re-run; the percentages do not depend on it* |
+| Through to `TILT_OUT` at the 0.25 g setting (JP2 2–3) | 2 Hz 2.806 V, 10 Hz 4.852 V | ADI's RMS differences carry through unchanged: **−0.33 %** at 2 Hz, **+0.12 %** at 10 Hz | JP2 changes only the post-RMS gain. *Voltages at the gain before 2026-12-08 (Rf_a 100 k) and not re-run; the percentages do not depend on it* |
 
 ‡ TI's ramp stops ngspice ("timestep too small") at the tolerances of the table above; it
 finishes at `reltol=3e-3 vntol=1e-5 abstol=1e-8 rshunt=1e12`, and the behavioural run uses the
@@ -328,14 +328,14 @@ but the wideband one, 394 → 393 µV, and the resting output, 257.78 → 257.75
 |---|---|---|---|
 | LTC1966 input, `RMSIN_X − BIAS_X` (passband gain 334.6 mV/g) | 2–10 Hz | **18.5 µV** = 55 µg at the passband gain | ADXL354 18.49 µV; REF3030E 0.52 (0.96 with the REF30's figure); MCP6004 HP_X buffer 0.49, VBIAS buffer 0.27; resistors 0.15. **Sensor-limited** |
 | same | 0.1 Hz–100 kHz | **393 µV** = 1.17 mg (394 µV, 1.18 mg with the REF30's figure) | ADXL354 392 µV (its 22.5 µg/√Hz to its 1.9 kHz bandwidth, one pole assumed); REF3030E 21 (38 with the REF30's); MCP6004 9.3; resistors 3.8 |
-| `SHOOK_OUT`, from the three converter outputs on | 0.1–10 Hz | **13.6 µV** (10.8 before 2026-12-08) | U10D (SUMV) 9.7, U11A (COMB) 7.8, resistors 4.6 (the three 2.00 M R_sum; 1.6 with 200 k), the rest ≤ 1.5 each |
+| `TILT_OUT`, from the three converter outputs on | 0.1–10 Hz | **13.6 µV** (10.8 before 2026-12-08) | U10D (SUMV) 9.7, U11A (COMB) 7.8, resistors 4.6 (the three 2.00 M R_sum; 1.6 with 200 k), the rest ≤ 1.5 each |
 | same | 0.01 Hz–1 kHz | **17.0 µV** (13.6 before) | U10D 12.2, U11A 9.8, resistors 5.1 |
 
 **A finding from the noise run (simulated; accepted by the controller 2026-12-07 with no
 circuit change).** The converter's input bandwidth of at least 1 kHz is mandatory
 (`hardware/part-selection.md` §3.1). Between the sensor and the converter there is only the
 16 kHz RF shunt, so the LTC1966 measures the sensor's whole noise band, out to its 1.9 kHz bandwidth and beyond: 393 µV rms per axis at rest, of which 294 µV lies between 10 Hz and 2 kHz.
-Holding all three converter outputs there moves `SHOOK_OUT` at rest from 249.84 mV to
+Holding all three converter outputs there moves `TILT_OUT` at rest from 249.84 mV to
 **259.38 mV** (+9.5 mV) at the 1 g setting (2026-12-08, Rf_a 121 k and RV1 at its new nominal; it
 was 257.75 mV, +7.9 mV, at the old gain, and 257.78 mV with the REF30's figure); JP2's 0.25 g
 setting multiplies the post-RMS gain by about four (4.03 at the nominal RV1), so about **+38 mV**

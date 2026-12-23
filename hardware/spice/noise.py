@@ -3,7 +3,7 @@
 SIMULATED, NOT MEASURED.
 
     front_end() -> dict    the RMS converter's input, RMSIN_X - BIAS_X (one axis, X)
-    post_rms()  -> dict    SHOOK_OUT, from the three converter outputs onward
+    post_rms()  -> dict    TILT_OUT, from the three converter outputs onward
 
 The LTC1966 is nonlinear (it squares), so a small-signal noise analysis cannot pass through it:
 the chain is split there. The front end's noise is what the converter measures at rest (its
@@ -180,7 +180,7 @@ def _op_value(text: str, node: str) -> float:
 
 
 def post_rms(v_rest: float) -> dict:
-    """Noise at SHOOK_OUT with the three converter outputs held at `v_rest` (what the front
+    """Noise at TILT_OUT with the three converter outputs held at `v_rest` (what the front
     end's noise makes them read at rest), referred to RMS_X."""
     text = _dc_bench()
     # each converter becomes its 8 Mohm input (which sets RMSIN's DC level) and, at the top
@@ -200,8 +200,8 @@ def post_rms(v_rest: float) -> dict:
                 srcs[s] = en_mcp6004
     text = re.sub(r"(?m)^(V3 \S+ 0 DC \S+)$", r"\1 AC 0", text)
     srcs["V3"] = en_ref3030
-    res = _run(text, "v(SHOOK_OUT)", list(srcs), noise_in)
-    res["shook_out_dc"] = _op_value(text, "SHOOK_OUT")
+    res = _run(text, "v(TILT_OUT)", list(srcs), noise_in)
+    res["tilt_out_dc"] = _op_value(text, "TILT_OUT")
     res["total"] = _total(res, srcs)
     res["sources"] = list(srcs)
     return res
@@ -223,8 +223,8 @@ def report() -> str:
     v_rest = _band(f, fe["total"], 0.1, 100e3)
     pr = post_rms(v_rest)
     f2 = pr["f"]
-    lines.append(f"Post-RMS chain at SHOOK_OUT (converter outputs held at {v_rest * 1e6:.1f} uV; SHOOK_OUT "
-                 f"{pr['shook_out_dc'] * 1e3:.3f} mV DC): gain from RMS_X {pr['gain_in'][0]:.3f} V/V at {f2[0]:g} Hz")
+    lines.append(f"Post-RMS chain at TILT_OUT (converter outputs held at {v_rest * 1e6:.1f} uV; TILT_OUT "
+                 f"{pr['tilt_out_dc'] * 1e3:.3f} mV DC): gain from RMS_X {pr['gain_in'][0]:.3f} V/V at {f2[0]:g} Hz")
     for lo, hi in ((0.1, 10), (0.01, 1e3)):
         ens = {src: (en_ref3030 if src == "V3" else en_mcp6004) for src in pr["sources"]}
         lines.append(f"  {lo:g} Hz-{hi:g} Hz: {_band(f2, pr['total'], lo, hi) * 1e6:.2f} uV rms "

@@ -7,7 +7,7 @@ SIMULATED, NOT MEASURED.
 `bench` is "power_path" or "swap_step". The bench is GENERATED on every call from three sources,
 so no value can go stale:
 
-  * the exported netlist (hardware/shook/shook.net): every resistor, capacitor, diode, ferrite,
+  * the exported netlist (hardware/tilt/tilt.net): every resistor, capacitor, diode, ferrite,
     jumper and trimmer on the bench's nets is emitted with its own value; every IC is found by
     its MPN and wired by its pin FUNCTION (reference designators appear only as comments);
   * hardware/gen/npf_budget.py: corners (bank tolerance and ageing, inrush tolerance), the design
@@ -60,7 +60,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from hardware.gen import npf_budget as B  # noqa: E402
-from hardware.gen.check_shook_netlist import (  # noqa: E402
+from hardware.gen.check_tilt_netlist import (  # noqa: E402
     _NET_RE,
     _NODE_RE,
     DEFAULT_NET_PATH,
@@ -88,7 +88,7 @@ FERRITE_DCR_FALLBACK = {"BLM18KG221SN1D": 0.050}
 # DAQ-like load; the 100 ohm output resistor drops < 1 mV into it.
 R_RECEIVER_OHM = 1.0e6
 # RV1 gain trim at the 1.0 g design's nominal: Rg_a = R_gtrim_fixed + RV1 = 9.87 k for G' = 13.26
-# with Rf_a = 121 k (gen_shook_detector.py, STEP 3, "F1"; derived 2026-12-08: the spin target
+# with Rf_a = 121 k (gen_tilt_detector.py, STEP 3, "F1"; derived 2026-12-08: the spin target
 # needs G' = 13.26 for a 400 mV/g part once the sensor's own 32k output resistance is counted).
 # Until 2026-12-08 this was 10.0 k for G' = 11.0 with Rf_a = 100 k. ONE setting, so no bench here
 # asks whether RV1 can REACH the gain a part needs: tests/test_netlist.py::
@@ -814,7 +814,7 @@ def results() -> dict[str, float]:
     vout = B.v_start()
     r = simulate("power_path", pack_out_at_s=rm, pack_in_at_s=rm + ab, v_out_pack=vout, v_in_pack=vin)
     w = window(r, rm, rm + ab)
-    mark = np.abs(r["SHOOK_OUT"] - 0.125) <= 0.025
+    mark = np.abs(r["TILT_OUT"] - 0.125) <= 0.025
     t_abs = first_crossing(r["time"], r["PACK_ABSENT"] > 2.5, rm)
     t_mark = first_crossing(r["time"], mark, rm)
     t_rel = first_crossing(r["time"], ~mark, rm + ab)
@@ -827,9 +827,9 @@ def results() -> dict[str, float]:
         "swap.p3v0_ptp_uV": float(np.ptp(w["+3V0REF"]) * 1e6),
         "swap.pack_absent_after_ms": (t_abs - rm) * 1e3,
         "swap.marker_after_ms": (t_mark - rm) * 1e3,
-        "swap.marker_mean_mV": float(np.mean(wm["SHOOK_OUT"]) * 1e3),
-        "swap.marker_min_mV": float(wm["SHOOK_OUT"].min() * 1e3),
-        "swap.marker_max_mV": float(wm["SHOOK_OUT"].max() * 1e3),
+        "swap.marker_mean_mV": float(np.mean(wm["TILT_OUT"]) * 1e3),
+        "swap.marker_min_mV": float(wm["TILT_OUT"].min() * 1e3),
+        "swap.marker_max_mV": float(wm["TILT_OUT"].max() * 1e3),
         "swap.release_after_s": t_rel - (rm + ab),
         "swap.swap_rising_edges": float(np.count_nonzero(np.diff((r["SWAP"] > 2.5).astype(int)) == 1)),
         "swap.reseat_peak_A": float(window(r, rm + ab + 10e-6, rm + ab + 1)["I(pack)"].max()),
@@ -840,21 +840,21 @@ def results() -> dict[str, float]:
     for jp in ("default", "alt"):
         s_ = simulate("swap_step", pack_out_at_s=rm, pack_in_at_s=rm + ab, v_out_pack=vout,
                       v_in_pack=vin, jp2=jp)
-        rest = float(np.mean(window(s_, 0.5, rm)["SHOOK_OUT"]))
+        rest = float(np.mean(window(s_, 0.5, rm)["TILT_OUT"]))
         tr = first_crossing(s_["time"], s_["SWAP"] < 2.5, rm + ab)
         a = window(s_, tr + 0.010, s_["time"][-1])
-        dev = a["SHOOK_OUT"] - rest
+        dev = a["TILT_OUT"] - rest
         out[f"step.{jp}.rest_mV"] = rest * 1e3
         out[f"step.{jp}.max_dev_after_release_mV"] = float(np.max(np.abs(dev)) * 1e3)
         out[f"step.{jp}.dev_at_end_mV"] = float(dev[-1] * 1e3)
     kw = dict(out_filt_sine=(2.375, 2.0), t_stop=1.0)
     sw, wire = simulate("power_path", override="switch", **kw), simulate("power_path", override="wire", **kw)
     t = np.linspace(0.05, 1.0, 4000)
-    out["override.max_diff_uV"] = float(np.max(np.abs(np.interp(t, sw["time"], sw["SHOOK_OUT"])
-                                                     - np.interp(t, wire["time"], wire["SHOOK_OUT"]))) * 1e6)
+    out["override.max_diff_uV"] = float(np.max(np.abs(np.interp(t, sw["time"], sw["TILT_OUT"])
+                                                     - np.interp(t, wire["time"], wire["TILT_OUT"]))) * 1e6)
     edges = [(6.0 + 0.005 * k, k % 2 == 0) for k in range(5)]
     b = simulate("power_path", pack_out_at_s=rm, v_out_pack=vout, v_in_pack=vin, bounce=edges, t_stop=10.0)
-    bm = np.abs(b["SHOOK_OUT"] - 0.125) <= 0.025
+    bm = np.abs(b["TILT_OUT"] - 0.125) <= 0.025
     out["bounce.swap_rising_edges"] = float(np.count_nonzero(np.diff((b["SWAP"] > 2.5).astype(int)) == 1))
     out["bounce.release_after_last_edge_s"] = first_crossing(b["time"], ~bm, edges[-1][0]) - edges[-1][0]
     t_in = 0.010
@@ -870,12 +870,12 @@ def results() -> dict[str, float]:
     })
     # C3: in-band gain with the 0.1 uF coupling caps against 1 uF (0.25 g sine on all axes)
     ts = 12.0
-    rest = float(np.mean(window(simulate("swap_step", t_stop=ts), ts - 2, ts)["SHOOK_OUT"]))
+    rest = float(np.mean(window(simulate("swap_step", t_stop=ts), ts - 2, ts)["TILT_OUT"]))
     for fz in (2.0, 10.0):
         above = {}
         for cc in (None, 1e-6):
             s_ = simulate("swap_step", motion_g=(0.25, fz), t_stop=ts, cc_f=cc)
-            above[cc] = float(np.mean(window(s_, ts - 2, ts)["SHOOK_OUT"])) - rest
+            above[cc] = float(np.mean(window(s_, ts - 2, ts)["TILT_OUT"])) - rest
         out[f"cc.{fz:g}Hz.above_rest_0u1_mV"] = above[None] * 1e3
         out[f"cc.{fz:g}Hz.above_rest_1u_mV"] = above[1e-6] * 1e3
         out[f"cc.{fz:g}Hz.change_pct"] = (above[None] / above[1e-6] - 1) * 100
@@ -884,22 +884,22 @@ def results() -> dict[str, float]:
         out[f"overlong.{bank}.trip_after_s"] = first_crossing(
             o["time"], o["MARK_V"] < 0.05, rm) - rm   # the override sinks the marker level
         t_lv = first_crossing(o["time"], o["+5V5"] < B.V5V5_MIN, rm)
-        lo = window(o, t_lv + 2.0, rm + 60.0)["SHOOK_OUT"]
+        lo = window(o, t_lv + 2.0, rm + 60.0)["TILT_OUT"]
         out[f"overlong.{bank}.out_max_leave_plus_2s_to_60s_mV"] = float(lo.max() * 1e3)
         tail = window(o, t_lv + 2.0, o["time"][-1])
-        hi = tail["time"][tail["SHOOK_OUT"] >= 0.05]
-        out[f"overlong.{bank}.tail_out_max_mV"] = float(tail["SHOOK_OUT"].max() * 1e3)
+        hi = tail["time"][tail["TILT_OUT"] >= 0.05]
+        out[f"overlong.{bank}.tail_out_max_mV"] = float(tail["TILT_OUT"].max() * 1e3)
         out[f"overlong.{bank}.tail_ge_50mV_from_s"] = float(hi[0] - rm) if hi.size else float("nan")
         out[f"overlong.{bank}.tail_ge_50mV_to_s"] = float(hi[-1] - rm) if hi.size else float("nan")
-        out[f"overlong.{bank}.out_at_60s_mV"] = float(np.interp(rm + 60, o["time"], o["SHOOK_OUT"]) * 1e3)
+        out[f"overlong.{bank}.out_at_60s_mV"] = float(np.interp(rm + 60, o["time"], o["TILT_OUT"]) * 1e3)
         out[f"overlong.{bank}.vbat_at_60s"] = float(np.interp(rm + 60, o["time"], o["VBAT"]))
         out[f"overlong.{bank}.p5v5_below_min_after_s"] = first_crossing(o["time"], o["+5V5"] < B.V5V5_MIN, rm) - rm
         out[f"overlong.{bank}.p3v0_below_2V994_after_s"] = first_crossing(o["time"], o["+3V0REF"] < 2.994, rm) - rm
-        out[f"overlong.{bank}.out_below_50mV_after_s"] = first_crossing(o["time"], o["SHOOK_OUT"] < 0.05, rm) - rm
+        out[f"overlong.{bank}.out_below_50mV_after_s"] = first_crossing(o["time"], o["TILT_OUT"] < 0.05, rm) - rm
     t_off = 1.0
     f = simulate("power_path", sw1_off_at_s=t_off, t_stop=t_off + 1.5)
-    out["off.out_below_50mV_after_ms"] = (first_crossing(f["time"], f["SHOOK_OUT"] < 0.05, t_off) - t_off) * 1e3
-    out["off.out_max_after_1s_mV"] = float(window(f, t_off + 1.0, t_off + 1.5)["SHOOK_OUT"].max() * 1e3)
+    out["off.out_below_50mV_after_ms"] = (first_crossing(f["time"], f["TILT_OUT"] < 0.05, t_off) - t_off) * 1e3
+    out["off.out_max_after_1s_mV"] = float(window(f, t_off + 1.0, t_off + 1.5)["TILT_OUT"].max() * 1e3)
     out["off.gate_minus_gndsw_min_V"] = float(np.min(f["ID_GATE"] - f["GND_SW"]))
     out["off.swap_max_V"] = float(f["SWAP"].max())
     for tag, kw_ in (("nojunction", dict(gate_junction=False)), ("nosnubber", dict(snubber=False)),
