@@ -41,8 +41,11 @@ third_party:
       1). Another version may plot different bytes: regenerate and review, then
       move the pin.
   - name: python
-    constraint: ">=3.11"
-    why: The schematic generators and the conversion library.
+    constraint: ">=3.13"
+    why: >-
+      The schematic generators and the conversion library. 3.13 is the lab's one
+      tested version (owner, 2026-12-20). hardware/gen/fill_zones.py is run by
+      KiCad's own Python 3.9 and must stay valid there.
   - name: ngspice
     why: >-
       tests/test_spice.py simulates the NP-F hot-swap and the swap marker

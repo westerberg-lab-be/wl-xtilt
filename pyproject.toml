@@ -2,7 +2,7 @@
 name = "wl-xshook"
 version = "0.1.0"
 description = "Chair-motion sensor: total motion energy as one analog channel"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = []
 
 [project.optional-dependencies]
