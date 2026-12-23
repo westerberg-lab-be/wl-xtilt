@@ -1,6 +1,6 @@
 """Generator for hardware/shook/sheets/frontend.kicad_sch -- Task 5 of
 docs/superpowers/plans/2026-08-13-wl-shook.md (its "task brief", cited below, was a
-working copy of that plan's Task 5 text, not kept in the repository): the wl-shook front-end sheet. Places the ADXL354C accelerometer and
+working copy of that plan's Task 5 text, not kept in the repository): the wl-xshook front-end sheet. Places the ADXL354C accelerometer and
 three identical per-axis 2nd-order, 2 Hz Sallen-Key high-pass stages that feed Task 6's
 detector sheet.
 
@@ -156,7 +156,7 @@ assert len(CONTRACT_NETS) == 7
 # Footprints -- picked from the part actually being placed, same discipline
 # gen_shook_power.py's own footprint-assignment comments document.
 # ---------------------------------------------------------------------------
-FOOTPRINT_ADXL354 = "wl-shook:ADXL354_LCC14"  # Task 3's own footprint, verbatim lib id.
+FOOTPRINT_ADXL354 = "wl-xshook:ADXL354_LCC14"  # Task 3's own footprint, verbatim lib id.
 FOOTPRINT_R = "Resistor_SMD:R_0603_1608Metric"
 FOOTPRINT_C_SMALL = "Capacitor_SMD:C_0603_1608Metric"  # bypass/decoupling/bias -- ceramic is
 # fine here: none of these are in the 2Hz signal path (see FOOTPRINT_C_FILM for the ones
@@ -333,7 +333,7 @@ def _place_sensor(sch, refs):
     internal test point (_place_temp_testpoint()).
 
     Pin table and names taken verbatim from hardware/part-selection.md Sec.2.6 via Task 3's
-    own gen_wl_shook_lib.py (ADXL354_LEFT/ADXL354_RIGHT) -- not re-derived here. Every pin
+    own gen_wl_xshook_lib.py (ADXL354_LEFT/ADXL354_RIGHT) -- not re-derived here. Every pin
     covered:
       RANGE(1)->ACC_RANGE(jumper)   ST1(2)->AGND   ST2(3)->AGND   TEMP(4)->ACC_TEMP
       VDDIO(5)->+3V0REF   VSSIO(6)->AGND   STBY(7)->+3V0REF (measurement mode, continuous --
@@ -360,7 +360,7 @@ def _place_sensor(sch, refs):
         # `value == "ADXL354C"` (2 call sites), not by reference designator; changing
         # Value to the MPN would silently break connectivity-test lookups, which the
         # BOM-closure brief requires stay unchanged. MPN recorded via extra_props only.
-        "wl-shook", "ADXL354", u_ref, "ADXL354C",
+        "wl-xshook", "ADXL354", u_ref, "ADXL354C",
         X_U_SENSOR, Y_U_SENSOR, footprint=FOOTPRINT_ADXL354,
         extra_props={"MPN": "ADXL354CEZ", "Manufacturer": "Analog Devices"},
     )

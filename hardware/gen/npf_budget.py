@@ -153,9 +153,9 @@ PARTS: dict[str, Part] = {
     # JS202011CQN is REPLACED (spec §4.2 item 6 pre-authorises this). EG1218: SPDT (pole 2 of the
     # old DPDT served only the charger interlock, which is gone), 0.2 A @ 30 VDC. Not in KiCad's
     # stock library (EG1271/EG1224 are, EG1218 is not): Task 2 generates its footprint in
-    # gen_wl_shook_footprints.py from the drawing below (3 x phi0.90 holes on a 2.50 mm pitch).
+    # gen_wl_xshook_footprints.py from the drawing below (3 x phi0.90 holes on a 2.50 mm pitch).
     "sw1": Part(
-        "sw1", "EG1218", "E-Switch", "wl-shook:SW_Slide_SPDT_E-Switch_EG1218",
+        "sw1", "EG1218", "E-Switch", "wl-xshook:SW_Slide_SPDT_E-Switch_EG1218",
         "E-Switch drawing P040040 Rev C (EG1218, 10/30/07), Notes 4 (electrical rating 0.2 A @ "
         "30 VDC), 8 (contact resistance 50 mohm max), 10 (insulation resistance 100 Mohm min). "
         "Replaces C&K JS202011CQN: C&K JS Series datasheet (Farnell-hosted copy 3296256, catalog "

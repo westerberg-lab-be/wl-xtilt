@@ -1,4 +1,4 @@
-* wl-shook power_path bench -- TEMPLATE. run.py fills every placeholder and writes the result to
+* wl-xshook power_path bench -- TEMPLATE. run.py fills every placeholder and writes the result to
 * hardware/spice/out/; never edit a generated copy. SIMULATED, NOT MEASURED.
 *
 * Covers: pack (source + internal resistance + presence switch) -> J1 -> TVS -> ferrite + entry C

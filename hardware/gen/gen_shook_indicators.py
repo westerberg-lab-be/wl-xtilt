@@ -1,6 +1,6 @@
 """Generator for hardware/shook/sheets/indicators.kicad_sch -- Task 7 of
 docs/superpowers/plans/2026-08-13-wl-shook.md (its "task brief", cited below, was a
-working copy of that plan's Task 7 text, not kept in the repository): the wl-shook INDICATORS AND CONTROLS sheet, the LAST of the four
+working copy of that plan's Task 7 text, not kept in the repository): the wl-xshook INDICATORS AND CONTROLS sheet, the LAST of the four
 schematic sheets. A momentary battery gauge (quad comparator, three LEDs, gated
 entirely by a TEST button).
 
@@ -363,7 +363,7 @@ one or two, is what this task's own brief calls "the highest-risk mechanical err
 this sheet").
 
 SIBLING-SHEET REFERENCE COLLISION, extended to three siblings -- same situation
-gen_shook_detector.py's own module docstring already documents for two: wl-shook's own
+gen_shook_detector.py's own module docstring already documents for two: wl-xshook's own
 vendored hardware/gen/kicad_sch.py is pinned at wl-sync @ 4638ba8 and does not carry
 merge_max_refs() (added upstream only at wl-sync's own later commit). Per this
 project's "extend, never rewrite" discipline applied to a helper function rather than

@@ -1,4 +1,4 @@
-"""Generator for hardware/shook/sheets/power.kicad_sch -- the wl-shook power sheet.
+"""Generator for hardware/shook/sheets/power.kicad_sch -- the wl-xshook power sheet.
 
 NP-F POWER (spec docs/superpowers/specs/2026-12-06-wl-shook-npf-power-design.md, plan Task 2,
 2026-12-06). A Sony NP-F 2S Li-ion pack, charged off-board, replaces the single Li-ion cell,
@@ -78,9 +78,9 @@ FOOTPRINT_SOIC8 = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"    # LP2951ACM/NOPB
 FOOTPRINT_SOT23_3 = "Package_TO_SOT_SMD:SOT-23"             # REF3030
 #: The PNP300's body is up to L 12.5 x phiD 5.1 mm (YAGEO PNP spec V.4: 11.5+/-1.0, 4.6+/-0.5);
 #: the stock DIN0414 footprint npf_budget.PARTS["inrush"] names has the right pads but a
-#: 5.00 mm courtyard, so gen_wl_shook_footprints.py draws one whose courtyard covers the
+#: 5.00 mm courtyard, so gen_wl_xshook_footprints.py draws one whose courtyard covers the
 #: worst-case body, keeping the stock pads.
-FOOTPRINT_INRUSH = "wl-shook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal"
+FOOTPRINT_INRUSH = "wl-xshook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal"
 
 # ---------------------------------------------------------------------------
 # Layout grid -- every coordinate an exact multiple of 1.27mm (KiCad's connection grid).
@@ -192,7 +192,7 @@ def _place_pack_entry(sch, refs):
         it overrides ki_fp_filters in an `extends` chain kicad_sch.py cannot flatten.
       - EG1218 (Switch:SW_SPDT: 1 A, 2 B common, 3 C): E-Switch drawing P040040 Rev C,
         CIRCUIT -- terminal 2 common, 1 and 3 the throws.
-      - ALD810025 (wl-shook:ALD810025): wired per its datasheet's four-supercap stack
+      - ALD810025 (wl-xshook:ALD810025): wired per its datasheet's four-supercap stack
         diagram -- each MOSFET drain and gate on its cell's top, source on its bottom; V+ on
         the stack top, V- and both IC pins on the stack bottom.
     """
@@ -307,7 +307,7 @@ def _place_pack_entry(sch, refs):
         ))
 
     u_bal = sch.next_ref("U")
-    pins = sch.place("wl-shook", "ALD810025", u_bal, "ALD810025", X_U_BAL, Y_BANK,
+    pins = sch.place("wl-xshook", "ALD810025", u_bal, "ALD810025", X_U_BAL, Y_BANK,
                      footprint=B.PARTS["bank_balance"].footprint,
                      extra_props=_part_props("bank_balance"))
     _label_pins(sch, X_U_BAL, Y_BANK, pins, {

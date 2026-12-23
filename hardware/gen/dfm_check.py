@@ -74,7 +74,7 @@ def _copy_tree(board_dir: Path, tmp: Path) -> Path:
                  "shook.kicad_dru"):
         if (board_dir / name).exists():
             shutil.copy(board_dir / name, shook / name)
-    # fp-lib-table finds wl-shook.pretty at ${KIPRJMOD}/../lib; without it DRC reports the
+    # fp-lib-table finds wl-xshook.pretty at ${KIPRJMOD}/../lib; without it DRC reports the
     # three custom footprints as lib_footprint_issues
     shutil.copytree(board_dir.parent / "lib", tmp / "lib")
     return shook

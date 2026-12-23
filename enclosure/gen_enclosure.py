@@ -1,4 +1,4 @@
-"""Parametric wl-shook enclosure for the Formlabs Form 4B.
+"""Parametric wl-xshook enclosure for the Formlabs Form 4B.
 
 Printed in Rigid 4000, not Rigid 10K: 10K is ~2.5x stiffer but glass-filled and
 brittle, and this box is unbolted and re-bolted every time the chair is cleaned,
@@ -15,12 +15,12 @@ argument rather than a preference -- the bushing/clamp-load assessment for the
 boss that sits under the ADXL354 (this file's `boss_centres()[0]`).
 
 GEOMETRY DISCIPLINE, load-bearing not stylistic: every coordinate this module
-places is IMPORTED from wl_shook.geometry, never restated. `boss_centres()`
+places is IMPORTED from wl_xshook.geometry, never restated. `boss_centres()`
 returns `list(BOLT_XY_MM)` verbatim -- boss #0 lands under the accelerometer
 only because BOLT_XY_MM[0] == ACC_XY_MM already, one module away, and is
 checked there (tests/test_geometry.py). Two generators each keeping their own
 copy of that one coordinate is exactly how a resin enclosure this thin (4 GPa,
-not 70) quietly stops being acceptable -- see wl_shook/geometry.py's own
+not 70) quietly stops being acceptable -- see wl_xshook/geometry.py's own
 docstring. Do not add a local BOSS_XY_MM or similar; import boss_centres()'s
 own source instead.
 
@@ -43,7 +43,7 @@ left open: without it the PCB only RESTS on the sensor boss's shoulder
 free to separate under vibration -- spec Sec.7.1 forbids exactly that anywhere
 in the load path. A normal washer-and-bolt sandwich cannot close it at this
 one boss: U5's own 6 x 6mm ceramic body (half-width 3.0mm, confirmed directly
-against hardware/lib/wl-shook.pretty/ADXL354_LCC14.kicad_mod's F.Fab/F.SilkS
+against hardware/lib/wl-xshook.pretty/ADXL354_LCC14.kicad_mod's F.Fab/F.SilkS
 body rect, exactly (-3,-3) to (3,3) in the footprint's own frame) sits on the
 board's TOP face directly over the boss, so even the smallest M2 hardware
 would land on the package, not the board -- see enclosure/README.md's "boss
@@ -189,7 +189,7 @@ from build123d import (
     export_stl,
 )
 
-from wl_shook.geometry import (
+from wl_xshook.geometry import (
     ACC_XY_MM,
     BOARD_OUTLINE_MM,
     BOARD_THICKNESS_MM,
@@ -227,14 +227,14 @@ from wl_shook.geometry import (
 #: automated check: tests/test_enclosure.py::
 #: test_sensor_shelf_start_still_clears_the_grown_boss imports BOTH constants and
 #: fails the moment they drift into each other, without either one moving from
-#: where it already lives (see "Should BOSS_D_MM move to wl_shook.geometry?"
+#: where it already lives (see "Should BOSS_D_MM move to wl_xshook.geometry?"
 #: below -- this is a coupling check between two existing constants, not a
 #: relocation of either). See enclosure/README.md, "Task 12c," for the full
 #: neighbour survey and the buckling re-derivation (a real finite-element
 #: eigenvalue solve, cross-checked against an independent closed-form solution)
 #: this size was chosen against.
 #:
-#: NOT moved to wl_shook.geometry despite sizing a feature that now reaches close
+#: NOT moved to wl_xshook.geometry despite sizing a feature that now reaches close
 #: to real board neighbours -- reviewed, not skipped. Unlike BOARD_THICKNESS_MM (a
 #: literal physical property of the real board that this generator needs to find a
 #: real surface the pillar must touch, independently checked against the committed
@@ -245,7 +245,7 @@ from wl_shook.geometry import (
 #: enclosure changes; it is re-checked here, by reading the real board back, not by
 #: a second generator importing this constant. A future task that needs
 #: gen_shook_pcb.py to assert this relationship in code, not prose, is the point to
-#: revisit this call -- see wl_shook/geometry.py's own note on this same review.
+#: revisit this call -- see wl_xshook/geometry.py's own note on this same review.
 BOSS_D_MM = 11.5
 
 #: Boss height above the cavity floor, millimetres.
@@ -385,7 +385,7 @@ PART_HEIGHTS_MM = {
         13.70, "Amphenol RF 112404 dwg (the BOM part, gen_shook_detector.py 2026-08-17 note): "
                "18.20 overall - 4.50 pin protrusion; the original TE C-1478204 Rev C gives "
                "the same figure (README.md, 'Component heights'); KiCad ships no model for it"),
-    "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529": (
+    "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529": (
         13.0, "TDK B3252* data sheet (June 2026) p.6, 63 V DC, 2.2 uF row, B32529D0225: max. "
               "w x h x l 7.8 x 13.0 x 7.8 (gen_shook_detector.FOOTPRINT_C_AVE / "
               "FOOTPRINT_HOLD_C, fab-prep Task 5b; the WIMA MKS 2 body it replaced was also "
@@ -395,15 +395,15 @@ PART_HEIGHTS_MM = {
         9.0, _STOCK + "; no MPN on the BOM yet, so no maker's height exists to prefer"),
     "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical": (
         8.54, _STOCK + " (pin tips; the shunt sits over them)"),
-    "wl-shook:SW_Slide_SPDT_E-Switch_EG1218": (
+    "wl-xshook:SW_Slide_SPDT_E-Switch_EG1218": (
         7.40, "E-Switch drawing P040040 Rev C (EG1218, 10/30/07): body 5.40 + actuator 2.00"),
-    "wl-shook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal": (
+    "wl-xshook:R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal": (
         5.1, "YAGEO PNP series spec (April 3, 2024 V.4): PNP300 phiD 4.6 +/- 0.5, lying flat "
              "(npf_budget.PARTS['inrush'])"),
     "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal": (
         4.8, "JST PH catalogue (ePH.pdf) p.1, side-entry assembly layout '(4.8)'"),
     "Button_Switch_THT:SW_PUSH_6mm": (4.3, _STOCK),
-    "wl-shook:ADXL354_LCC14": (
+    "wl-xshook:ADXL354_LCC14": (
         2.25, "ADI E-14-1 package drawing, Max (U5_BODY_MAX_HEIGHT_MM; part-selection.md 2.2)"),
     "Diode_SMD:D_SMA": (2.22, _STOCK),
     "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm": (1.75, _STOCK),
@@ -495,7 +495,7 @@ LID_DISH_FLOOR_MM = 1.0
 #: E-Switch EG1218 (SW1), drawing P040040 Rev C (10/30/07), read 2026-12-06 from E-Switch's
 #: own configured-product spec sheet: actuator 2.00 x 2.00 mm, 2.00 mm above a 5.40 mm body;
 #: note 7, "TRAVEL: 2.5mm". The actuator is centred on the body at mid-travel, and the body
-#: on terminal 2 (gen_wl_shook_footprints.EG1218_PITCH = 2.50 from the origin at terminal 1).
+#: on terminal 2 (gen_wl_xshook_footprints.EG1218_PITCH = 2.50 from the origin at terminal 1).
 EG1218_ACT_L_MM = 2.00
 EG1218_TRAVEL_MM = 2.5
 EG1218_BODY_CENTRE_X_MM = 2.50
@@ -540,7 +540,7 @@ LID_OPENINGS = (
                16.0, 16.0, 24.0, "BNC -- coupling-nut clearance"),
     # The power switch, E-Switch EG1218 since NP-F power (plan Task 2 replaced the C&K
     # JS202011CQN, rated 6 VDC). A slot along the knob's travel -- see SW1_SLOT_*.
-    LidOpening("wl-shook:SW_Slide_SPDT_E-Switch_EG1218", 1, (EG1218_BODY_CENTRE_X_MM, 0.0),
+    LidOpening("wl-xshook:SW_Slide_SPDT_E-Switch_EG1218", 1, (EG1218_BODY_CENTRE_X_MM, 0.0),
                SW1_SLOT_L_MM, SW1_SLOT_W_MM, 0.0, "power switch -- slot over the knob's travel"),
     # The plunger is the footprint's F.Fab circle, (3.25, 2.25) from pad 1.
     LidOpening("Button_Switch_THT:SW_PUSH_6mm", 1, (3.25, 2.25),
@@ -566,7 +566,7 @@ LID_OPENINGS = (
 # ---------------------------------------------------------------------------
 #: U5's own body half-width, millimetres -- the PACKAGE, not the 4.2mm-half-width
 #: courtyard BOSS_D_MM's own comment cites above. Confirmed directly against the library
-#: footprint (hardware/lib/wl-shook.pretty/ADXL354_LCC14.kicad_mod): its F.Fab/F.SilkS
+#: footprint (hardware/lib/wl-xshook.pretty/ADXL354_LCC14.kicad_mod): its F.Fab/F.SilkS
 #: body rectangle is exactly (-3,-3) to (3,3) in the footprint's own local frame -- an
 #: exact match to the datasheet package drawing's 6.00mm SQ Typ body dimension
 #: (hardware/part-selection.md Sec.2.2), not the datasheet's own looser front-page
@@ -1062,7 +1062,7 @@ PACK_SADDLE_L_MM = TIE_W_MM + 2 * TIE_CLEARANCE_MM + 2 * PACK_SADDLE_SKIN_MM
 def boss_centres() -> list[tuple[float, float]]:
     """Boss positions, straight from the board's bolt positions. Never a local copy.
 
-    This is the entire coupling: wl_shook/geometry.py fixes BOLT_XY_MM[0] ==
+    This is the entire coupling: wl_xshook/geometry.py fixes BOLT_XY_MM[0] ==
     ACC_XY_MM once, tests/test_geometry.py checks it there, and every consumer
     -- this one included -- inherits the invariant by importing rather than
     retyping it. `tests/test_enclosure.py::test_boss_centres_track_the_board_
@@ -1186,7 +1186,7 @@ def board_placements(footprint_id: str, expect: int) -> list[tuple[float, float,
     Instance counts on the board NP-F power Task 6 regenerated (and in the current netlist,
     test_lid_openings_resolve_correctly_against_the_current_netlist):
     `Connector_Coaxial:BNC_TEConnectivity_1478204_Vertical` 1,
-    `wl-shook:SW_Slide_SPDT_E-Switch_EG1218` 1, `Button_Switch_THT:SW_PUSH_6mm` 1,
+    `wl-xshook:SW_Slide_SPDT_E-Switch_EG1218` 1, `Button_Switch_THT:SW_PUSH_6mm` 1,
     `Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical` 1, `LED_SMD:LED_1206_3216Metric` 3,
     `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` 4, `Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_
     Horizontal` 1.

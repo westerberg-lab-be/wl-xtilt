@@ -1,6 +1,6 @@
 (footprint "R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal"
 	(version 20241229)
-	(generator "wl-shook-gen")
+	(generator "wl-xshook-gen")
 	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "YAGEO PNP300 3W axial resistor, horizontal, pitch 15.24mm; body and courtyard sized to the worst-case L 12.5mm x phiD 5.1mm (YAGEO PNP spec V.4, 2024-04-03). Pads as the stock R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal.")

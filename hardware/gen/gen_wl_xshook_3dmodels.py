@@ -1,4 +1,4 @@
-"""Generator for hardware/lib/wl-shook.3dshapes/ADXL354_LCC14.step -- the 3D body for the
+"""Generator for hardware/lib/wl-xshook.3dshapes/ADXL354_LCC14.step -- the 3D body for the
 one custom footprint on this board (Task 11 Step 3b) -- and, since NP-F power Task 6, for
 SW_Slide_SPDT_E-Switch_EG1218.step (see build_eg1218() at the end).
 
@@ -27,7 +27,7 @@ mechanical-clearance aid.
 
 **It is not a substitute for the datasheet, and nothing electrical depends on it.** In
 particular it plays no part in the pin-1 question: that was settled from ADI's own eval-board
-IPC-D-356A exports (see `gen_wl_shook_footprints.py`), which state pin NUMBERS at
+IPC-D-356A exports (see `gen_wl_xshook_footprints.py`), which state pin NUMBERS at
 coordinates. A solid model only states shape. This model is built to AGREE with that
 resolution, so it can corroborate but can never independently confirm it -- said plainly here
 because Step 3b was originally billed as "a second, independent check on pin-1 handedness,"
@@ -47,9 +47,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_wl_shook_footprints import PIN_POSITIONS, SUBPITCH  # noqa: E402
+from gen_wl_xshook_footprints import PIN_POSITIONS, SUBPITCH  # noqa: E402
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "lib" / "wl-shook.3dshapes"
+OUT_DIR = Path(__file__).resolve().parent.parent / "lib" / "wl-xshook.3dshapes"
 STEP_NAME = "ADXL354_LCC14.step"
 
 # -- body ---------------------------------------------------------------------------
@@ -202,12 +202,12 @@ def self_check(part) -> None:
 # right-angle), and the board-wide test that every real component carries a 3D body
 # (tests/test_footprint.py) found it bodiless at NP-F power Task 6. Same discipline as the
 # ADXL354 above: dimensions from E-Switch drawing P040040 Rev C (10/30/07), the source
-# npf_budget.PARTS["sw1"] and gen_wl_shook_footprints.py's EG1218_* constants cite. The
+# npf_budget.PARTS["sw1"] and gen_wl_xshook_footprints.py's EG1218_* constants cite. The
 # footprint's own constants are imported, not retyped, so the body cannot drift from the land
 # pattern it sits on. Leads are not modelled: the drawing's terminal length is not needed for
 # a render or for anything above the board.
 # ---------------------------------------------------------------------------
-from gen_wl_shook_footprints import (  # noqa: E402
+from gen_wl_xshook_footprints import (  # noqa: E402
     EG1218_BODY_L, EG1218_BODY_W, EG1218_PITCH,
 )
 
@@ -215,7 +215,7 @@ EG1218_STEP_NAME = "SW_Slide_SPDT_E-Switch_EG1218.step"
 EG1218_BODY_H = 5.40        # VERBATIM  body height, side view
 EG1218_ACT_H = 2.00         # VERBATIM  actuator height above the body
 EG1218_ACT_W = 1.00         # DERIVED   the actuator slot's width as the footprint's F.Fab
-#                           #           draws it (gen_wl_shook_footprints.build_eg1218()).
+#                           #           draws it (gen_wl_xshook_footprints.build_eg1218()).
 EG1218_ACT_L = 2.00         # APPROXIMATED. The knob's own length along the slot is not
 #                           #           dimensioned here; drawn at its mid-travel position,
 #                           #           centred on terminal 2. Height, not length, is what a
@@ -260,7 +260,7 @@ def self_check_eg1218(part) -> None:
 # at TDK's maxima (data sheet June 2026, p.6: w x h x l = 7.8 x 13.0 x 7.8 mm), centred
 # between the pads, from the footprint's own constants. Leads are not modelled.
 # ---------------------------------------------------------------------------
-from gen_wl_shook_footprints import (  # noqa: E402
+from gen_wl_xshook_footprints import (  # noqa: E402
     B32529_H_MAX, B32529_L_MAX, B32529_NAME, B32529_PITCH, B32529_W_MAX,
 )
 

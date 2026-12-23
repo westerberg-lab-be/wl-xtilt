@@ -5,7 +5,7 @@ the tests of the file the exporter is ported from. The owner's ruling of 2026-12
 5 boards, 1 assembled, turnkey) drops every JLCPCB file, so the JLCPCB tests (its BOM, CPL,
 sourcing list, LCSC numbers, `JLC MPN`, JLCPCB's pad hole-to-hole check) have no counterpart here,
 and the breakout-specific ones (J19, J56, the headers, the locked ratings) are replaced by checks
-against wl-shook's own parts map (hardware/shook/fab/parts-map.csv), which tests/test_parts_map.py
+against wl-xshook's own parts map (hardware/shook/fab/parts-map.csv), which tests/test_parts_map.py
 already holds to the schematic and the BOM.
 
 Two kinds of test, as in wl-sync. The first need no KiCad: they read the committed outputs and
@@ -337,7 +337,7 @@ def test_back_silkscreen_is_the_art_and_nothing_else():
     quote form's to carry (Task 7); this is the file's half of it."""
     boxes = back_art_boxes()
     texts = sorted(k for k, _ in boxes if k.startswith("text"))
-    assert texts == ["text 'Westerberg Lab'", "text 'westerberglab.be'", "text 'wl-shook'"]
+    assert texts == ["text 'Westerberg Lab'", "text 'westerberglab.be'", "text 'wl-xshook'"]
     assert len(boxes) >= 10
     gbo = (FAB / "gerber" / "shook-B_Silkscreen.gbr").read_text()
     pts = [to_board(*p) for p in gerber_points(gbo)]
@@ -378,7 +378,7 @@ def fab_reference_missing(fps: dict[str, dict]) -> list[str]:
 def test_every_bom_part_carries_its_reference_on_fab():
     """The drawing names parts from F.Fab. Every BOM part's footprint carries the
     `${REFERENCE}` text there -- the four project footprints by their generator,
-    gen_wl_shook_footprints.fp_fab_ref() (fix round 1), never by a hand edit. Control: the
+    gen_wl_xshook_footprints.fp_fab_ref() (fix round 1), never by a hand edit. Control: the
     same footprint with its Fab reference taken out is caught."""
     fps = board_footprints()
     way = [x for r in bom() for x in refs(r["Designator"])]
@@ -389,7 +389,7 @@ def test_every_bom_part_carries_its_reference_on_fab():
     for name in ("ADXL354_LCC14", "C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529",
                  "R_Axial_PNP300_L12.5mm_D5.1mm_P15.24mm_Horizontal",
                  "SW_Slide_SPDT_E-Switch_EG1218"):
-        lib = (ROOT / "hardware" / "lib" / "wl-shook.pretty" / f"{name}.kicad_mod").read_text()
+        lib = (ROOT / "hardware" / "lib" / "wl-xshook.pretty" / f"{name}.kicad_mod").read_text()
         assert '(fp_text user "${REFERENCE}"' in lib and '(layer "F.Fab")' in lib, name
 
 

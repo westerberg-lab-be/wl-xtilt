@@ -545,7 +545,7 @@ def test_the_bnc_nut_keepout_sees_a_tall_part_under_the_nut():
     from hardware.gen.gen_shook_pcb import bnc_nut_keepout, rect_circle_gap
     kx, ky, kr, kh = bnc_nut_keepout((0.0, 0.0))
     assert (round(kr, 2), round(kh, 2)) == (8.25, 3.18)
-    film = "wl-shook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"  # fab-prep Task 5b
+    film = "wl-xshook:C_Rect_L7.8mm_W7.8mm_P5.00mm_TDK_B32529"  # fab-prep Task 5b
     near = _placed_courtyard(film, 0.0, 6.7 + 4.15, 0.0)  # courtyard top edge local -4.15
     far = _placed_courtyard(film, 0.0, 13.0, 0.0)
     assert rect_circle_gap(near, kx, ky) < kr
@@ -557,7 +557,7 @@ def test_the_bnc_nut_keepout_sees_a_tall_part_under_the_nut():
 # ---------------------------------------------------------------------------
 from hardware.gen import dfm_check  # noqa: E402
 
-_SENSOR_FP = "wl-shook:ADXL354_LCC14"
+_SENSOR_FP = "wl-xshook:ADXL354_LCC14"
 _BOLT_HOLE_FP = "MountingHole:MountingHole_2.2mm_M2"
 
 #: The ONLY violations either DRC run may report, each keyed by its type and the library
@@ -569,7 +569,7 @@ _BOLT_HOLE_FP = "MountingHole:MountingHole_2.2mm_M2"
 #: - hardware/shook/floorplan.md, "Why the bolt sits where the sensor is": the resin shell is
 #:   acceptable only if the load path chair -> bolt -> bushing -> boss -> PCB -> sensor is
 #:   short and stiff, which "only holds if the boss is *directly* under the accelerometer, not
-#:   merely nearby" (wl_shook/geometry.py: BOLT_XY_MM[0] == ACC_XY_MM, asserted by
+#:   merely nearby" (wl_xshook/geometry.py: BOLT_XY_MM[0] == ACC_XY_MM, asserted by
 #:   tests/test_geometry.py::test_a_bolt_lands_directly_under_the_accelerometer). The hole is
 #:   drilled into the bare board before the LCC is reflowed over it, and the land pattern has
 #:   no copper at its centre (clear by 0.8 mm radially).

@@ -1,14 +1,14 @@
 # Ported from wl-sync @ 6548c0a9dfd10be3a451718410f8aa048d45d576 (hardware/gen/export_fab.py,
 # the last commit that changed it: "fab: J19 is Amphenol L717SDC37P1BCH4F (1B: 10.3 mm
 # backset, 2.84 mm rows)"; wl-sync origin/main was a49ee29aa32b450192996dac60505ea4941e5253
-# when it was copied, 2026-12-07, wl-shook fab-prep Task 6). Do not change the shared parts
+# when it was copied, 2026-12-07, wl-xshook fab-prep Task 6). Do not change the shared parts
 # here without back-porting: fixes found here belong upstream, and drift between the two
 # copies is the failure mode this note exists to make visible.
 #
 #   diff <(git -C ../wl-sync show 6548c0a9dfd10be3a451718410f8aa048d45d576:hardware/gen/export_fab.py) \
 #        hardware/gen/export_fab.py
 #
-# Unlike kicad_sch.py and silk_art.py this copy is not verbatim: wl-shook orders from PCBWay
+# Unlike kicad_sch.py and silk_art.py this copy is not verbatim: wl-xshook orders from PCBWay
 # alone (owner, 2026-12-06), so the diff above shows these local changes, each on purpose:
 #   1. Names and paths: shook, hardware/shook/, fab/parts-map.csv.
 #   2. JLCPCB's files are gone: bom_cpl() (its BOM, CPL and sourcing list), jlc_mpn() and the

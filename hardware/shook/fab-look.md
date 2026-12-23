@@ -1,4 +1,4 @@
-# wl-shook: the one look before ordering
+# wl-xshook: the one look before ordering
 
 Written 2026-12-07 (fab-prep Task 7). This page lists, once, what the owner should see before
 the order goes to PCBWay: every part that is flagged, and every design item that passes DRC
@@ -160,7 +160,7 @@ and `task-7-render-bottom.png`, which git ignores; run the command again to see 
 | Check | Result |
 |---|---|
 | The ADXL354 over a mounting hole | **Yes, by design**: U5 and H1 both at (24.00, 18.00), concentric (derived with pcbnew). The bolt clamps the sensor to the enclosure; it is the DRC exception above. The bottom render shows H1's hole under U5's place |
-| The ADXL354's pads past the package outline | **Yes, by 0.70 mm on every side**: the pad envelope is ±3.70 mm against the 6.00 mm body, ±3.00 (derived with pcbnew; the F.Fab outline is drawn at ±3.05 with its 0.1 mm line). `gen_wl_shook_footprints.py` asserts the 0.70 mm |
+| The ADXL354's pads past the package outline | **Yes, by 0.70 mm on every side**: the pad envelope is ±3.70 mm against the 6.00 mm body, ±3.00 (derived with pcbnew; the F.Fab outline is drawn at ±3.05 with its 0.1 mm line). `gen_wl_xshook_footprints.py` asserts the 0.70 mm |
 | The doubler away from the sensor corner | **Moot**: there is no doubler, and no switcher of any kind, since the NP-F power design (2026-12-06) |
 
 These match the 2026-09-12 results recorded in `docs/CHECKPOINT.md`, now on the regenerated

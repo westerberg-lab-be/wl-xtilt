@@ -29,7 +29,7 @@ def available() -> tuple[bool, str]:
     w = wine()
     if w is None:
         return False, (f"LTspice is not installed: no {LTSPICE_APP}/Contents/SharedSupport/ltspice/bin/wine "
-                       f"(the app path is WL_SHOOK_LTSPICE_APP if set, else /Applications/LTspice.app)")
+                       f"(the app path is WL_XSHOOK_LTSPICE_APP if set, else /Applications/LTspice.app)")
     return True, ""
 
 

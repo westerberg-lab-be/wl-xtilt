@@ -6,7 +6,7 @@ Every other check in this project is blind to a mirrored ADXL354 footprint, and 
 oversight -- structurally. The E-14-1 land pattern is 4 pads on the left, 3 on the bottom,
 4 on the right, 3 on the top, which is symmetric under x-negation. Mirror it and:
 
-  * `gen_wl_shook_footprints.self_check()` still passes -- it compares the emitted
+  * `gen_wl_xshook_footprints.self_check()` still passes -- it compares the emitted
     .kicad_mod against PIN_POSITIONS, and PIN_POSITIONS is what got mirrored.
   * `kicad-cli sch erc` still passes -- ERC never sees a footprint.
   * `kicad-cli pcb drc` still passes -- the copper is legal either way.
@@ -26,7 +26,7 @@ IPC-D-356A netlist ADI ships inside the EVAL-ADXL354Z Gerber package -- machine-
 XY, exported from ADI's own Allegro board database, not a figure anyone has to interpret.
 The independently-checked EVAL-ADXL355Z (301-736) agrees with it to the last digit.
 
-See `gen_wl_shook_footprints`'s module docstring for the full four-artifact evidence table
+See `gen_wl_xshook_footprints`'s module docstring for the full four-artifact evidence table
 and for why datasheet Figure 76/80's dissenting pin-1 triangle is a drafting error with an
 identified mechanism (it is the package outline's BOTTOM-view marker, pasted into a
 top-view land pattern without being mirrored back) rather than a live disagreement.
@@ -41,7 +41,7 @@ REPO_ROOT = Path(__file__).parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from hardware.gen.gen_wl_shook_footprints import (  # noqa: E402
+from hardware.gen.gen_wl_xshook_footprints import (  # noqa: E402
     ADI_EVAL_PIN_XY_MILS,
     MIL_MM,
     PIN_POSITIONS,
@@ -50,7 +50,7 @@ from hardware.gen.gen_wl_shook_footprints import (  # noqa: E402
     check_against_adi_eval_boards,
 )
 
-import hardware.gen.gen_wl_shook_footprints as fpgen  # noqa: E402
+import hardware.gen.gen_wl_xshook_footprints as fpgen  # noqa: E402
 
 
 def test_footprint_handedness_matches_adis_own_eval_boards():
@@ -235,7 +235,7 @@ def test_the_generated_3d_body_matches_the_package_drawing():
     treats it as one -- the CAD stack is heavy and the rest of this suite does not need it.
     """
     pytest.importorskip("build123d")
-    from hardware.gen import gen_wl_shook_3dmodels as m3  # noqa: PLC0415
+    from hardware.gen import gen_wl_xshook_3dmodels as m3  # noqa: PLC0415
 
     part = m3.build_adxl354_lcc14()
     m3.self_check(part)  # raises on wrong size, wrong height, floating, or un-cut notches
@@ -266,7 +266,7 @@ def test_the_3d_body_takes_its_pin_1_corner_from_the_footprint():
     it is not one, and this test exists partly to keep that honest.
     """
     pytest.importorskip("build123d")
-    from hardware.gen import gen_wl_shook_3dmodels as m3  # noqa: PLC0415
+    from hardware.gen import gen_wl_xshook_3dmodels as m3  # noqa: PLC0415
 
     terms = m3._terminal_positions()
     assert len(terms) == 14
@@ -289,7 +289,7 @@ def test_the_power_switch_body_matches_its_drawing():
     on the board plane -- E-Switch drawing P040040 Rev C, through the footprint's own
     constants so body and land pattern cannot disagree."""
     pytest.importorskip("build123d")
-    from hardware.gen import gen_wl_shook_3dmodels as m3  # noqa: PLC0415
+    from hardware.gen import gen_wl_xshook_3dmodels as m3  # noqa: PLC0415
 
     part = m3.build_eg1218()
     m3.self_check_eg1218(part)
@@ -320,7 +320,7 @@ def test_the_film_capacitor_body_matches_tdks_maxima():
     on the board plane, through the footprint's own constants. The courtyard is the body plus
     KiCad's 0.25 mm THT margin, so the land pattern covers the part at its maxima."""
     pytest.importorskip("build123d")
-    from hardware.gen import gen_wl_shook_3dmodels as m3  # noqa: PLC0415
+    from hardware.gen import gen_wl_xshook_3dmodels as m3  # noqa: PLC0415
 
     part = m3.build_b32529()
     m3.self_check_b32529(part)

@@ -1,9 +1,9 @@
 schema: 1
-slug: wl-shook
+slug: wl-xshook
 class: device
 lifecycle: active
 visibility: public
-remote: https://github.com/westerberg-lab-be/wl-shook.git
+remote: https://github.com/westerberg-lab-be/wl-xshook.git
 
 summary: >-
   A battery-powered box bolted to the primate chair that measures how much the
