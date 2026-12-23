@@ -1,10 +1,11 @@
-# wl-shook → wl-sync interface note
+# wl-shook → wl-xhub → wl-sync interface note
 
 **Written 2026-08-15.** `wl-sync`'s own breakout-board design has carried an open question since
 it was written: §12 open item 5, blocked — per that project's own implementation plan
 (`docs/superpowers/plans/2026-08-13-breakout-pcb.md`, §12.5) — on "ask whoever is building the
 custom device." `wl-shook` is that device. **This note is the answer**, and together with a
-BNC–BNC coax it is the whole of what this project owes `wl-sync`.
+BNC–BNC coax it is the whole of what this project owes `wl-sync`. (Since 2026-12-14 the coax goes to
+`wl-xhub`, not to `wl-sync`; see the 2026-12-23 amendment.)
 
 Every figure below is checked directly against this project's own schematic generators
 (`hardware/gen/gen_shook_power.py`, `gen_shook_frontend.py`, `gen_shook_detector.py`) and the
@@ -22,6 +23,38 @@ which replaced that spec's §5 on 2026-12-06. This note restates the settled con
 > one level, the **swap marker** (table row and "What the pedestal is for," below). Every other
 > value in the table is unchanged. The checklist line handed to `wl-works` for the USB port is
 > replaced here by the swap rule.
+
+> **Amended 2026-12-23 (the booth sensor hub).** The BNC no longer runs to `wl-sync`. On
+> 2026-12-14 the PI ruled that every signal crossing the booth wall goes on fiber, so the coax now
+> ends inside the booth at `wl-xhub`, a battery-powered hub that digitizes this output and sends it
+> to `wl-sync`'s board. **Nothing about this device changed**: every value in the table below is as
+> it was. What changed is the receiver, and what the NI record can show. See "The path from the BNC
+> to the record," next.
+
+---
+
+## The path from the BNC to the record
+
+`wl-shook` BNC → coax → `wl-xhub` (samples it) → fiber → `wl-sync`'s board (a DAC turns it back into
+a voltage) → the NI and the motion comparator.
+
+The hub's side below is its **design**, read on 2026-12-23 in its own repository
+(`wl-xhub`, `docs/superpowers/specs/2026-12-19-wl-xhub-design.md` §3, §5.2, §11, §13). Neither the
+hub nor this device has been built, so none of it has been measured.
+
+- **The load this output sees is 1 MΩ.** The hub has a unity-gain buffer behind its BNC, so its
+  1 MΩ pull-down is the only DC load. That matches the 1 MΩ receiver every simulation of this
+  output assumed. No heavier load has been checked, so do not add a second receiver on a tee.
+- **An unplugged or broken coax reads 0 V, not alive.** The pull-down does that. Without it an open
+  input would float and could look like a live reading.
+- **The three levels below have to survive the trip.** 0 V, 0.125 V and 0.250 V are 125 mV apart and
+  the marker is allowed ±25 mV. The hub's targets are an error of at most 2 mV at the link and 5 mV
+  at the NI (its test A3).
+- **The record gains a fourth level: −5.0 V, not measured.** See "How to read a sample," below.
+- **The hub's ground is this device's ground.** The two join through the BNC shell, so the pack rule
+  in "Grounding with an NP-F pack," below, covers the hub's packs as well as this one's. The hub's
+  case also has a stud for an optional strap to the booth's grounding, open by default. **Fitting
+  that strap would tie this device's analog ground to the booth**, and it would no longer float.
 
 ---
 
@@ -42,10 +75,8 @@ which replaced that spec's §5 on 2026-12-06. This note restates the settled con
 | Grounding | **Floating.** Battery only — no supply drawn from the rig, and no mains reference while the device is running. **Qualified 2026-12-06:** only with a **port-less** NP-F pack, and never with a cable in a seated pack's port — see "Grounding with an NP-F pack," below. The owner's ruling for `wl-shook`, 2026-12-06 |
 | Swap marker *(added 2026-12-06)* | **0.125 V nominal (≈124 mV realized) ± 25 mV** while no pack is seated and for **~2 s (1.5–3.0 s worst-case window)** after one is, for any absence of ~70 ms or more — see "What the pedestal is for," below, for the shorter absences |
 
-`wl-sync`'s own breakout board already expects a 0–5 V single-ended source on its own ±5 V
-convention (`wl-sync` design spec §6.1), so the input stage on that side is a unity buffer with
-nothing left to derive from these numbers — there is no scaling network to design against this
-note.
+No scaling is needed anywhere on the path: the hub buffers this 0–5 V output at unity gain, and
+`wl-sync`'s board puts it back out as the same voltage on its own ±5 V convention.
 
 > **The averaging time constant was added to this table on 2026-08-15, and it belongs here.**
 > This note opens by calling itself "the whole of what this project owes `wl-sync`", and it was
@@ -84,7 +115,8 @@ note.
 > leave a cable in a seated pack's port.** This is the rule `wl-juicer` set for its own NP-F
 > packs (its local, unpushed `wl-juicer-build` branch, design spec §7.3, owner ruling R-L56 4),
 > which cites this note for the hazard. For `wl-shook` the owner ruled the same on 2026-12-06:
-> **port-less NP-F packs only.**
+> **port-less NP-F packs only.** Since 2026-12-23 this covers the packs in `wl-xhub` too: its ground
+> is this device's ground while the coax is connected.
 
 > **One part in the signal path changed on 2026-12-06, and no figure in the table did.** The
 > LTC1966 input-coupling capacitors went from 1 µF to 0.1 µF so that the output returns to rest
@@ -101,7 +133,8 @@ This is the one number above whose purpose is not obvious, so it is stated plain
 left implicit. **Without it, 0 V and "the chair is perfectly still" would be the same reading**,
 and there would be no way to tell a working, motionless device apart from one that is off,
 unplugged, out of battery, or broken. With a 0.250 V floor under every live reading, any recorded
-sample *below* the pedestal means the device was not alive when that sample was taken — so the NI
+sample *below* the pedestal is not a live motion reading, and which level it sits at says why
+("How to read a sample," below) — so the NI
 record proves liveness sample by sample, after the fact, from the same channel that already
 records motion.
 
@@ -120,11 +153,19 @@ as a single pole, and 254 µV rms of the 393 µV comes from above 2 kHz (re-run 
 assumed to track a noise input that small as it would a tone, which its data sheet does not
 characterize. The offset is part of the resting baseline that design decision 2 accepts. The
 design spec's acceptance test, "Noise floor at rest" (§8.2), measures it on the built unit. It
-does not change the reading of the record below: a sample below 0.250 V still means the device
-was not alive.
+does not change the reading of the record below: a sample below 0.250 V is still not a live motion
+reading.
 
-**Since 2026-12-06 the record has three levels, not two.** Read a sample as:
+### How to read a sample
 
+This device puts out three levels (since 2026-12-06), and the fiber path adds a fourth
+(2026-12-23):
+
+- **−5.0 V — not measured.** `wl-xhub` or its link could not measure this channel: the hub is dead,
+  a fiber is out, or its converter failed. Read anything at or below −4.90 V this way. It says
+  **nothing about this device**, which may be running normally, and it must never be read as 0 V.
+  This device cannot produce it. In `wl_shook.convert`, `volts_to_g()` returns NaN here as it does at
+  0 V, and `device_live()` returns False for both, so check for −4.90 V first to tell them apart.
 - **0 V — not alive.** Off, unplugged, broken, or out of battery. A swap that outlasts the
   holdover also reads here, deliberately: a rail-failure comparator pulls the marker to ground
   before `+5V5` leaves regulation, so an overlong swap reads as dead rather than as a swap
@@ -148,14 +189,17 @@ was not alive.
   pack already seated shows no marker.
 - **≥ 0.250 V — alive, live reading.** The pedestal and everything above it, as before.
 
-To a comparator thresholded above the pedestal, the marker reads as stillness, exactly as 0 V
-does. `wl-sync`'s own design spec places the accelerometer's gate band at 0.49–1.68 V (its
+**To a comparator thresholded above the pedestal, −5.0 V, 0 V and the marker all read as
+stillness.** `wl-sync`'s board still drives its motion comparator from this channel, so while the
+hub cannot measure, the comparator reports a still chair and does not gate the task. The level is in
+the record, and the hub's design asks `wl-xcon` to show a "not measured" channel on its console
+during the session; the comparator alone cannot tell the difference. `wl-sync`'s own design spec places the accelerometer's gate band at 0.49–1.68 V (its
 decisions register, row 10, re-resolved 2026-08-16), so a swap can neither gate a trial nor
 reach that comparator as motion. **The marker is a record, not a real-time signal.** Acting on a
 swap while a session runs would need a level detector on `wl-sync`'s side; that is a request to
 `wl-sync`, recorded here and in `docs/CHECKPOINT.md`, not a change made by this repository.
 
-**This is a post-hoc proof, not a real-time one.** Nothing in this design detects a dead or
+**This is a post-hoc proof, not a real-time one.** Nothing in this device's design detects a dead or
 absent device while a session is running — a deliberate choice, not an oversight, and it covers
 two distinct failures the same way: a device that was simply never switched on, and a battery
 that goes flat mid-session (this design has no low-battery cutoff). Neither trips anything in
@@ -269,9 +313,9 @@ onset and overlong-swap figures are ngspice results in `hardware/spice/results.m
 simulated there and here.
 
 **No physical unit exists.** The schematic is ERC-clean and the board is routed on four layers,
-with 0 unconnected items in DRC of the filled board; no fabrication outputs have been generated.
-Nothing has been fabricated, assembled, or bench-measured. Every number above is derived,
-sourced or simulated, none of it measured — read this note as the designed contract, not as a
+with 0 unconnected items in DRC of the filled board, and the fabrication outputs are in
+`hardware/shook/fab/`. Nothing has been bench-measured. Every number above is derived, sourced or
+simulated, none of it measured — read this note as the designed contract, not as a
 calibration certificate.
 
 > *Until 2026-12-06 this section said routing had not started and was held behind the pin-1

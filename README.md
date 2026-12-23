@@ -68,7 +68,8 @@ would be the most damaging possible way to misrepresent this project's actual st
 downstream recorder tell "the chair is still" apart from "the device is off" — rising with total
 motion energy across all three axes toward 5.000 V at full scale. While a battery pack is being
 swapped, and for about 2 s after, it reads 0.125 V instead — between "off" and the pedestal, so
-the recording shows every swap. The full electrical contract,
+the recording shows every swap. The BNC plugs into the booth's battery-powered sensor hub
+(`wl-xhub`), which sends it out over fiber. The full electrical contract,
 written for a reader who does not want the reasoning behind it, is in
 [`docs/interface-note.md`](docs/interface-note.md); the reasoning itself — the signal chain, the
 combiner mathematics and the calibration procedure — is in the design spec linked below, and the
@@ -83,7 +84,7 @@ power design in the NP-F spec.
 | `wl_shook/` | Volts → g RMS conversion, from this project's own calibration constants |
 | `docs/superpowers/specs/` | The design spec — authoritative for every electrical and mechanical fact |
 | `docs/superpowers/plans/` | The implementation plan this project was built from |
-| `docs/interface-note.md` | What this device owes `wl-sync`, and the `wl-works` checklist handoff |
+| `docs/interface-note.md` | What this device owes `wl-xhub` and `wl-sync`, and the `wl-works` checklist handoff |
 
 ## Rebuilding the hardware
 
@@ -135,7 +136,7 @@ fact someone otherwise invents a calibration ritual for (design spec §7.5).
   battery, the hot-swap holdover and the swap marker; supersedes the original spec's §5.
 - [Implementation plan](docs/superpowers/plans/2026-08-13-wl-shook.md) — the task-by-task build
   history.
-- [Interface note](docs/interface-note.md) — what this device owes `wl-sync`, and the operational
+- [Interface note](docs/interface-note.md) — what this device owes `wl-xhub` and `wl-sync`, and the operational
   checklist items handed to `wl-works`.
 - [`hardware/README.md`](hardware/README.md) — hardware toolchain, regeneration recipe, and
   gotchas.
