@@ -1,11 +1,11 @@
-# wl-xtilt → wl-xhub → wl-sync interface note
+# wl-xtilt → wl-xmultitap → wl-sync interface note
 
 **Written 2026-08-15.** `wl-sync`'s own breakout-board design has carried an open question since
 it was written: §12 open item 5, blocked — per that project's own implementation plan
 (`docs/superpowers/plans/2026-08-13-breakout-pcb.md`, §12.5) — on "ask whoever is building the
 custom device." `wl-xtilt` is that device. **This note is the answer**, and together with a
 BNC–BNC coax it is the whole of what this project owes `wl-sync`. (Since 2026-12-14 the coax goes to
-`wl-xhub`, not to `wl-sync`; see the 2026-12-23 amendment.)
+`wl-xmultitap`, not to `wl-sync`; see the 2026-12-23 amendment.)
 
 Every figure below is checked directly against this project's own schematic generators
 (`hardware/gen/gen_tilt_power.py`, `gen_tilt_frontend.py`, `gen_tilt_detector.py`) and the
@@ -26,7 +26,7 @@ which replaced that spec's §5 on 2026-12-06. This note restates the settled con
 
 > **Amended 2026-12-23 (the booth sensor hub).** The BNC no longer runs to `wl-sync`. On
 > 2026-12-14 the PI ruled that every signal crossing the booth wall goes on fiber, so the coax now
-> ends inside the booth at `wl-xhub`, a battery-powered hub that digitizes this output and sends it
+> ends inside the booth at `wl-xmultitap`, a battery-powered hub that digitizes this output and sends it
 > to `wl-sync`'s board. **Nothing about this device changed**: every value in the table below is as
 > it was. What changed is the receiver, and what the NI record can show. See "The path from the BNC
 > to the record," next.
@@ -39,11 +39,11 @@ which replaced that spec's §5 on 2026-12-06. This note restates the settled con
 
 ## The path from the BNC to the record
 
-`wl-xtilt` BNC → coax → `wl-xhub` (samples it) → fiber → `wl-sync`'s board (a DAC turns it back into
+`wl-xtilt` BNC → coax → `wl-xmultitap` (samples it) → fiber → `wl-sync`'s board (a DAC turns it back into
 a voltage) → the NI and the motion comparator.
 
 The hub's side below is its **design**, read on 2026-12-23 in its own repository
-(`wl-xhub`, `docs/superpowers/specs/2026-12-19-wl-xhub-design.md` §3, §5.2, §11, §13). Neither the
+(`wl-xmultitap`, `docs/superpowers/specs/2026-12-19-wl-xmultitap-design.md` §3, §5.2, §11, §13). Neither the
 hub nor this device has been built, so none of it has been measured.
 
 - **The load this output sees is 1 MΩ.** The hub has a unity-gain buffer behind its BNC, so its
@@ -119,7 +119,7 @@ No scaling is needed anywhere on the path: the hub buffers this 0–5 V output a
 > leave a cable in a seated pack's port.** This is the rule `wl-juicer` set for its own NP-F
 > packs (its local, unpushed `wl-juicer-build` branch, design spec §7.3, owner ruling R-L56 4),
 > which cites this note for the hazard. For `wl-xtilt` the owner ruled the same on 2026-12-06:
-> **port-less NP-F packs only.** Since 2026-12-23 this covers the packs in `wl-xhub` too: its ground
+> **port-less NP-F packs only.** Since 2026-12-23 this covers the packs in `wl-xmultitap` too: its ground
 > is this device's ground while the coax is connected.
 
 > **One part in the signal path changed on 2026-12-06, and no figure in the table did.** The
@@ -165,7 +165,7 @@ reading.
 This device puts out three levels (since 2026-12-06), and the fiber path adds a fourth
 (2026-12-23):
 
-- **−5.0 V — not measured.** `wl-xhub` or its link could not measure this channel: the hub is dead,
+- **−5.0 V — not measured.** `wl-xmultitap` or its link could not measure this channel: the hub is dead,
   a fiber is out, or its converter failed. Read anything at or below −4.90 V this way. It says
   **nothing about this device**, which may be running normally, and it must never be read as 0 V.
   This device cannot produce it. In `wl_xtilt.convert`, `volts_to_g()` returns NaN here as it does at
