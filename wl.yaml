@@ -122,6 +122,14 @@ tools:
       at: hardware/gen/silk_art.py
       commit: 6f7267a9c36101a05cf251288f480d66239b1171
 
+  - name: board-schematic-diff
+    at: hardware/gen/board_schematic_diff.py
+    topics: [kicad, pcb, checks]
+    what: >-
+      Compares two {ref: (value, footprint)} maps, one from the board and one
+      from the schematic, and lists every part that differs or is missing from
+      either. The caller reads the maps out of the files.
+
   - name: export-fab
     at: hardware/gen/export_fab.py
     topics: [kicad, pcb, fab]
