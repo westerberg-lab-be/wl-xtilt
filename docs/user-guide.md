@@ -9,8 +9,8 @@
 ## Before a session
 
 1. **Check the battery is on its plate** and the BNC cable runs to the sensor hub.
-2. **Slide the power switch to ON.** It sits below the lid, so use a fingernail or a pen. Its
-   positions are not marked on the box: ON is the one where TEST lights the gauge. Do this
+2. **Slide the power switch to ON.** It sits below the lid, so use a fingernail or a pen. ON is
+   toward the engraved mark, away from the battery. Do this
    before the session: the output swings for a second or two while the circuit settles.
 3. **Hold TEST and look for green.** At least one bar must light. No light means the box is off
    or the battery is flat, so stop and fix that first.

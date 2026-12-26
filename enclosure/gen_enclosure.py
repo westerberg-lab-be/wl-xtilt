@@ -178,15 +178,21 @@ from typing import NamedTuple
 
 from build123d import (
     Align,
-    BuildPart,
     Box,
+    BuildLine,
+    BuildPart,
+    BuildSketch,
     Cylinder,
     Locations,
     Mode,
+    Plane,
+    Polyline,
     Pos,
     Rot,
     export_step,
     export_stl,
+    extrude,
+    make_face,
 )
 
 from wl_xtilt.geometry import (
@@ -846,7 +852,41 @@ PILLAR_FAT_D_MM = 8.0
 #:   k_boss 63543.9 (was 60009.7 at the 4.2 bore), k_total 4183.1 N/mm (was 4166.9)
 #:   0.05 -> 209.2 N (7.97x)  0.10 -> 418.3 N (3.99x)  0.15 -> 627.5 N (2.66x)
 #:   0.20 -> 836.6 N (1.99x)  0.25 -> 1045.8 N (1.59x, worst case; was 1.60x)
-PILLAR_INTERFERENCE_MM = 0.15
+#:
+#: LID FASTENING (2026-12-25): RAISED 0.15 -> 0.30, AND THE FORCES ABOVE ARE SUPERSEDED. Every
+#: figure above holds the lid's plate rigid. It is not: a plate analysis of the real lid held by
+#: its five screws gives about 400 N/mm at the pillar, a tenth of the 4183 N/mm used above, so the
+#: lid is the spring that sets the force. That makes 0.15 mm too LITTLE, not too much. See
+#: README.md, "The lid's screws", for the analysis, the tolerance band (0.10-0.50 mm) and the
+#: forces. The band assumes the bare board's thickness is measured before the lid is printed.
+PILLAR_INTERFERENCE_MM = 0.30
+
+# --- The lid's screws (owner, 2026-12-25: "Screws, less force") -----------------------------------
+#: M2 screws through tabs outside the wall, because the board fills the cavity. Part frame, (x, y).
+#: Two flank the clamp pillar and carry about 95 % of its force. They keep clear of the BNC's dish,
+#: the pack-lead saddle and the plate wing (tests/test_enclosure.py).
+LID_SCREW_Y_MM = CAVITY_MM[1] / 2 + WALL_MM + 3.5
+LID_SCREWS = ((-44.0, LID_SCREW_Y_MM), (-6.0, LID_SCREW_Y_MM), (44.0, LID_SCREW_Y_MM),
+              (-44.0, -LID_SCREW_Y_MM), (44.0, -LID_SCREW_Y_MM))
+LID_TAB_W_MM = 12.0
+#: Reach of a tab beyond the wall's outer face, millimetres: 3.5 mm either side of the screw, so
+#: the insert keeps 1.85 mm of wall (Tappex asks 1.35) and a boss over its 6.0 mm minimum.
+LID_TAB_REACH_MM = 7.0
+#: The lid is thicker at its tabs, where it bends hardest; the pad runs back over the wall.
+LID_TAB_T_MM = 5.0
+LID_SCREW_CLEARANCE_D_MM = 2.4
+#: The insert (the chair bosses' Tappex 002M2) goes in from BELOW, up against this shoulder, so
+#: the screw pulls it into resin and not out of its glue.
+LID_LUG_SHOULDER_MM = 2.0
+LID_LUG_H_MM = 7.5
+#: Screw: M2 x 10. Lid tab 5.0 + shoulder 2.0 + insert 3.1 = 10.1.
+LID_SCREW_L_MM = 10.0
+
+#: "ON", engraved beside the power switch's slot at its terminal-1 end. E-Switch P040040 Rev C
+#: draws the actuator over terminal 1 with terminals 1 and 2 (common) closed, and SW1 pin 1 is VBAT.
+ON_MARK_H_MM = 3.2
+ON_MARK_STROKE_MM = 0.6
+ON_MARK_DEPTH_MM = 0.4
 
 OUT = Path(__file__).parent / "out"
 
@@ -1398,6 +1438,62 @@ def npf_keepout():
                 PLATE_CENTRE_Z_MM - half, PLATE_CENTRE_Z_MM + half)
 
 
+def build_lid_lugs():
+    """The base's five lid-screw lugs, in the BASE's frame: a block outside the wall, flush with
+    the base's top, over a 45-degree wedge that prints without supports of its own. Bored right
+    down for the insert, except the shoulder at the top, which takes only the screw."""
+    lugs = None
+    face = CAVITY_MM[1] / 2 + WALL_MM
+    z1, z0 = _BASE_TOP_Z_MM, _BASE_TOP_Z_MM - LID_LUG_H_MM
+    a = (Align.CENTER, Align.CENTER, Align.MIN)
+    for x, y in LID_SCREWS:
+        s = 1.0 if y > 0 else -1.0
+        half = LID_TAB_W_MM / 2
+        block = _box(x - half, x + half, s * (face - 0.01), s * (face + LID_TAB_REACH_MM), z0, z1)
+        with BuildPart() as wedge:
+            with BuildSketch(Plane.YZ.offset(x - half)):
+                with BuildLine():
+                    Polyline((s * (face - 0.01), z0), (s * (face + LID_TAB_REACH_MM), z0),
+                             (s * (face - 0.01), z0 - LID_TAB_REACH_MM), close=True)
+                make_face()
+            extrude(amount=LID_TAB_W_MM)
+        lug = block + wedge.part
+        lug = lug - Pos(x, y, 0.0) * Cylinder(BUSHING_D_MM / 2, z1 - LID_LUG_SHOULDER_MM, align=a)
+        lug = lug - Pos(x, y, 0.0) * Cylinder(LID_SCREW_CLEARANCE_D_MM / 2, z1 + 1.0, align=a)
+        lugs = lug if lugs is None else lugs + lug
+    return lugs
+
+
+def lid_tab_pads():
+    """The lid's five screw tabs, in the LID's frame, before their holes."""
+    face = CAVITY_MM[1] / 2 + WALL_MM
+    half = LID_TAB_W_MM / 2
+    return [_box(x - half, x + half, math.copysign(face - WALL_MM, y),
+                 math.copysign(face + LID_TAB_REACH_MM, y), 0.0, LID_TAB_T_MM)
+            for x, y in LID_SCREWS]
+
+
+def on_mark():
+    """"ON" as strokes (no font, so it is the same solid on every machine), in the LID's frame,
+    centred between the switch slot's terminal-1 end and the lid's edge, as a cutter."""
+    (feature,) = [f for o, f in lid_opening_features()
+                  if o.footprint_id == "wl-xtilt:SW_Slide_SPDT_E-Switch_EG1218"]
+    fx, fy = board_to_part(feature[0], feature[1])
+    h, s = ON_MARK_H_MM, ON_MARK_STROKE_MM
+    o_w, n_w, gap = 2.4, 2.2, 0.7
+    left = -(CAVITY_MM[0] / 2 + WALL_MM)
+    x0 = (left + fx - SW1_SLOT_L_MM / 2 - (o_w + gap + n_w)) / 2
+    y0 = fy - h / 2
+    z0, z1 = WALL_MM - ON_MARK_DEPTH_MM, WALL_MM + 1.0
+    ring = (_box(x0, x0 + o_w, y0, y0 + h, z0, z1)
+            - _box(x0 + s, x0 + o_w - s, y0 + s, y0 + h - s, z0 - 1.0, z1 + 1.0))
+    n0 = x0 + o_w + gap
+    n = (_box(n0, n0 + s, y0, y0 + h, z0, z1) + _box(n0 + n_w - s, n0 + n_w, y0, y0 + h, z0, z1)
+         + _obround((n0 + s / 2, y0 + h - s / 2), (n0 + n_w - s / 2, y0 + s / 2), s / 2, z0,
+                    z1 - z0))
+    return ring + n
+
+
 def build_base():
     """Base shell: floor, walls, one boss + bushing bore per BOLT_XY_MM, the pack-lead entry
     and its saddle in front of J1, and the NP-F plate wing on +X.
@@ -1460,7 +1556,7 @@ def build_base():
                        t["tunnel_z0"], t["tunnel_z1"])
 
     # --- The NP-F plate wing.
-    return part + build_npf_plate_mount()
+    return part + build_npf_plate_mount() + build_lid_lugs()
 
 
 def build_lid():
@@ -1543,7 +1639,15 @@ def build_lid():
     r = BANK_CELL_D_MAX_MM / 2 + BANK_RELIEF_LATERAL_MM
     for a, b in zip(cans, cans[1:]):
         part = part - _obround(a, b, r, -1.0, 1.0 + BANK_RELIEF_DEPTH_MM)
-    return part
+
+    # --- The screw tabs, their holes, and the switch's ON mark.
+    for pad in lid_tab_pads():
+        part = part + pad
+    for x, y in LID_SCREWS:
+        part = part - Pos(x, y, -1.0) * Cylinder(
+            LID_SCREW_CLEARANCE_D_MM / 2, LID_TAB_T_MM + 2.0,
+            align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return part - on_mark()
 
 
 def main() -> None:

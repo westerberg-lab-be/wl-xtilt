@@ -33,7 +33,8 @@ This writes `tilt-base` and `tilt-lid`, as STL and STEP, to `enclosure/out/`. Pr
 |---|---|---|
 | Sony NP-F battery, **no USB port** | 1, plus a spare | Charge it off the box |
 | Battery plate, Adafruit 2089 | 1 | Check its grip and thickness before buying more |
-| Brass insert, Tappex 002M2 | 4 | Pressed in and bonded with epoxy |
+| Brass insert, Tappex 002M2 | 9 | Four for the chair, five for the lid. Bonded with epoxy |
+| M2 × 10 socket-head screws, stainless | 5 | They hold the lid |
 | M2 screws, from the chair side | 4 | Bracket thickness + 9.0 to 10.6 mm long |
 | M3 screws and nuts, for the plate | 4 | Plate thickness at its holes + 4.4 to 6.6 mm. A longer screw bottoms out |
 | JST PHR-2 housing and SPH-002T-P0.5S contacts | 1 and 2 | Needs the JST crimp tool |
@@ -76,7 +77,8 @@ expected value and a stop condition for each step. Set the jumpers first:
 
 ![Exploded view of the parts](media/device-exploded.webp)
 
-1. Bond the four brass inserts at the **top** of their bores, from inside the box. Let the epoxy
+1. Bond five inserts into the lid tabs on the base, **from below**, up against the shoulder.
+   Bond the other four brass inserts at the **top** of their bores, from inside the box. Let the epoxy
    cure.
 2. Line the base and lid with overlapping copper foil. Keep it clear of the four bolt columns, and
    leave one tab long enough to reach the board. The lid's foil must touch the base's foil when
@@ -86,15 +88,19 @@ expected value and a stop condition for each step. Set the jumpers first:
    the foil's only connection to the circuit.
 5. Plug in the battery lead through the side opening and secure it to the saddle with a cable tie.
 6. Fit the light pipes, then the lid. Its pillar must land beside the sensor, not on it.
+   Tighten the five screws a little at a time, in turn, until the lid meets the walls. Stop there.
 7. Screw the box to its bracket from the chair side.
 
-### Open: the lid has no fasteners
+### The lid's screws
 
-The pillar clamps the board only while something holds the lid down, and **the printed parts have no
-screw holes, clips or posts for that**. The force is large: about 600 N by calculation, and up to
-about 1040 N at the edge of the printer's tolerance
-([enclosure notes](../enclosure/README.md)). **Settle this before printing a box for use.** It does
-not affect the circuit board.
+Five M2 × 10 screws hold the lid. The lid bends slightly as they tighten, and that spring presses
+the board onto the sensor's mount with about 115 N (calculated; 38 to 190 N across the printer's
+tolerance).
+
+> [!IMPORTANT]
+> **Measure the bare board's thickness before you print the lid.** Boards are normally only within
+> 10 % of 1.6 mm, which is as large as the whole allowance. Put the measured value in
+> `BOARD_THICKNESS_MM` in `wl_xtilt/geometry.py`, then generate the lid.
 
 ## 7. Calibrate
 

@@ -469,7 +469,7 @@ def _raster(s, name, w, scale=1.5):
 def callouts():
     _callouts("panel", "device-panel", 1280, 800, (190, 88, 1000), [
         ("bnc", "l", 60, "Output (BNC)", "to the sensor hub"),
-        ("switch", "l", 640, "Power", "slide ON before the session"),
+        ("switch", "l", 640, "Power", "toward the ON mark"),
         ("gauge2", "l", 745, "Battery gauge", "three bars, lit by TEST"),
         ("test", "l", 330, "TEST", "hold to check"),
         ("trim", "r", 60, "Gain trim", "calibration only"),
@@ -478,7 +478,7 @@ def callouts():
         "Top view of the box with its controls labelled: BNC output, power switch, battery "
         "gauge, TEST button, gain trim and the battery on its plate.")
     _callouts("exploded", "device-exploded", 1280, 860, (90, 40, 1130), [
-        ("lid", "l", 70, "Lid", "clamps the board at the sensor"),
+        ("lid", "l", 70, "Lid", "clamps the board; five screws"),
         ("board", "l", 330, "Circuit board", "96 × 66 mm, four layers"),
         ("base", "l", 640, "Base", "printed in rigid resin"),
         ("insert", "r", 800, "Brass inserts", "the chair screws grip these"),

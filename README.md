@@ -10,9 +10,7 @@ shaking, as one analog voltage.**
 
 > [!IMPORTANT]
 > **Designed, not built.** The circuit board and its fabrication files are finished, and the
-> design review was signed on 23 December 2026. The first boards are planned for January 2027. The
-> printed box still [needs a way to fasten its lid](docs/building.md#open-the-lid-has-no-fasteners).
-> Every figure on this page is calculated, simulated or taken from a data sheet. **None has
+> design review was signed on 23 December 2026. The first boards are planned for January 2027. Every figure on this page is calculated, simulated or taken from a data sheet. **None has
 > been measured on a real unit.**
 
 ## Why it exists

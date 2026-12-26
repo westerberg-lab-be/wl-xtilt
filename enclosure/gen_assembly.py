@@ -119,6 +119,23 @@ def bushings() -> list:
     return out
 
 
+def lid_inserts() -> list:
+    """The five inserts under the lid screws' shoulders: the chair bosses' own part."""
+    ring = (Cylinder(enc.BUSHING_D_MM / 2, INSERT_L_MM, align=BOTTOM)
+            - Cylinder(1.0, INSERT_L_MM, align=BOTTOM))
+    return [Pos(x, y, LID_Z - enc.LID_LUG_SHOULDER_MM - INSERT_L_MM) * ring
+            for x, y in enc.LID_SCREWS]
+
+
+def lid_screws() -> list:
+    """M2 x 10 socket-head cap screws (ISO 4762 head: 3.8 mm across, 2.0 mm high)."""
+    top = LID_Z + enc.LID_TAB_T_MM
+    return [Pos(x, y, top) * (Cylinder(1.9, 2.0, align=BOTTOM)
+                              - Pos(0, 0, 1.0) * Cylinder(0.85, 2.0, align=BOTTOM))
+            + Pos(x, y, top - enc.LID_SCREW_L_MM) * Cylinder(1.0, enc.LID_SCREW_L_MM, align=BOTTOM)
+            for x, y in enc.LID_SCREWS]
+
+
 def light_pipes() -> list:
     out = []
     for opening, (bx, by, _) in enc.lid_opening_features():
@@ -195,6 +212,8 @@ def assembly(with_board: bool = True) -> dict[str, tuple[list, Color]]:
         "bnc_pin": ([pin], BRASS),
         "bank": (bank_cells(), INK),
         "bushings": (bushings(), BRASS),
+        "lid_inserts": (lid_inserts(), BRASS),
+        "lid_screws": (lid_screws(), STEEL),
         "light_pipes": (light_pipes(), Color("#E8ECF1")),
         "plate": ([plate()], INK),
         "plate_screws": (plate_screws(), STEEL),

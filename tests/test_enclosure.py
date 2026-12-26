@@ -696,15 +696,11 @@ def test_lid_gains_a_clamp_pillar_over_the_sensor_boss():
 
 
 def test_pillar_interference_is_nonzero_and_provisional():
-    # Guards the controller ruling itself: a strictly positive, named interference, not a
-    # silently-reverted 0.0 (which is exactly the "hard, non-compliant bearing surface"
-    # defect this ruling exists to close) and not something implausibly large either --
-    # bounded above by the process-tolerance order of magnitude the ruling itself named
-    # (roughly 0.1-0.2mm). TASK 12C: the chosen figure (0.15mm) now sits INSIDE that band
-    # (round 1's own 0.05mm sat below it, on purpose, because the OLD geometry's buckling
-    # capacity could not safely support the band itself -- see PILLAR_INTERFERENCE_MM's
-    # own comment for the grown-geometry derivation that made 0.15mm safe).
-    assert 0.0 < PILLAR_INTERFERENCE_MM <= 0.2
+    # A strictly positive, named interference, never a silently reverted 0.0. The old upper bound
+    # (0.2 mm) belonged to a lid treated as rigid; since 2026-12-25 the lid's own bending is the
+    # spring (enclosure/README.md, "The lid's screws"), and 0.4 mm keeps its worst case, 0.2 mm
+    # higher, under the resin's strength. The low end: tests/test_lid_fastening.py.
+    assert 0.0 < PILLAR_INTERFERENCE_MM <= 0.4
 
 
 @pytest.mark.committed_board

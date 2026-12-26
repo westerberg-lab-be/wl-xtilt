@@ -123,7 +123,7 @@ Tasks 1–8, all complete. In short:
 
 One line each; the reasoning is where each points.
 
-- **The lid has no fasteners (found 2026-12-25, writing the build guide).** `build_base()` and `build_lid()` cut no screw holes, clips or posts, read from the produced solids. The clamp pillar needs the lid held down against about 625 N nominal (0.15 mm × the stiffness behind the 1041.7 N worst case at 0.25 mm; derived, `enclosure/README.md`, "Task 12d"), which says the fastener "is still unselected". Settle it before printing a box for use. The board and its order are not affected.
+- **The lid's screws: check on the first box (2026-12-25).** Five M2 × 10 screws into Tappex 002M2 inserts, `PILLAR_INTERFERENCE_MM` 0.30 (owner: "Screws, less force"). Calculated, not measured (`enclosure/README.md`, "The lid's screws"). Measure the bare board and set `BOARD_THICKNESS_MM` before printing the lid; check that the lid meets the walls, that the board cannot be moved at the sensor, and that ON is where the mark says.
 - **Pack mass on the chair:** up to 348 g (an F970 plus the plate) hangs off one side of a resin box bolted to the chair; the coupling is yours (NP-F spec §2, `enclosure/README.md`).
 - **NP-F plate choice and rating:** Adafruit 2089 is provisional — no current rating published, F970 not named, no dimensioned drawing.
 - **Inrush data:** the 1.88 A bound comes from `J1`'s 2 A rating because Sony publishes no pack-protection data.

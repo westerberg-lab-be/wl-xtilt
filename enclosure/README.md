@@ -1171,9 +1171,8 @@ now **1041.7 N** (≈106 kgf), up from 885.7. That is the force required to clos
 it is carried by whatever fastens it. This is a pre-existing property of the interference
 approach rather than something this round introduced, and it is not re-litigated here — but
 it is a large number, it grew, and the fastener that has to react it is still unselected.
-**Still open on 2026-12-25: nothing holds the lid down.** The base and lid have no screw holes,
-clips or posts (read from the produced solids). It is the first item under "Open items for the
-owner" in `docs/CHECKPOINT.md`.
+**Superseded 2026-12-25: see "The lid's screws" below.** The forces in this section hold the lid's
+plate rigid, which it is not.
 **Flag for first-article assembly:** if the lid cannot be seated by hand and reasonable
 screws, the interference — not the fastener — is the thing to revisit.
 
@@ -2197,3 +2196,45 @@ head is.
 **Consequence for this generator: nothing to cut.** The bosses, the bore and the bearing face already
 exist and are correct. No counterbore belongs on this part.
 
+## The lid's screws (2026-12-25)
+
+Until now nothing held the lid down: the base and lid had no holes, clips or posts. The owner chose
+"Screws, less force". Every figure here is **calculated, not measured**.
+
+**The old force was wrong because the lid was treated as rigid.** `k_total` = 4183 N/mm counts only
+the pillar and the boss. The 3 mm lid between its screws is far softer, and it is in series with
+them. Thin-plate finite elements (ACM rectangles, 1 mm and 0.5 mm grids; the lid's thickness read
+from the solid every 1 mm; the wall as a one-sided support; screws as clamped 3.8 mm discs;
+E = 4000 MPa, ν = 0.35, assumed) give **417 to 421 N/mm** at the pillar. The method gives a simply
+supported square plate within 0.13 % of the closed form. With the pillar and boss in series
+(4025 N/mm at the longer neck): **379 N/mm**.
+
+| `PILLAR_INTERFERENCE_MM` as built | Force on the board | Most loaded screw | Peak plate stress |
+|---|---|---|---|
+| 0.10 mm (low) | 38 N | 19 N | 8 MPa |
+| **0.30 mm (nominal)** | **114 N** | **58 N** | **25 MPa** |
+| 0.50 mm (high) | 190 N | 97 N | 42 MPa |
+
+- **Enough hold.** The whole board at an implausible 50 g is 9.2 N, so the low end has four times
+  that. Resin creeps under load; half the force could go and still leave twice.
+- **Strong enough.** Rigid 4000 is listed at 69 MPa tensile (reseller's sheet). The peak is at the
+  edge of the clamped disc, where the model exaggerates; 99.5 % of the plate is under 23 MPa at the
+  high end.
+- **No buckling.** The neck grows with the interference, 2.65 to 2.80 mm: P_cr is 1499 N (was
+  1668 N, reproduced), 7.9 times the highest force.
+- **The board's thickness must be measured first.** The ±0.2 mm band is the pillar's and the wall's
+  ±0.1 mm added straight. A board's usual ±10 % is another ±0.16 mm, which would turn the low end into a gap of
+  0.06 mm and no hold at all. The lid is printed after the board arrives, so set
+  `BOARD_THICKNESS_MM` from the real one.
+
+**Layout.** The board fills the cavity, so the screws stand in tabs outside the long walls. The box
+grows from 73 to 87 mm there, inside the 96 mm battery wing. Two screws flank the pillar and carry
+nearly all of its force. Five, not six: the battery lead's saddle is where a sixth would go.
+
+**Inserts go in from below, against a 2 mm shoulder,** so a screw pulls its insert into resin
+instead of out of its glue. Same part as the chair bosses. Screw: M2 × 10 (tab 5.0 + shoulder 2.0
++ 3.0 in the insert).
+
+**The ON mark** is engraved at the slot's end over terminal 1. E-Switch's drawing P040040 Rev C
+shows the actuator over terminal 1 with terminals 1 and 2 closed, and pin 1 is `VBAT`. Confirm it on
+the first unit with TEST.

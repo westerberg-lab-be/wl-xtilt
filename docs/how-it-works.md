@@ -71,7 +71,7 @@ bolts**.
   The rest of the box can flex without affecting it.
 - The screw comes from the chair side and grips a brass insert at the top of that column.
 - A pillar on the lid presses the board onto the column beside the sensor, so it cannot rattle.
-  What holds the lid itself down is [still open](building.md#open-the-lid-has-no-fasteners).
+  [Five screws](building.md#the-lids-screws) hold the lid, and its slight bend keeps the pressure on.
 - The target is a first resonance above about 500 Hz, to be checked with a tap test.
 
 The resin does not block interference, so the inside is lined with copper foil, joined to the
