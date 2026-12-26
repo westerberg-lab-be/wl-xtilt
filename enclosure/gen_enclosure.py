@@ -491,7 +491,7 @@ FORM4B_PRINT_TOLERANCE_MM = 0.1
 #: Clearance the clamp keeps from parts it must not touch, millimetres: print plus placement.
 CLAMP_CLEARANCE_MM = 0.25
 #: Ganter GN 616-M5 spring plunger, plastic (POM) pin: maker's table, read 2026-12-25. Thread
-#: outside diameter, pin diameter, body length (+0.2) and travel.
+#: outside diameter, pin diameter, body length (sources differ: +0.2 or +-0.2) and travel.
 PLUNGER_BODY_D_MM = 5.0
 PLUNGER_PIN_D_MM = 2.4
 PLUNGER_L_MM = 18.0
@@ -504,8 +504,9 @@ PLUNGER_KN_N = (6.0, 20.0)
 #: the print, the board's thickness and the foil can move it either way.
 PLUNGER_NOSE_H_MM = PLUNGER_TRAVEL_MM / 2
 #: From U5's centre to the sensor plunger's axis. U5's 3.0 mm half-width and the body's 2.5 mm
-#: radius leave 0.8 mm, against 0.56 mm of lid shift, bond slack, print, placement and tilt.
-SENSOR_CLAMP_R_MM = 6.3
+#: radius leave 1.1 mm, against 0.93 mm of errors added straight (README.md, "Room beside the
+#: sensor"; tests/test_lid_fastening.py holds the sum).
+SENSOR_CLAMP_R_MM = 6.6
 #: The base's support under the sensor pin, which lands beyond the boss: its radius.
 CLAMP_PAD_R_MM = 2.5
 #: The other three pins, as board-frame offsets from BOLT_XY_MM[1:]. Each lands on its boss,
@@ -518,6 +519,11 @@ PLUNGER_BORE_D_MM = 5.2
 PLUNGER_SOCKET_D_MM = 8.0
 PLUNGER_CAP_MM = 1.5
 PLUNGER_SOCKET_ABOVE_BOARD_MM = (3.0, 3.0, 3.0, 5.6)
+#: Two grooves in the lid's underside beside the sensor's socket: the strong plunger carries two
+#: lengthwise marks, and nothing else tells a builder which of the four sockets is its own.
+SOCKET_MARK_L_MM = 5.0
+SOCKET_MARK_W_MM = 0.8
+SOCKET_MARK_DEPTH_MM = 0.5
 
 # --- The lid's screws (owner, 2026-12-25: "Screws, less force") -----------------------------------
 #: M2 screws through tabs outside the wall, because the board fills the cavity. Part frame, (x, y).
@@ -1125,6 +1131,14 @@ def lid_tab_pads():
             for x, y in LID_SCREWS]
 
 
+def socket_marks() -> list:
+    """The two grooves beside the sensor plunger's socket, in the LID's frame, as cutters."""
+    x, y = board_to_part(*sensor_clamp_centre())
+    x0, half = x - PLUNGER_SOCKET_D_MM / 2 - 1.5, SOCKET_MARK_L_MM / 2
+    return [_box(x0 - d - SOCKET_MARK_W_MM, x0 - d, y - half, y + half, -1.0, SOCKET_MARK_DEPTH_MM)
+            for d in (0.0, 2.0)]
+
+
 def on_mark():
     """"ON" as strokes (no font, so it is the same solid on every machine), in the LID's frame,
     centred between the switch slot's terminal-1 end and the lid's edge, as a cutter."""
@@ -1262,6 +1276,9 @@ def build_lid():
             PLUNGER_SOCKET_D_MM / 2, seat + PLUNGER_CAP_MM - z0, align=a)
         part = part - Pos(px, py, z0 - 1.0) * Cylinder(
             PLUNGER_BORE_D_MM / 2, seat - z0 + 1.0, align=a)
+
+    for groove in socket_marks():
+        part = part - groove
 
     # --- The screw tabs, their holes, and the switch's ON mark.
     for pad in lid_tab_pads():

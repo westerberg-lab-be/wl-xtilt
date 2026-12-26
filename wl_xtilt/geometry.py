@@ -39,7 +39,7 @@ WALL_MM = 3.0
 #: a bare literal) by tests/test_enclosure.py::test_board_thickness_matches_the_real_pcb.
 #: Lives here, not as a local literal in enclosure/gen_enclosure.py, for the same reason
 #: every other constant in this module does: it is a physical property of the real board
-#: that a second generator (today, the enclosure's clamp pillar, which needs it to find
+#: that a second generator (today, the enclosure's spring plungers, which need it to find
 #: the board's own TOP face) must not hold its own copy of. See this module's own
 #: docstring above.
 BOARD_THICKNESS_MM = 1.6

@@ -107,7 +107,7 @@ imported module):
 
 | Feature | Where, from the enclosure generator | What may stand there |
 |---|---|---|
-| Plunger, pin *(replaced the clamp pillar 2026-12-25)* | `PLUNGER_PIN_D_MM` 2.4 on `sensor_clamp_centre()` = (24.0, 11.7); reaches the board's top face | nothing: no courtyard within 1.2 + `CLAMP_CLEARANCE_MM` 0.25 mm of the axis, whatever its height |
+| Plunger, pin *(replaced the clamp pillar 2026-12-25)* | `PLUNGER_PIN_D_MM` 2.4 on `sensor_clamp_centre()` = (24.0, 11.4); reaches the board's top face | nothing: no courtyard within 1.2 + `CLAMP_CLEARANCE_MM` 0.25 mm of the axis, whatever its height |
 | Plunger, steel body | `PLUNGER_BODY_D_MM` 5.0, from `PLUNGER_NOSE_H_MM` 1.15 mm above the board up | a part no taller than 1.15 − 0.25 = 0.9 mm within 2.5 + 0.25 mm, by `PART_HEIGHTS_MM` |
 | Support under the pin | `CLAMP_PAD_R_MM` 2.5 on the plunger's axis, under the board's bottom face | as the boss, below, within 2.5 + 0.25 mm |
 | Captive-bolt boss | `BOSS_D_MM` 11.5 on `boss_centres()[0]` = (24, 18), under the board's bottom face | any part on the top face; no part with through-hole leads (they come out of the bottom face) within 5.75 + 0.25 mm |
@@ -118,7 +118,7 @@ are exempt. The generator asserts the model on every placed part (`self_check_se
 the committed board, with board-free controls beside it; and `tests/test_lid_fastening.py::
 test_each_plunger_clears_every_part` checks all four plungers and their printed sockets. **Where the
 text below still says "clamp pillar", read the plunger beside the sensor:** its socket is the same
-8.0 mm across as the pillar's fat stage was, and its axis is 1.9 mm farther from the sensor.
+8.0 mm across as the pillar's fat stage was, and its axis is 2.2 mm farther from the sensor.
 
 **Where the capacitors went.** `sensor_decoupling_layout()` puts each beside the pin it
 serves, straight out from the sensor's right-hand column, its courtyard `CLUSTER_GAP` off the
@@ -220,7 +220,7 @@ lab's 3.0 mm (`SENSOR_CAP_MAX_MM`). The data sheet states no distance. 0402s wou
 closer and were declined on DC bias (above).
 
 **Heights and the pillar.** No sensor capacitor stands under the lid's clamp pillar: the
-nearest courtyard, `C48`'s, is 4.63 mm from the plunger's axis (4.40 mm from the old pillar's)
+nearest courtyard, `C48`'s, is 4.73 mm from the plunger's axis (4.40 mm from the old pillar's)
 against the socket's 4.0 mm
 (*derived*); the generator's model check passes on every part. All are surface-mount on the top
 face, so the boss under the board does not constrain them. The lid does not change.

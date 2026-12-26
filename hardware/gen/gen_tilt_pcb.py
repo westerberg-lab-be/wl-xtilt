@@ -565,7 +565,7 @@ SENSOR_SHELF_Y0_MM = 25.0
 #: under the clamp must be reasoned against its Z-profile. This box avoids the question
 #: instead of answering it: it is DISJOINT IN XY from everything the band is reserved for, so
 #: no part height matters. The plunger's socket is a PLUNGER_SOCKET_D_MM (8.0) circle at
-#: enclosure/gen_enclosure.py's sensor_clamp_centre() = (24.0, 11.7), reaching x = 28.0;
+#: enclosure/gen_enclosure.py's sensor_clamp_centre() = (24.0, 11.4), reaching x = 28.0;
 #: U5's courtyard reaches x = 28.2; the captive-bolt boss (under the board, BOSS_D_MM 11.5
 #: at (24, 18)) reaches x = 29.75. x0 = 34.0 clears all three by >= 4.25 mm, and y1 stops
 #: above SENSOR_SHELF_Y0_MM. tests/test_placement_generator.py asserts both against the

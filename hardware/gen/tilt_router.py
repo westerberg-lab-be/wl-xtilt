@@ -778,7 +778,7 @@ def hole_keepouts(pads: list[Pad]) -> list[tuple[float, float, tuple[str, ...]]]
     PCB's top surface" (enclosure/README.md, "Is clamping the board directly under an LCC's
     solder joints acceptable?") -- so the only metal there is the M2 shank inside the 2.2 mm
     hole (radius 1.0-1.1 mm), 0.8 mm short of the pads, with the hole wall between; the lid's
-    clamp pillar that lands round U5 is resin. The bottom face carries no pads."""
+    plunger beside U5 has a plastic pin. The bottom face carries no pads."""
     out = []
     for h in pads:
         if not h.npth:
@@ -2893,7 +2893,7 @@ def write_routing_report(board_path: Path = BOARD_PATH, drc_json: Path | None = 
             "accelerometer to close the mechanical load path (spec 7.2). "
             "tests/test_geometry.py asserts this coincidence; it is a design decision, not a "
             "collision (floorplan.md, \"Why the bolt sits where the sensor is\"; "
-            "enclosure/README.md, \"The sensor-boss clamp pillar\"). The only exception "
+            "enclosure/README.md, \"The board's four spring plungers\"). The only exception "
             "tests/test_placement.py's zero-violation tests allow.",
         "npth_inside_courtyard":
             "Same H1/U5 pair, stated the other way round by DRC.",

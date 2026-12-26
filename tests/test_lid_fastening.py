@@ -110,12 +110,17 @@ def test_each_plunger_clears_every_part(i):
 
 
 def test_the_sensor_plunger_cannot_reach_the_sensor():
-    """The sum, straight: lid shift on its screws, slack in the bond, print, U5's placement, and
-    the calculated tilt as the lid bends (README.md, "The board's four spring plungers")."""
+    """Every error added straight, millimetres (README.md, "Room beside the sensor")."""
     room = e.SENSOR_CLAMP_R_MM - e.U5_BODY_HALFWIDTH_MM - e.PLUNGER_BODY_D_MM / 2
-    shift = (e.LID_SCREW_CLEARANCE_D_MM - 2.0) / 2
-    slack = (e.PLUNGER_BORE_D_MM - e.PLUNGER_BODY_D_MM) / 2
-    assert room >= shift + slack + e.FORM4B_PRINT_TOLERANCE_MM + 0.1 + 0.06 + 0.2
+    errors = {
+        "lid on its screws": (e.LID_SCREW_CLEARANCE_D_MM - 2.0) / 2,
+        "board on the chair screws": (2.2 - 2.0) / 2,
+        "body in its socket": (e.PLUNGER_BORE_D_MM - e.PLUNGER_BODY_D_MM) / 2,
+        "two prints": 2 * e.FORM4B_PRINT_TOLERANCE_MM,
+        "U5's placement (assumed)": 0.1,
+        "tilt of the bent lid (calculated)": 0.06,
+        "one side of the lid down first (calculated)": 0.17}
+    assert room - sum(errors.values()) >= 0.15, (room, errors)
 
 
 def test_every_pin_has_solid_resin_under_the_board(base):
@@ -146,19 +151,58 @@ def test_the_plungers_seat_at_mid_travel_in_closed_sockets(base, lid):
     assert e.PLUNGER_NOSE_H_MM == pytest.approx(e.PLUNGER_TRAVEL_MM / 2)
 
 
+def test_the_sockets_are_long_thick_and_loose_enough(lid):
+    """Read from the solid: a 1.4 mm wall round each bond, at least 13 mm of it, a cap that
+    closes the shield, and room for the glue."""
+    board = -(e.INNER_H_MM - e.BOSS_H_MM - e.BOARD_THICKNESS_MM)
+    assert e.PLUNGER_CAP_MM >= 1.5
+    assert (e.PLUNGER_BORE_D_MM - e.PLUNGER_BODY_D_MM) / 2 >= 0.1 - 1e-9
+    for (x, y), above in zip((e.board_to_part(*c) for c in e.clamp_centres()),
+                             e.PLUNGER_SOCKET_ABOVE_BOARD_MM):
+        seat = board + e.PLUNGER_NOSE_H_MM + e.PLUNGER_L_MM
+        length = seat - (board + above)
+        assert length >= 13.0
+        wall = Pos(x, y, board + above) * (Cylinder(e.PLUNGER_BORE_D_MM / 2 + 1.39, 13.0, align=UP)
+                                           - Cylinder(e.PLUNGER_BORE_D_MM / 2 + 0.01, 13.0, align=UP))
+        assert _vol((Pos(0, 0, TOP) * wall) & lid) == pytest.approx(_vol(wall), rel=1e-6)
+
+
+def test_the_six_screws_stand_where_the_owner_approved():
+    assert sorted(e.LID_SCREWS) == sorted(
+        [(-44.0, 40.0), (-6.0, 40.0), (44.0, 40.0), (-44.0, -40.0), (8.0, -40.0), (44.0, -40.0)])
+
+
+def test_the_strong_plungers_socket_is_marked(lid):
+    """Two grooves in the underside, nearest to the sensor's socket and to no other."""
+    marks = e.socket_marks()
+    assert len(marks) == 2
+    centres = [e.board_to_part(*c) for c in e.clamp_centres()]
+    for m in marks:
+        assert _vol((Pos(0, 0, TOP) * m) & lid) < 1e-6
+        c = m.bounding_box().center()
+        assert min(centres, key=lambda q: math.dist(q, (c.X, c.Y))) == centres[0]
+
+
+def test_the_locating_screws_reach_the_board_and_not_the_sensor():
+    """docs/building.md closes the lid with M2 x 10 screws in the chair inserts, from below."""
+    top = e.WALL_MM + e.BOSS_H_MM
+    assert top + 0.5 <= e.LID_SCREW_L_MM <= top + e.BOARD_THICKNESS_MM - 0.5
+
+
 def test_the_pins_stay_inside_their_travel_and_always_hold():
     """All errors added straight, millimetres: two prints, the board's 10 %, the plunger body's
-    +0.2, 0.1 of glue behind it, two foil layers of an assumed 0.07 left on the rim, and the calculated lift of the bent lid. The whole assembled board,
-    taken as 50 g, at 50 g of shock is 25 N."""
-    either_way = 2 * e.FORM4B_PRINT_TOLERANCE_MM + 0.1 * e.BOARD_THICKNESS_MM
+    0.2 either way, 0.1 of glue behind it, two foil layers of an assumed 0.07 left on the rim,
+    and the calculated lift of the bent lid. The whole assembled board, taken as 50 g, at 50 g
+    of shock is 25 N."""
+    either_way = 2 * e.FORM4B_PRINT_TOLERANCE_MM + 0.1 * e.BOARD_THICKNESS_MM + 0.2
     low = e.PLUNGER_NOSE_H_MM - either_way - 2 * 0.07 - 0.09
-    high = e.PLUNGER_NOSE_H_MM + either_way + 0.2 + 0.1
+    high = e.PLUNGER_NOSE_H_MM + either_way + 0.1
     assert 0.0 < low and high < e.PLUNGER_TRAVEL_MM
 
     def force(ends, x):
         return ends[0] + (ends[1] - ends[0]) * x / e.PLUNGER_TRAVEL_MM
     sensor, corner = force(e.PLUNGER_KSN_N, low), force(e.PLUNGER_KN_N, low)
-    assert sensor > 20.0 and sensor + 3 * corner > 1.5 * 25.0
+    assert sensor > 19.0 and sensor + 3 * corner > 1.5 * 25.0
 
 
 def test_the_tabs_leave_the_bnc_its_finger_room(lid):

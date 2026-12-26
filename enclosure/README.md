@@ -1760,7 +1760,8 @@ Build it as:
 
 - **Copper foil tape lining the inside of both the base and the lid**, covering every
   interior face **except a `LINER_KEEPOUT_R_MM` annulus around each of the four bolt
-  bosses** (see **Keep the foil off the bolt bosses**, below).
+  bosses** and, since 2026-12-25, the rim, the screw tabs and the plungers; two wires join the
+  lid's foil to the base's (last section). See also **Keep the foil off the bolt bosses**, below.
 - **Overlapping seams** — each strip of foil overlaps its neighbour (rather than butting edge to
   edge) so there is no gap in the shield at a seam.
 - **One soldered tab to board ground.** A single foil tab, soldered to `AGND` on the PCB, is the
@@ -2224,18 +2225,24 @@ sockets in the lid. Each pin lands on a boss.
 
 | Where | Type | Force at mid-travel | Over the 2.3 mm travel |
 |---|---|---|---|
-| Beside the sensor, 6.3 mm from its centre | GN 616-M5-**KSN** (strong) | about 30 N | 15 to 44 N |
+| Beside the sensor, 6.6 mm from its centre | GN 616-M5-**KSN** (strong) | about 30 N | 15 to 44 N |
 | The other three corners | GN 616-M5-**KN** (standard) | about 13 N each | 6 to 20 N |
 
-- **The two types look alike.** The strong one goes beside the sensor.
-- **The spring takes up the errors.** Two prints, a board 10 % off 1.6 mm, a long plunger body, foil
-  on the rim and the lid's bend, all added the same way, leave every pin inside its travel. Nobody
+- **Telling them apart:** the strong one has two lengthwise marks on its body
+  ([Elesa+Ganter](https://www.elesa-ganter.com/en/www/products/spring-plungers/indexing-elements--spring-plungers--gn616-ksn)).
+  Two grooves inside the lid mark its socket.
+- **The spring takes up the errors.** Two prints, a board 10 % off 1.6 mm, a plunger body 0.2 mm
+  off, foil on the rim and the lid's bend, all added the same way, leave every pin inside its travel. Nobody
   has to measure the board first.
 - **Hold.** At the weakest end of that sum the four still press with more than 1.5 times the pull of
   a 50 g board at 50 g of shock. The 50 g is an assumed mass: weigh the first board.
-- **Room beside the sensor.** The steel body stops 0.8 mm from the sensor's. Lid shift on its screws
-  (0.2 mm), bond slack (0.1), print (0.1), part placement (0.1, assumed) and tilt (0.06) add to
-  0.56 mm. `tests/test_lid_fastening.py` checks the sum.
+- **Room beside the sensor.** The steel body stops 1.1 mm from the sensor's. Added straight, the
+  errors make 0.93 mm: lid on its screws 0.2, board on the chair screws 0.1, bond slack 0.1, two
+  prints 0.2, part placement 0.1 (assumed), tilt 0.06, and 0.17 while one side of the lid is down
+  first. `tests/test_lid_fastening.py` checks the sum. The approved drawing had 0.8 mm.
+- **It holds only if the board is centred first.** The walls leave it 0.5 mm of play. Only screws in
+  the chair inserts centre it, so they go in **before** the lid, every time the lid is refitted.
+- **Heat.** The maker rates the plastic pins from −30 to +50 °C. No hot washing.
 - **The closed socket sets the depth,** and keeps the steel off the outside. The caps stand 3.75 mm
   above the lid. The steel floats inside the shield and touches no circuit.
 - **The base's mount is stretched** under the sensor's pin, which lands beyond the old boss. The
@@ -2249,17 +2256,22 @@ lead's saddle.
 
 | Springs | Most loaded screw | Plunger tilt at the pin | Gap along the wall | Plate stress |
 |---|---|---|---|---|
-| Mid-travel, 30 and 13 N | 75 N | 0.06 mm | 0.09 mm | 5 MPa |
-| End of travel, 44 and 20 N | 114 N | 0.09 mm | 0.13 mm | 7 MPa |
+| Mid-travel, 30 and 13 N | 75 to 86 N | 0.06 mm | 0.09 mm | 5 MPa |
+| End of travel, 44 and 20 N | 114 to 129 N | 0.09 mm | 0.13 mm | 7 MPa |
 
-(Same thin-plate model, E = 4000 MPa assumed, screws that can only pull, so prying is included.)
+(Thin-plate finite elements, E = 4000 MPa assumed, screws that can only pull, so prying is included.
+Calculated with the plunger 6.3 mm out. The higher screw loads are an independent reviewer's model;
+with almost rigid contact it gave up to 182 N, a tilt of 0.12 mm and a gap of 0.26 mm. The scripts
+are not kept here.)
 
-- **Torque: 0.06 N·m,** about 150 N of screw tension at an assumed friction factor of 0.2. That is
-  above the worst load, so the tabs stay shut. It puts about 37 MPa on the 4.0 mm² shoulder over each
+- **Torque: 0.06 N·m,** about 150 N of screw tension at an assumed friction factor of 0.2, and
+  100 to 200 N for factors of 0.3 to 0.15. Mid-travel stays under all of that. With every spring at
+  the end of its travel a tab could open slightly; the springs would still hold the board. It puts about 37 MPa on the 4.0 mm² shoulder over each
   insert; Rigid 4000 is listed at 69 MPa tensile (reseller's sheet).
+- **Resin relaxes.** Check the torque again after a day, and whenever the battery plate is checked.
 - **Stop when the tabs seat.** The lid may stand about 0.1 mm off the walls between them. That is
   the design, not a loose lid.
-- **So the shield cannot rely on the rim.** Two short flexible wires join the lid's foil to the
+- **So the shield cannot rely on the rim.** Two short insulated wires join the lid's foil to the
   base's, and the foil stays off the rim, the tabs and the bosses.
 - **Inserts go in from below, against a 2 mm shoulder,** so a screw pulls its insert into resin
   instead of out of its glue. Same part as the chair bosses. Screw: tab 5.0 + shoulder 2.0 + 3.0 in

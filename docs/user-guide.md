@@ -96,6 +96,8 @@ g = volts_to_g(samples, gentle)    # a box set to 0.25 g full scale
   reading.
 - **Screw it hard against a rigid part of the chair.** No foam, tape, rubber or long brackets: on
   a soft mount the box measures its own wobble.
+- **Keep it below 50 °C,** and never hot-wash it. The plastic pins that hold the board are not rated
+  for more.
 - **Keep the lid side reachable,** and keep the box, its battery and its cable out of the animal's
   reach.
 - **Do not add a ground strap** or a second receiver on a BNC tee. The box must float, and only a
