@@ -30,7 +30,7 @@ it runs on a camera battery with no connection to mains power.
 
 ## At a glance
 
-| | |
+| Property | Value |
 |---|---|
 | **Measures** | Chair vibration above 2 Hz, all three axes combined into one RMS value |
 | **Output** | 0–5 V on a BNC: `V = 0.250 + 4.750 × (a / 1 g)` |
@@ -38,7 +38,7 @@ it runs on a camera battery with no connection to mains power.
 | **Response** | 187 ms averaging, then a 10 Hz low-pass |
 | **Direction error** | ±7.4 %, whichever way the chair shakes |
 | **Battery** | Sony NP-F camera pack, swappable while it runs |
-| **Runtime** | About 9 days on a 2200 mAh pack, at the 10 mA design load |
+| **Runtime** | Up to about 9 days on a 2200 mAh pack, at the 10 mA design load |
 | **Board** | 96 × 66 mm, four layers, analog parts only |
 | **Box** | Printed in Rigid 4000 resin on a Formlabs Form 4B |
 
@@ -67,9 +67,9 @@ pip install git+https://github.com/westerberg-lab-be/wl-xtilt.git
 
 ## Inside
 
-| The parts | The circuit board |
-|---|---|
-| ![Exploded view with labels: lid, circuit board, base, brass inserts, battery plate, battery](docs/media/device-exploded.webp) | ![Circuit board with labels: output, accelerometer, TEST button, gain trim, backup bank, battery input](docs/media/device-board.webp) |
+![Exploded view with labels: lid, circuit board, base, brass inserts, battery plate, battery](docs/media/device-exploded.webp)
+
+![Circuit board with labels: output, accelerometer, TEST button, gain trim, backup bank, battery input](docs/media/device-board.webp)
 
 **[Open the 3D model](model/wl-xtilt.stl)** to turn it around in your browser. A color version and
 notes on what is simplified are in [`model/`](model/README.md).

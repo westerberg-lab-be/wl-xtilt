@@ -483,7 +483,7 @@ def callouts():
         ("base", "l", 640, "Base", "printed in rigid resin"),
         ("insert", "r", 800, "Brass inserts", "the chair screws grip these"),
         ("plate", "r", 60, "Battery plate", "bolted to the base"),
-        ("pack", "r", 640, "Battery", "Sony NP-F, any size")],
+        ("pack", "r", 640, "Battery", "Sony NP-F, no USB port")],
         "The parts", "Exploded view: lid, circuit board, base, battery plate and battery pack.")
     _callouts("board", "device-board", 1280, 880, (110, 30, 1080), [
         ("sensor", "l", 250, "Accelerometer", "three axes, analog"),
@@ -491,7 +491,7 @@ def callouts():
         ("bnc", "l", 60, "Output (BNC)", "0–5 V"),
         ("trimmer", "r", 90, "Gain trim", "set once, by gravity"),
         ("bank", "r", 330, "Backup bank", "carries a battery swap"),
-        ("j1", "r", 820, "Battery input", "keyed connector")],
+        ("j1", "r", 820, "Battery input", "pin 1 is positive")],
         "The circuit board", "The assembled board with its main parts labelled.")
     banner()
 

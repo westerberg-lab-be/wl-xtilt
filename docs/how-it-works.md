@@ -56,7 +56,8 @@ measured on the first unit.
   knock of seating it.
 
 If a swap outlasts the backup bank, the marker switches off before the supply fails. A box that
-ran out therefore reads as dead, not as swapping.
+ran out therefore reads as dead, not as swapping. That is simulated for the first minute only. Later,
+as the last voltage drains away, the output may rise to about 0.13 V again.
 
 ## The mechanics
 

@@ -22,7 +22,7 @@ PYTHONPATH=. python3 enclosure/gen_assembly.py --step wl-xtilt.step
 | BNC connector | Drawn here: the maker's height, a generic shape |
 | Backup capacitors | Drawn here at their real size; KiCad's stock model is too short |
 | Battery plate | A slab with the published size and holes; no drawing is published |
-| Battery | A block the size of an NP-F550. Larger packs also fit |
+| Battery | A block the size of an NP-F550. The box is designed for packs up to NP-F970 size; that fit is unconfirmed |
 | Battery lead, light pipes | Illustrative |
 
 The copper foil lining and the chair screws are left out.

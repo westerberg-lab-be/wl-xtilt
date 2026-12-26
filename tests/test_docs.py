@@ -68,7 +68,7 @@ def test_the_documents_numbers_are_the_designs():
     for bars, v in enumerate(nb.gauge_thresholds_v(), 1):
         assert f"| {bars} | above {v:.2f} V |" in user
     hours = 2.2 / nb.design_load_a()
-    assert f"About {hours / 24:.0f} days on a 2200 mAh pack" in readme
+    assert f"Up to about {hours / 24:.0f} days on a 2200 mAh pack" in readme
     # three comparator inputs sit on VBAT_SENSE (tests/test_netlist.py counts them)
     aged = nb.holdover_eol_s(nb.gauge1_cue_min_v(3), nb.design_load_a())
     assert f"about {aged:.0f} seconds" in user, aged

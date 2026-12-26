@@ -52,9 +52,9 @@ PYTHONPATH=. python3 enclosure/gen_enclosure.py
 > Regenerating the top schematic sheet gives it a new identity and silently disconnects the other
 > four. Always regenerate all of them together, in the order the hardware guide gives.
 
-The full recipe, from schematic to routed board, is in the
-[hardware guide](../hardware/README.md#regenerating). Read its
-[gotchas](../hardware/README.md#gotchas-found-the-hard-way) first. KiCad's tools can rewrite
+The order for the schematic sheets is under
+[gotchas](../hardware/README.md#gotchas-found-the-hard-way) in the hardware guide, and the board and
+fabrication steps are under [regenerating](../hardware/README.md#regenerating). Read both first. KiCad's tools can rewrite
 `tilt.kicad_pro`; restore it with git before you commit.
 
 ### Fabrication files

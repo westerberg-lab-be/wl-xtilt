@@ -9,7 +9,7 @@ position comes from `wl_xtilt.geometry` or is read off that board. `--parts` wri
 per part and the board as a GLB with its copper, mask and silkscreen; `render_assembly.py`
 (Blender) turns those into the pictures in `docs/media/` and the committed `model/`.
 
-What is NOT the real part's drawing, and is labelled so in docs/hardware-overview.md:
+What is NOT the real part's drawing, and is labelled so in model/README.md:
 
 - The BNC. KiCad ships no model for it. Its height is Amphenol 112404's own (13.70 mm); its
   shape is a plain BNC jack.

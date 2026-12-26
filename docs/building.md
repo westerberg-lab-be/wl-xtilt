@@ -13,7 +13,7 @@ Everything PCBWay needs is in [`hardware/tilt/fab/`](../hardware/tilt/fab/), and
 | Board | 96 × 66 mm, 4 layers, 1.6 mm, 1 oz copper |
 | Finish | Black mask, white print, immersion gold |
 | Vias | "All vias filled with resin and capped": **yes**. "Via in pad": **no** (the two exclude each other) |
-| Quantity | 5 boards, 1 assembled, turnkey |
+| Quantity | 5 boards, 1 assembled, turnkey. Ask PCBWay to confirm it accepts assembling 1 of 5 |
 
 **Check the stock of every part on the day you order.**
 
@@ -35,7 +35,7 @@ This writes `tilt-base` and `tilt-lid`, as STL and STEP, to `enclosure/out/`. Pr
 | Battery plate, Adafruit 2089 | 1 | Check its grip and thickness before buying more |
 | Brass insert, Tappex 002M2 | 4 | Pressed in and bonded with epoxy |
 | M2 screws, from the chair side | 4 | Bracket thickness + 9.0 to 10.6 mm long |
-| M3 screws and nuts, for the plate | 4 | Length depends on the plate's thickness |
+| M3 screws and nuts, for the plate | 4 | Plate thickness at its holes + 4.4 to 6.6 mm. A longer screw bottoms out |
 | JST PHR-2 housing and SPH-002T-P0.5S contacts | 1 and 2 | Needs the JST crimp tool |
 | 2.54 mm jumper shunts | 2 | The board does not work without them |
 | Copper foil tape | 1 roll | For the shield |
@@ -52,25 +52,41 @@ expected value and a stop condition for each step. Set the jumpers first:
 | Jumper | Fit the shunt on | Selects |
 |---|---|---|
 | JP1 | pins 1–2 | ±2 g sensor range |
-| JP2 | pins 1–2 | 1.0 g full scale (pins 2–3: 0.25 g) |
+| JP2 | pins 1–2 | 1.0 g full scale (pins 2–3: 0.25 g, which needs its own calibration) |
 
 > [!CAUTION]
 > The backup bank stays charged with the switch off, and it can push several amps into a short.
 > Check it with a meter before you touch the board.
 
-## 5. Assemble
+## 5. Make the battery lead
+
+> [!CAUTION]
+> **Nothing stops you wiring this backwards, and that puts a near short across the battery.** The
+> connector is keyed, but the wires you crimp into it are not marked, and Adafruit does not publish
+> which is which.
+
+1. Cut the barrel plug off the plate's lead.
+2. Put a charged pack on the plate. With a meter, find the wire that reads **+7 to +8.4 V**
+   against the other, and mark it. Take the pack off, and keep the bare ends apart.
+3. Crimp the marked wire into **pin 1** of the JST housing (+) and the other into **pin 2** (−).
+4. Put the pack back and meter the housing: pin 1 must be positive. **Only then plug it into the
+   board.**
+
+## 6. Assemble
 
 ![Exploded view of the parts](media/device-exploded.webp)
 
 1. Bond the four brass inserts at the **top** of their bores, from inside the box. Let the epoxy
    cure.
 2. Line the base and lid with overlapping copper foil. Keep it clear of the four bolt columns, and
-   solder one tab to the board's shield pad, `TP2`.
-3. Bolt the battery plate to the base, so that packs slide on **downward**.
-4. Lower the board onto the columns. Plug in the battery lead through the side opening and secure
-   it to the saddle with a cable tie.
-5. Fit the light pipes, then the lid. Its pillar must land beside the sensor, not on it.
-6. Screw the box to its bracket from the chair side.
+   leave one tab long enough to reach the board. The lid's foil must touch the base's foil when
+   closed; check that with a meter.
+3. Bolt the battery plate to the base so that a pack slides on **downward**, and gravity holds it.
+4. Lower the board onto the columns and solder the foil tab to its shield pad, `TP2`. This must be
+   the foil's only connection to the circuit.
+5. Plug in the battery lead through the side opening and secure it to the saddle with a cable tie.
+6. Fit the light pipes, then the lid. Its pillar must land beside the sensor, not on it.
+7. Screw the box to its bracket from the chair side.
 
 ### Open: the lid has no fasteners
 
@@ -80,9 +96,15 @@ about 1040 N at the edge of the printer's tolerance
 ([enclosure notes](../enclosure/README.md)). **Settle this before printing a box for use.** It does
 not affect the circuit board.
 
-## 6. Calibrate
+## 7. Calibrate
 
-Gravity is the reference, so no shaker is needed.
+Gravity is the reference, so no shaker is needed. These steps are for the **1.0 g** setting (JP2 on
+pins 1–2).
+
+> [!CAUTION]
+> **Do not spin the box with a battery simply sitting on its plate.** At this speed a pack 12 cm
+> from the axis is pulled outward at about 12 g, and nobody has confirmed that the plate has a
+> latch. Strap the pack down separately, tie down every cable, and put a guard around the spin.
 
 1. Spin the box at about 5 turns per second around a **horizontal** axis, with the sensor close to
    that axis. Two axes then see exactly 1.000 g RMS between them.
@@ -90,6 +112,10 @@ Gravity is the reference, so no shaker is needed.
    direction where the combining circuit reads 7 % low, by design.
 3. Repeat around the other two axes. All three readings should agree.
 4. Record the resting voltage and the trim's position for that unit.
+
+The 0.25 g setting cannot use this spin, because 1 g is off its scale. It needs a gentler motion and
+a fresh trim, and it cannot be trimmed exactly for every sensor: see
+[bring-up](../hardware/tilt/bring-up.md#after-bring-up).
 
 Then run the [acceptance tests](superpowers/specs/2026-08-13-wl-shook-design.md#82-acceptance-test),
 including the tap test and a timed battery swap.
