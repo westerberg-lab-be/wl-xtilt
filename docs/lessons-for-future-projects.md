@@ -795,6 +795,13 @@ Ordered so the expensive-to-reverse checks come before the work that depends on 
     your own, then `os.replace`. And never pipe a test run into `tail` without `pipefail`: the run
     that failed reported exit code 0.
 
+11. **A clamp on a flexible lid tilts as it presses.** A printed pillar was sized through four review
+    rounds with the lid taken as rigid. The lid bends, so the pillar's tip swung toward the sensor by
+    as much as the whole clearance, and stiffening the lid did not help. Model the part that carries
+    the clamp, let screws only pull (prying more than doubled their load), and prefer a bought spring
+    with travel to a printed interference: it takes up the errors a stiff clamp turns into force.
+    And ask what holds **every** corner: only one of the four was ever pressed down.
+
 ---
 
 ## 12. What this project still does not know

@@ -33,13 +33,16 @@ This writes `tilt-base` and `tilt-lid`, as STL and STEP, to `enclosure/out/`. Pr
 |---|---|---|
 | Sony NP-F battery, **no USB port** | 1, plus a spare | Charge it off the box |
 | Battery plate, Adafruit 2089 | 1 | Check its grip and thickness before buying more |
-| Brass insert, Tappex 002M2 | 9 | Four for the chair, five for the lid. Bonded with epoxy |
-| M2 × 10 socket-head screws, stainless | 5 | They hold the lid |
+| Brass insert, Tappex 002M2 | 10 | Four for the chair, six for the lid. Bonded with epoxy |
+| M2 × 10 socket-head screws, stainless | 6 | They hold the lid. Use a long 1.5 mm hex key |
+| Spring plunger, Ganter GN 616-M5-**KSN** | 1 | The strong one. It goes beside the sensor |
+| Spring plunger, Ganter GN 616-M5-**KN** | 3 | The other three corners |
+| Epoxy, two-part | 1 | For the inserts and the plungers |
 | M2 screws, from the chair side | 4 | Bracket thickness + 9.0 to 10.6 mm long |
 | M3 screws and nuts, for the plate | 4 | Plate thickness at its holes + 4.4 to 6.6 mm. A longer screw bottoms out |
 | JST PHR-2 housing and SPH-002T-P0.5S contacts | 1 and 2 | Needs the JST crimp tool |
 | 2.54 mm jumper shunts | 2 | The board does not work without them |
-| Copper foil tape | 1 roll | For the shield |
+| Copper foil tape, and two 60 mm flexible wires | 1 roll | For the shield |
 | 3 mm light pipes | 3 | No part has been chosen |
 
 You supply the chair bracket: four holes for M2 screws, a flat face, and a way to stop a loose
@@ -77,30 +80,37 @@ expected value and a stop condition for each step. Set the jumpers first:
 
 ![Exploded view of the parts](media/device-exploded.webp)
 
-1. Bond five inserts into the lid tabs on the base, **from below**, up against the shoulder.
-   Bond the other four brass inserts at the **top** of their bores, from inside the box. Let the epoxy
-   cure.
-2. Line the base and lid with overlapping copper foil. Keep it clear of the four bolt columns, and
-   leave one tab long enough to reach the board. The lid's foil must touch the base's foil when
-   closed; check that with a meter.
-3. Bolt the battery plate to the base so that a pack slides on **downward**, and gravity holds it.
-4. Lower the board onto the columns and solder the foil tab to its shield pad, `TP2`. This must be
+1. Bond six inserts into the lid tabs on the base, **from below**, up against the shoulder.
+   Bond the other four brass inserts at the **top** of their bores, from inside the box.
+2. Bond the four spring plungers into the sockets inside the lid, pin outward. Put a thin film of
+   epoxy in the socket, not on the pin, and push each one in **until it stops**. The strong one (KSN)
+   goes in the socket beside the sensor. Let all the epoxy cure, then press each pin: it must spring
+   back.
+3. Line the base and lid with overlapping copper foil. Keep it clear of the bolt columns, the
+   plungers, the rim and the screw tabs. Leave one tab long enough to reach the board.
+4. Solder two short flexible wires from the lid's foil to the base's foil, one at each end. Check
+   with a meter that they are joined. The closed rim is not a reliable contact.
+5. Bolt the battery plate to the base so that a pack slides on **downward**, and gravity holds it.
+6. Lower the board onto the columns and solder the foil tab to its shield pad, `TP2`. This must be
    the foil's only connection to the circuit.
-5. Plug in the battery lead through the side opening and secure it to the saddle with a cable tie.
-6. Fit the light pipes, then the lid. Its pillar must land beside the sensor, not on it.
-   Tighten the five screws a little at a time, in turn, until the lid meets the walls. Stop there.
-7. Screw the box to its bracket from the chair side.
+7. Plug in the battery lead through the side opening and secure it to the saddle with a cable tie.
+8. Fit the light pipes, then the lid. It rides about 1 mm high on its springs: press it down by hand
+   and start all six screws.
+9. Screw the box to its bracket from the chair side.
 
 ### The lid's screws
 
-Five M2 × 10 screws hold the lid. The lid bends slightly as they tighten, and that spring presses
-the board onto the sensor's mount with about 115 N (calculated; 38 to 190 N across the printer's
-tolerance).
+Tighten the six screws a little at a time, in turn, until every tab sits flat. Stop at **0.06 N·m**:
+a light turn with two fingers on the short arm of the key. The lid may stand about 0.1 mm off the
+walls between the tabs. That is normal.
+
+The springs press the board onto its four mounts, with about 30 N beside the sensor and 13 N at each
+other corner. These figures are the maker's and calculated, not measured; the
+[enclosure notes](../enclosure/README.md) have the details.
 
 > [!IMPORTANT]
-> **Measure the bare board's thickness before you print the lid.** Boards are normally only within
-> 10 % of 1.6 mm, which is as large as the whole allowance. Put the measured value in
-> `BOARD_THICKNESS_MM` in `wl_xtilt/geometry.py`, then generate the lid.
+> **The two plunger types look alike.** Sort them before you open the glue. A weak one beside the
+> sensor would let it rattle at a hard knock.
 
 ## 7. Calibrate
 

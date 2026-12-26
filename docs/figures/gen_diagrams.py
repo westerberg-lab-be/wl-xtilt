@@ -343,12 +343,12 @@ def power():
 
 # ---------------------------------------------------------------------------- load path
 def load_path():
-    s = Svg("diagram-load-path", 1280, 590, "Section through the sensor and its mounting bolt",
+    s = Svg("diagram-load-path", 1280, 640, "Section through the sensor and its mounting bolt",
             "To scale. An M2 screw comes up through the chair bracket into a brass insert at the "
             "top of a resin boss. The circuit board sits on the boss with the accelerometer "
-            "directly above the screw. A pillar on the lid presses the board down onto the boss "
+            "directly above the screw. A spring plunger in the lid presses the board down "
             "beside the sensor.")
-    k, cx, base = 15.0, 560.0, 492.0
+    k, cx, base = 15.0, 560.0, 542.0
     X = lambda mm: cx + mm * k
     Y = lambda mm: base - mm * k
     half = 17.0
@@ -362,15 +362,16 @@ def load_path():
     lid = WALL_MM + enc.INNER_H_MM
     bush, boss = enc.BUSHING_D_MM / 2, enc.BOSS_D_MM / 2
     off = -(enc.sensor_clamp_centre()[1] - enc.boss_centres()[0][1])       # to the right here
+    pad = off + enc.CLAMP_PAD_R_MM                                        # boss, stretched under the pin
     box(-half, half, -4.0, 0, bracket)
     for sgn in (-1, 1):
         a, b = sorted((sgn * bush, sgn * half))
         box(a, b, 0, WALL_MM, resin, "none", 0)
-        a, b = sorted((sgn * bush, sgn * boss))
+        a, b = sorted((sgn * bush, sgn * (boss if sgn < 0 else pad)))
         box(a, b, WALL_MM, boss_top, resin, "none", 0)
     s.path(f"M{X(-half)} {Y(WALL_MM)} H{X(-boss)} V{Y(boss_top)} H{X(-bush)} V{Y(0)} H{X(-half)}",
            INK, 1.2)
-    s.path(f"M{X(half)} {Y(WALL_MM)} H{X(boss)} V{Y(boss_top)} H{X(bush)} V{Y(0)} H{X(half)}",
+    s.path(f"M{X(half)} {Y(WALL_MM)} H{X(pad)} V{Y(boss_top)} H{X(bush)} V{Y(0)} H{X(half)}",
            INK, 1.2)
     box(-1.1, 1.1, -4.0, 0, PAPER, "none", 0)
     box(-bush, bush, boss_top - 3.10, boss_top, brass)
@@ -381,11 +382,16 @@ def load_path():
         box(a, b, boss_top, pcb_top, NAVY, NAVY)
     box(-enc.U5_BODY_HALFWIDTH_MM, enc.U5_BODY_HALFWIDTH_MM, pcb_top,
         pcb_top + enc.U5_BODY_MAX_HEIGHT_MM, MAGENTA, MAGENTA)
-    step = pcb_top + enc.PILLAR_NECK_H_MM
-    n, f = enc.PILLAR_NECK_D_MM / 2, enc.PILLAR_FAT_D_MM / 2
-    s.path(f"M{X(-half)} {Y(lid)} H{X(off - f)} V{Y(step)} H{X(off - n)} V{Y(pcb_top)} "
-           f"H{X(off + n)} V{Y(step)} H{X(off + f)} V{Y(lid)} H{X(half)} V{Y(lid + WALL_MM)} "
-           f"H{X(-half)} Z", INK, 1.2, resin, join="miter")
+    nose = pcb_top + enc.PLUNGER_NOSE_H_MM
+    seat, end = nose + enc.PLUNGER_L_MM, pcb_top + enc.PLUNGER_SOCKET_ABOVE_BOARD_MM[0]
+    r, n = enc.PLUNGER_SOCKET_D_MM / 2, enc.PLUNGER_BORE_D_MM / 2
+    cap = seat + enc.PLUNGER_CAP_MM
+    s.path(f"M{X(-half)} {Y(lid)} H{X(off - r)} V{Y(end)} H{X(off - n)} V{Y(seat)} H{X(off + n)} "
+           f"V{Y(end)} H{X(off + r)} V{Y(lid)} H{X(half)} V{Y(lid + WALL_MM)} H{X(off + r)} "
+           f"V{Y(cap)} H{X(off - r)} V{Y(lid + WALL_MM)} H{X(-half)} Z", INK, 1.2, resin,
+           join="miter")
+    box(off - enc.PLUNGER_PIN_D_MM / 2, off + enc.PLUNGER_PIN_D_MM / 2, pcb_top, nose, PAPER)
+    box(off - enc.PLUNGER_BODY_D_MM / 2, off + enc.PLUNGER_BODY_D_MM / 2, nose, seat, "#B4BAC3")
     # the load path itself
     s.arrow([(X(-4.3), Y(-2.0)), (X(-4.3), Y(pcb_top + 1.2)), (X(-3.05), Y(pcb_top + 1.2))],
             TEAL, 4, 13)
@@ -399,17 +405,17 @@ def load_path():
         s.path(f"M{x + (12 if side == 'l' else -12)} {y_text - 6} L{x_to:.1f} {y_to:.1f}", QUIET, 1.2)
         s.circle(x_to, y_to, 3.4, INK)
 
-    label(76, X(-14), Y(lid + 1.5), "Lid", "printed resin", "l")
-    label(232, X(-2), Y(pcb_top + 1.4), "Accelerometer", "right above the bolt", "l")
-    label(338, X(-14), Y(boss_top + 0.8), "Circuit board", "1.6 mm", "l")
-    label(458, X(-14), Y(1.5), "Box floor", "3 mm resin", "l")
-    label(160, X(off + 2.5), Y(16), "Clamp pillar", "presses the board onto the boss", "r")
-    label(306, X(1.35), Y(boss_top - 0.6), "Brass insert", "M2, bonded in the boss", "r")
-    label(392, X(4.6), Y(5.2), "Boss", "a few millimetres of resin, squeezed", "r")
-    label(538, X(13), Y(-2.0), "Chair bracket", "supplied by the lab", "r")
+    label(126, X(-14), Y(lid + 1.5), "Lid", "printed resin", "l")
+    label(282, X(-2), Y(pcb_top + 1.4), "Accelerometer", "right above the bolt", "l")
+    label(388, X(-14), Y(boss_top + 0.8), "Circuit board", "1.6 mm", "l")
+    label(508, X(-14), Y(1.5), "Box floor", "3 mm resin", "l")
+    label(200, X(off + 1.5), Y(17), "Spring plunger", "steel, with a plastic pin", "r")
+    label(330, X(1.35), Y(boss_top - 0.6), "Brass insert", "M2, bonded in the boss", "r")
+    label(442, X(7.6), Y(5.2), "Boss", "a few millimetres of resin, squeezed", "r")
+    label(588, X(13), Y(-2.0), "Chair bracket", "supplied by the lab", "r")
     s.text(X(-4.9), Y(6.2), "motion", 18, "semi", TEAL, "end")
-    s.path(f"M{X(-half)} 566 H{X(-half + 10)}", INK, 2)
-    s.text(X(-half + 10) + 12, 572, "10 mm", 16, "mono", QUIET)
+    s.path(f"M{X(-half)} 616 H{X(-half + 10)}", INK, 2)
+    s.text(X(-half + 10) + 12, 622, "10 mm", 16, "mono", QUIET)
     s.text(1256, 40, "To scale. Bracket and screw are examples.", 17, "ital", QUIET, "end")
     s.save()
 
@@ -478,7 +484,7 @@ def callouts():
         "Top view of the box with its controls labelled: BNC output, power switch, battery "
         "gauge, TEST button, gain trim and the battery on its plate.")
     _callouts("exploded", "device-exploded", 1280, 860, (90, 40, 1130), [
-        ("lid", "l", 70, "Lid", "clamps the board; five screws"),
+        ("lid", "l", 70, "Lid", "four springs clamp the board"),
         ("board", "l", 330, "Circuit board", "96 × 66 mm, four layers"),
         ("base", "l", 640, "Base", "printed in rigid resin"),
         ("insert", "r", 800, "Brass inserts", "the chair screws grip these"),

@@ -12,6 +12,10 @@ wall. See **"NP-F power"** after "Task 12d". The sections between here and there
 the history of how the box got its shape. Where one describes the bay, the hatch or the USB
 port, it says so.
 
+**The board clamp changed on 2026-12-25.** Four spring plungers in the lid replaced the printed clamp
+pillar, and six screws hold the lid: see **"The board's four spring plungers"** at the end. Every
+earlier passage about a pillar, its neck, its interference or its buckling is history.
+
 **Geometry discipline.** `gen_enclosure.py` imports `BOARD_OUTLINE_MM`, `BOLT_XY_MM` and
 `WALL_MM` from `wl_xtilt.geometry` rather than restating them, and `boss_centres()` returns
 `list(BOLT_XY_MM)` verbatim — `tests/test_enclosure.py::test_boss_centres_track_the_board_bolts`
@@ -150,6 +154,8 @@ of those three holes.
 ---
 
 ## The sensor-boss clamp pillar (Task 12b)
+
+> **Superseded on 2026-12-25** by the four spring plungers (last section). Kept as history.
 
 This is the feature the previous section flagged as missing: a lid-side clamp,
 `sensor_clamp_centre()` + `build_lid()`, that presses the PCB onto the sensor boss's shoulder so
@@ -485,6 +491,8 @@ what fails if any of this drifts or disappears.
 ---
 
 ## Task 12c: opening the interference window at the neck
+
+> **Superseded on 2026-12-25** by the four spring plungers (last section). Kept as history.
 
 Task 12b closed the load path (the pillar exists, lands somewhere real, and clamps with a
 deliberate stored preload). **It did not make that preload manufacturable.** A review using an
@@ -2196,45 +2204,75 @@ head is.
 **Consequence for this generator: nothing to cut.** The bosses, the bore and the bearing face already
 exist and are correct. No counterbore belongs on this part.
 
-## The lid's screws (2026-12-25)
+## The board's four spring plungers, and the lid's six screws (2026-12-25)
 
-Until now nothing held the lid down: the base and lid had no holes, clips or posts. The owner chose
-"Screws, less force". Every figure here is **calculated, not measured**.
+**This replaces the clamp pillar** of Tasks 12b to 12d. Those sections are history. Every figure
+here is **calculated, or the maker's; none is measured**.
 
-**The old force was wrong because the lid was treated as rigid.** `k_total` = 4183 N/mm counts only
-the pillar and the boss. The 3 mm lid between its screws is far softer, and it is in series with
-them. Thin-plate finite elements (ACM rectangles, 1 mm and 0.5 mm grids; the lid's thickness read
-from the solid every 1 mm; the wall as a one-sided support; screws as clamped 3.8 mm discs;
-E = 4000 MPa, ν = 0.35, assumed) give **417 to 421 N/mm** at the pillar. The method gives a simply
-supported square plate within 0.13 % of the closed form. With the pillar and boss in series
-(4025 N/mm at the longer neck): **379 N/mm**.
+### Why the pillar went
 
-| `PILLAR_INTERFERENCE_MM` as built | Force on the board | Most loaded screw | Peak plate stress |
+The pillar's sizing treated the lid as rigid. The 3 mm lid is not: held by its screws it bends about
+its edge, and the bend tilts whatever hangs from it. Thin-plate finite elements put the pillar's tip
+0.15 to 0.26 mm nearer to the sensor, against 0.25 mm of clearance, and put up to several hundred
+newtons on a screw. Thickening the lid kept the tilt and raised the screw force. The pillar also held
+only one corner: nothing pressed the board onto the other three bosses.
+
+### What holds the board now
+
+Four Ganter GN 616 spring plungers (M5 × 18 mm, stainless body, plastic pin) are bonded into closed
+sockets in the lid. Each pin lands on a boss.
+
+| Where | Type | Force at mid-travel | Over the 2.3 mm travel |
 |---|---|---|---|
-| 0.10 mm (low) | 38 N | 19 N | 8 MPa |
-| **0.30 mm (nominal)** | **114 N** | **58 N** | **25 MPa** |
-| 0.50 mm (high) | 190 N | 97 N | 42 MPa |
+| Beside the sensor, 6.3 mm from its centre | GN 616-M5-**KSN** (strong) | about 30 N | 15 to 44 N |
+| The other three corners | GN 616-M5-**KN** (standard) | about 13 N each | 6 to 20 N |
 
-- **Enough hold.** The whole board at an implausible 50 g is 9.2 N, so the low end has four times
-  that. Resin creeps under load; half the force could go and still leave twice.
-- **Strong enough.** Rigid 4000 is listed at 69 MPa tensile (reseller's sheet). The peak is at the
-  edge of the clamped disc, where the model exaggerates; 99.5 % of the plate is under 23 MPa at the
-  high end.
-- **No buckling.** The neck grows with the interference, 2.65 to 2.80 mm: P_cr is 1499 N (was
-  1668 N, reproduced), 7.9 times the highest force.
-- **The board's thickness must be measured first.** The ±0.2 mm band is the pillar's and the wall's
-  ±0.1 mm added straight. A board's usual ±10 % is another ±0.16 mm, which would turn the low end into a gap of
-  0.06 mm and no hold at all. The lid is printed after the board arrives, so set
-  `BOARD_THICKNESS_MM` from the real one.
+- **The two types look alike.** The strong one goes beside the sensor.
+- **The spring takes up the errors.** Two prints, a board 10 % off 1.6 mm, a long plunger body, foil
+  on the rim and the lid's bend, all added the same way, leave every pin inside its travel. Nobody
+  has to measure the board first.
+- **Hold.** At the weakest end of that sum the four still press with more than 1.5 times the pull of
+  a 50 g board at 50 g of shock. The 50 g is an assumed mass: weigh the first board.
+- **Room beside the sensor.** The steel body stops 0.8 mm from the sensor's. Lid shift on its screws
+  (0.2 mm), bond slack (0.1), print (0.1), part placement (0.1, assumed) and tilt (0.06) add to
+  0.56 mm. `tests/test_lid_fastening.py` checks the sum.
+- **The closed socket sets the depth,** and keeps the steel off the outside. The caps stand 3.75 mm
+  above the lid. The steel floats inside the shield and touches no circuit.
+- **The base's mount is stretched** under the sensor's pin, which lands beyond the old boss. The
+  board file did not change. Masked tracks run under some of the pins; the pins are plastic.
 
-**Layout.** The board fills the cavity, so the screws stand in tabs outside the long walls. The box
-grows from 73 to 87 mm there, inside the 96 mm battery wing. Two screws flank the pillar and carry
-nearly all of its force. Five, not six: the battery lead's saddle is where a sixth would go.
+### The lid's screws
 
-**Inserts go in from below, against a 2 mm shoulder,** so a screw pulls its insert into resin
-instead of out of its glue. Same part as the chair bosses. Screw: M2 × 10 (tab 5.0 + shoulder 2.0
-+ 3.0 in the insert).
+Six M2 × 10 screws stand in tabs outside the long walls, because the board fills the cavity. The box
+is 87 mm across there, inside the 96 mm battery wing. The sixth is at x = 8, beside the battery
+lead's saddle.
+
+| Springs | Most loaded screw | Plunger tilt at the pin | Gap along the wall | Plate stress |
+|---|---|---|---|---|
+| Mid-travel, 30 and 13 N | 75 N | 0.06 mm | 0.09 mm | 5 MPa |
+| End of travel, 44 and 20 N | 114 N | 0.09 mm | 0.13 mm | 7 MPa |
+
+(Same thin-plate model, E = 4000 MPa assumed, screws that can only pull, so prying is included.)
+
+- **Torque: 0.06 N·m,** about 150 N of screw tension at an assumed friction factor of 0.2. That is
+  above the worst load, so the tabs stay shut. It puts about 37 MPa on the 4.0 mm² shoulder over each
+  insert; Rigid 4000 is listed at 69 MPa tensile (reseller's sheet).
+- **Stop when the tabs seat.** The lid may stand about 0.1 mm off the walls between them. That is
+  the design, not a loose lid.
+- **So the shield cannot rely on the rim.** Two short flexible wires join the lid's foil to the
+  base's, and the foil stays off the rim, the tabs and the bosses.
+- **Inserts go in from below, against a 2 mm shoulder,** so a screw pulls its insert into resin
+  instead of out of its glue. Same part as the chair bosses. Screw: tab 5.0 + shoulder 2.0 + 3.0 in
+  the insert. With the lid riding 1.15 mm high on its springs, 1.85 mm is already engaged.
+- **The key:** a long 1.5 mm hex key. A fat handle meets the battery wing at the two x = 44 screws.
+
+**Check on the first box:** the board cannot be rocked at any corner, the sensor's plunger clears the
+sensor (look for a mark on it after the first opening), and the tap
+test.
 
 **The ON mark** is engraved at the slot's end over terminal 1. E-Switch's drawing P040040 Rev C
 shows the actuator over terminal 1 with terminals 1 and 2 closed, and pin 1 is `VBAT`. Confirm it on
 the first unit with TEST.
+
+Plunger data: [Ganter GN 616, stainless](https://www.ganternorm.com/en/products/product-family/Stainless-Steel/GN-616-Spring-Plungers-Housing-Stainless-Steel-Bolt-Stainless-Steel-Plastic),
+read 2026-12-25. The maker gives the forces as approximate and no tolerance on them.

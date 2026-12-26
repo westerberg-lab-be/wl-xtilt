@@ -209,7 +209,7 @@ unfilled zone makes DRC report every ground connection as missing.
 
 **Accepted, with reasons:**
 
-- **`courtyards_overlap` (1)** — H1 and U5 overlap ON PURPOSE -- the mounting bolt sits directly under the accelerometer to close the mechanical load path (spec 7.2). tests/test_geometry.py asserts this coincidence; it is a design decision, not a collision (floorplan.md, "Why the bolt sits where the sensor is"; enclosure/README.md, "The sensor-boss clamp pillar"). The only exception tests/test_placement.py's zero-violation tests allow.
+- **`courtyards_overlap` (1)** — H1 and U5 overlap ON PURPOSE -- the mounting bolt sits directly under the accelerometer to close the mechanical load path (spec 7.2). tests/test_geometry.py asserts this coincidence; it is a design decision, not a collision (floorplan.md, "Why the bolt sits where the sensor is"; enclosure/README.md, "The board's four spring plungers"). The only exception tests/test_placement.py's zero-violation tests allow.
 - **`npth_inside_courtyard` (1)** — Same H1/U5 pair, stated the other way round by DRC.
 
 ## Cost, so nobody is surprised

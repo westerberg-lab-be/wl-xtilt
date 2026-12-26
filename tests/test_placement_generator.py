@@ -484,16 +484,16 @@ def test_the_marker_switch_sits_next_to_the_output_buffer(generated):
 
 def test_the_marker_region_stays_clear_of_the_sensor_clamp():
     """REGION_MARKER (plan Task 4) takes board area from the Sensor corner's top band, which
-    floorplan.md left empty because the lid's clamp pillar descends into it. The box is only
+    floorplan.md left empty because the lid's clamp descends into it. The box is only
     safe because it is DISJOINT in XY from everything that band is reserved for -- so no part
     height under the lid can matter. Asserted against the enclosure's own constants, not a
-    restatement of them: the pillar's fat stage, the captive-bolt boss, U5's courtyard, and
+    restatement of them: the plunger's socket, the captive-bolt boss, U5's courtyard, and
     the sensor shelf below; and it must not reach the Detector region."""
-    from enclosure.gen_enclosure import BOSS_D_MM, PILLAR_FAT_D_MM, sensor_clamp_centre
+    from enclosure.gen_enclosure import BOSS_D_MM, PLUNGER_SOCKET_D_MM, sensor_clamp_centre
 
     mx0, my0, mx1, my1 = gen.REGION_MARKER
     px, py = sensor_clamp_centre()
-    assert mx0 > px + PILLAR_FAT_D_MM / 2, "REGION_MARKER reaches under the clamp pillar"
+    assert mx0 > px + PLUNGER_SOCKET_D_MM / 2, "REGION_MARKER reaches under the sensor's plunger"
     bx, by = ACC_XY_MM
     assert mx0 > bx + BOSS_D_MM / 2, "REGION_MARKER reaches over the captive-bolt boss"
     _ux0, _uy0, ux1, _uy1 = gen.local_courtyard(*gen._frontend.FOOTPRINT_ADXL354.split(":", 1))

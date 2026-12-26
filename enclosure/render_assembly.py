@@ -49,6 +49,7 @@ LOOK = {
     "bnc": ("#C4C8CE", 0.24, 1.0), "bnc_pin": ("#C8A450", 0.25, 1.0),
     "bank": ("#1B2636", 0.35, 0, 0.3), "bushings": ("#C8A450", 0.3, 1.0),
     "lid_inserts": ("#C8A450", 0.3, 1.0), "lid_screws": ("#B9BEC6", 0.28, 1.0),
+    "plungers": ("#B9BEC6", 0.28, 1.0),
     "light_pipes": ("#EEF1F4", 0.12, 0, 0.6), "plate": ("#16202E", 0.5),
     "plate_screws": ("#B9BEC6", 0.28, 1.0), "pack": ("#39424F", 0.45),
     "lead_pos": ("#8E2020", 0.45), "lead_neg": ("#10161F", 0.45),
@@ -151,7 +152,7 @@ def features():
         "pack": Vector((86, 0, 70)), "lead": Vector((30, -55, 13)),
         "lid": Vector((-30, 10, 27.5)), "base": Vector((-51, -30, 12)),
         "board": from_board(52, 65.5, top), "saddle": Vector((-5, -39, 12)),
-        "j1": from_board(41.6, 62, top + 4), "pillar": from_board(24, 22.4, 24.5),
+        "j1": from_board(41.6, 62, top + 4), "plunger": from_board(24, 11.7, 14),
         "screw": Vector((44, 40, 31.5)), "on": Vector((-47.6, -26, 27.5)),
     }
 
@@ -211,7 +212,7 @@ for view in VIEWS:
     if view == "hero":
         shoot("hero", (-120, -385, 250), (20, -4, 47), 64, (2400, 1700))
     elif view == "exploded":
-        up = {"lid": 74, "light_pipes": 74, "board": 34, "bnc": 34, "bnc_pin": 34, "bank": 34}
+        up = {"lid": 74, "light_pipes": 74, "plungers": 60, "board": 34, "bnc": 34, "bnc_pin": 34, "bank": 34}
         for n, dz in up.items():
             offset(n, dz=dz)
         out_x = {"plate": 30, "plate_screws": 48, "pack": 78}
@@ -223,9 +224,9 @@ for view in VIEWS:
         show(*[g for g in groups if not g.startswith("lead")])
         ride = {k: (0, 0, 34) for k in ("bnc", "sensor", "bank", "board", "j1")}
         ride |= {k: (0, 0, 74) for k in ("lid", "switch", "test", "trim", "gauge1", "gauge2",
-                                         "gauge3", "pillar")}
+                                         "gauge3")}
         ride |= {"insert": (0, 0, 14), "plate": (30, 0, 0), "pack": (78, 0, 0),
-                 "screw": (0, 0, 92)}
+                 "screw": (0, 0, 92), "plunger": (0, 0, 60)}
         shoot("exploded", (-215, -455, 250), (48, 0, 58), 76, (2400, 1700), moved=ride)
     elif view == "panel":
         show(*[g for g in groups if not g.startswith("lead")])

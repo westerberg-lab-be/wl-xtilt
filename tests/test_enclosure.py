@@ -13,21 +13,12 @@ from enclosure.gen_enclosure import (  # noqa: E402
     CAVITY_MM,
     FORM4B_PRINT_TOLERANCE_MM,
     INNER_H_MM,
-    PILLAR_CENTRE_R_MM,
-    PILLAR_CLEARANCE_MM,
-    PILLAR_FAT_D_MM,
-    PILLAR_INTERFERENCE_MM,
-    PILLAR_NECK_D_MM,
-    PILLAR_NECK_H_MM,
-    U5_BODY_HALFWIDTH_MM,
-    U5_BODY_MAX_HEIGHT_MM,
     LID_OPENINGS,
     board_xy,
     board_xy_all,
     build_base,
     build_lid,
     boss_centres,
-    sensor_clamp_centre,
 )
 from wl_xtilt.geometry import (  # noqa: E402
     ACC_XY_MM,
@@ -113,7 +104,8 @@ def test_shell_returns_to_the_board_footprint_in_y():
     USB surround and the bay.
     """
     from enclosure.gen_enclosure import (
-        BUSHING_D_MM, PACK_SADDLE_L_MM, PLATE_WING_T_MM, board_to_part, pack_entry_board_xy,
+        BUSHING_D_MM, LID_SCREWS, LID_TAB_REACH_MM, LID_TAB_W_MM, PACK_SADDLE_L_MM,
+        PLATE_WING_T_MM, board_to_part, pack_entry_board_xy,
     )
 
     base = build_base()
@@ -127,7 +119,15 @@ def test_shell_returns_to_the_board_footprint_in_y():
         "bores) -- the shell has grown in X or Y beyond the cavity"
     )
     shell = base.intersect(_slab(-ow / 2, ow / 2, -200, 200, 0.0, 400))
-    bb = build123d.Compound(list(shell)).bounding_box()
+    shell = build123d.Compound(list(shell))
+    # The lid's screw lugs stand outside both long walls: check their reach, then leave them out.
+    assert shell.bounding_box().min.Y == pytest.approx(-oh / 2 - LID_TAB_REACH_MM, abs=0.01)
+    assert shell.bounding_box().max.Y == pytest.approx(oh / 2 + LID_TAB_REACH_MM, abs=0.01)
+    for lx, ly in LID_SCREWS:
+        y0, y1 = sorted((math.copysign(oh / 2, ly), math.copysign(200, ly)))
+        half = LID_TAB_W_MM / 2 + 0.01
+        shell = shell - _slab(lx - half, lx + half, y0, y1, 0.0, 400)
+    bb = shell.bounding_box()
     # The saddle sits on the wall the pack lead enters, i.e. the board edge J1 faces.
     _x, y_entry = board_to_part(*pack_entry_board_xy())
     if y_entry > 0:
@@ -191,7 +191,7 @@ def test_every_part_clears_the_seated_lid():
     """The produced solid, not the arithmetic: every placed part, as a block of its own
     courtyard (a cylinder for the round bank cells) standing its surveyed height plus
     LID_CLEARANCE_MM above the board, must find no lid material above the lid's underside.
-    The clamp pillar hangs below the underside by design and is checked by its own tests;
+    The plungers' sockets hang below the underside by design and have their own tests;
     this one is about the lid plate, its relief pocket and its openings."""
     from hardware.gen.kicad_pcb import (
         _child_at, _find_balanced, _REF_PROP_RE, _split_children, place_point,
@@ -232,8 +232,8 @@ def test_every_part_clears_the_seated_lid():
                    for a in (x0, x1) for b in (y0, y1)]
             env = _slab(min(p[0] for p in pts), max(p[0] for p in pts),
                         min(p[1] for p in pts), max(p[1] for p in pts), 0.0, top)
-        # Only the part's envelope ABOVE the lid's underside (z >= 0): below it hangs the
-        # clamp pillar, which is meant to reach the board.
+        # Only the part's envelope ABOVE the lid's underside (z >= 0): below it hang
+        # the plungers' sockets (tests/test_lid_fastening.py).
         v = shape_volume(lid.intersect(env))
         if v > 1e-6:
             fouled.append(f"{ref} ({fp}): {v:.3f} mm^3 of lid within {LID_CLEARANCE_MM} mm")
@@ -471,7 +471,7 @@ def test_the_lid_lifts_off_with_the_plate_bolted_on():
 
 @pytest.mark.committed_board
 def test_pack_insertion_loads_the_base_not_the_lid():
-    """Spec Sec.7: pack insertion must not disturb the lid's clamp-pillar preload. The plate
+    """Spec Sec.7: pack insertion must not disturb the lid's clamping force. The plate
     is fastened to the BASE, and the seated lid must not touch the wing anywhere -- so a
     pack pushed onto the plate has no load path into the lid at all."""
     from enclosure.gen_enclosure import build_npf_plate_mount
@@ -576,44 +576,10 @@ def test_the_plate_lead_reaches_the_cable_entry():
     )
 
 
-# ---------------------------------------------------------------------------------------
-# Task 12b: the sensor-boss clamp pillar. Same discipline boss_centres() already gets --
-# an exact-value test tied to the imported coordinate (not a re-typed literal), a
-# geometric test that fails if the pillar drifts off the boss/into U5, and a test that
-# reads the actual PRODUCED solid rather than trusting build_lid()'s own code.
-# ---------------------------------------------------------------------------------------
-
-
-def test_sensor_clamp_centre_is_offset_south_of_the_accelerometer():
-    # Same discipline as test_boss_centres_track_the_board_bolts: assert the exact tuple
-    # built from the imported ACC_XY_MM, not merely a value that happens to match today.
-    x, y = ACC_XY_MM
-    assert sensor_clamp_centre() == (x, y - PILLAR_CENTRE_R_MM)
-
-
-def test_sensor_clamp_neck_clears_u5_and_stays_inside_the_boss():
-    # Fails if the clamp feature drifts off the boss: the neck's own inner edge must clear
-    # U5's real body half-width, and its outer edge must stay inside the boss's own radius
-    # -- both with the same PILLAR_CLEARANCE_MM margin build_lid() sizes the neck against.
-    cx, cy = sensor_clamp_centre()
-    ax, ay = ACC_XY_MM
-    r = math.hypot(cx - ax, cy - ay)
-    inner_edge = r - PILLAR_NECK_D_MM / 2
-    outer_edge = r + PILLAR_NECK_D_MM / 2
-    eps = 1e-9  # float-arithmetic slack only, not a design margin -- PILLAR_CLEARANCE_MM
-    # is the real, documented margin this test is checking for.
-    assert inner_edge >= U5_BODY_HALFWIDTH_MM + PILLAR_CLEARANCE_MM - eps, (
-        "clamp neck no longer clears U5's own body by the intended margin"
-    )
-    assert outer_edge <= BOSS_D_MM / 2 - PILLAR_CLEARANCE_MM + eps, (
-        "clamp neck no longer stays inside the boss by the intended margin"
-    )
-
-
 @pytest.mark.committed_board
 def test_board_thickness_matches_the_real_pcb():
-    # BOARD_THICKNESS_MM feeds directly into the pillar's own length (a silent drift here
-    # would make it too short to touch the board, or too long to fit) -- read back against
+    # BOARD_THICKNESS_MM sets how deep the plungers' sockets are (a silent drift here would
+    # move their pins off the middle of their travel) -- read back against
     # the committed hardware/tilt/tilt.kicad_pcb rather than trusted as a bare literal,
     # the same "verify the artifact" discipline the rest of this project runs on. Anchored
     # specifically on the `(general (thickness ...))` block: the file has 670+ other
@@ -623,172 +589,6 @@ def test_board_thickness_matches_the_real_pcb():
     m = re.search(r"\(general\s*\(thickness\s+([\d.]+)\)", pcb_text)
     assert m, "no (general (thickness ...)) field found in the committed board file"
     assert float(m.group(1)) == BOARD_THICKNESS_MM
-
-
-@pytest.mark.committed_board
-def test_lid_gains_a_clamp_pillar_over_the_sensor_boss():
-    # Reads the actual PRODUCED solid, not the code that is supposed to build it (this
-    # project's own recurring lesson -- see enclosure/README.md). Both the bounding box
-    # (the pillar reaches exactly to the board's own top face) and the volume (the pillar
-    # is exactly the two cylinders build_lid() is supposed to add, no more, no less) are
-    # checked independently, computed here from the same constants build_lid() uses --
-    # if the pillar disappears, shrinks, or is built at the wrong length, one of these
-    # two independent checks catches it.
-    lid = build_lid()
-    w, h = CAVITY_MM
-    ow, oh = w + 2 * WALL_MM, h + 2 * WALL_MM
-
-    # PILLAR_INTERFERENCE_MM (Task 12b fix round 1) is part of the pillar's real,
-    # designed length now, not an extra to ignore -- omitting it here would make this
-    # test fail the moment build_lid() correctly applies it, which defeats the point.
-    #
-    # TASK 12C FIX ROUND 2: build_lid() now charges PILLAR_INTERFERENCE_MM to the NECK
-    # (neck_len), not the fat stage -- see PILLAR_NECK_H_MM's and build_lid()'s own
-    # comments for why. pillar_len (the TOTAL reach) is unaffected by which segment
-    # carries it, so the bounding-box assertion below is unchanged; only the fat/neck
-    # volume split changes, so this test's own local re-derivation has to track that
-    # split, not just re-assert the old formula and coincidentally still pass.
-    pillar_len = INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM + PILLAR_INTERFERENCE_MM
-    neck_len = PILLAR_NECK_H_MM + PILLAR_INTERFERENCE_MM
-    fat_len = pillar_len - neck_len
-
-    bb = lid.bounding_box()
-    assert bb.size.X == pytest.approx(ow, abs=0.01)
-    assert bb.size.Y == pytest.approx(oh, abs=0.01)
-    assert bb.size.Z == pytest.approx(WALL_MM + pillar_len, abs=0.01), (
-        "lid no longer reaches from its own top face down to the board's top face -- "
-        "the clamp pillar is missing, or the wrong length"
-    )
-
-    # Measure the PILLAR itself rather than the whole lid. This assertion used to compare
-    # total volume against flat-plate + fat + neck, which worked while the lid was a bare
-    # plate and correctly failed the moment panel openings were cut into it (2026-08-15).
-    # Loosening it to absorb the openings would have blunted the one thing it exists to
-    # watch. Isolating the pillar instead makes it STRICTER: everything below the lid's own
-    # underside is pillar and nothing else, so this now checks the feature exactly, and the
-    # openings are asserted separately by test_every_lid_opening_is_cut_through_at_its_own_part.
-    with build123d.BuildPart() as below:
-        with build123d.Locations((0.0, 0.0, 0.0)):
-            build123d.Box(
-                ow, oh, pillar_len + 1.0,
-                align=(build123d.Align.CENTER, build123d.Align.CENTER, build123d.Align.MAX),
-            )
-    fat_vol = math.pi * (PILLAR_FAT_D_MM / 2) ** 2 * fat_len
-    neck_vol = math.pi * (PILLAR_NECK_D_MM / 2) ** 2 * neck_len
-    assert shape_volume(lid.intersect(below.part)) == pytest.approx(
-        fat_vol + neck_vol, rel=1e-3
-    ), (
-        "the material below the lid's underside is no longer exactly the fat stage plus the "
-        "neck stage -- the clamp pillar has drifted from what build_lid() documents"
-    )
-
-
-# ---------------------------------------------------------------------------------------
-# Task 12b fix round 1: the nominal interference (controller ruling -- zero designed
-# interference at nominal is only safe at infinite precision; see PILLAR_INTERFERENCE_MM's
-# own comment in gen_enclosure.py). Two checks, same "same discipline" pattern as above: a
-# guard against the constant silently reverting to 0, and a check that reads the actual
-# PRODUCED solid and isolates the interference's own effect from the rest of the pillar's
-# geometry, rather than re-deriving the same combined formula test_lid_gains_a_clamp_
-# pillar_over_the_sensor_boss already does (which would not by itself catch, say, the sign
-# of PILLAR_INTERFERENCE_MM flipping while some other constant coincidentally absorbed it).
-# ---------------------------------------------------------------------------------------
-
-
-def test_pillar_interference_is_nonzero_and_provisional():
-    # A strictly positive, named interference, never a silently reverted 0.0. The old upper bound
-    # (0.2 mm) belonged to a lid treated as rigid; since 2026-12-25 the lid's own bending is the
-    # spring (enclosure/README.md, "The lid's screws"), and 0.4 mm keeps its worst case, 0.2 mm
-    # higher, under the resin's strength. The low end: tests/test_lid_fastening.py.
-    assert 0.0 < PILLAR_INTERFERENCE_MM <= 0.4
-
-
-@pytest.mark.committed_board
-def test_lid_pillar_is_longer_than_the_bare_nominal_gap_by_the_interference():
-    # Reads the actual PRODUCED solid's own bounding box (not the formula that computed
-    # it) and isolates PILLAR_INTERFERENCE_MM's own contribution: the built pillar must
-    # reach exactly PILLAR_INTERFERENCE_MM past where a zero-interference pillar would
-    # have stopped (INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM, the board's own top face
-    # at nominal). Fails if the interference stops being applied even in a way that
-    # leaves the combined bounding-box check above coincidentally passing.
-    lid = build_lid()
-    bb = lid.bounding_box()
-    nominal_gap = INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM
-    built_overshoot = bb.size.Z - (WALL_MM + nominal_gap)
-    assert built_overshoot == pytest.approx(PILLAR_INTERFERENCE_MM, abs=1e-6), (
-        "the produced lid no longer reaches PILLAR_INTERFERENCE_MM past the bare nominal "
-        "board-contact gap -- the interference is missing, wrong-signed, or the wrong size"
-    )
-
-
-# ---------------------------------------------------------------------------------------
-# Task 12c: grew BOSS_D_MM (10.0mm -> 11.5mm, opening PILLAR_NECK_D_MM from 1.5mm to
-# 2.25mm) and PILLAR_FAT_D_MM (3.0mm -> 6.0mm) to fix a buckling-capacity shortfall an
-# independent finite-element solver found in the OLD geometry. The existing neck-vs-U5/
-# boss test above (test_sensor_clamp_neck_clears_u5_and_stays_inside_the_boss) has never
-# covered the FAT stage at all -- it sits outside the boss's own radius by construction,
-# so growing it could, in principle, reach a real neighbour with nothing catching it.
-# ---------------------------------------------------------------------------------------
-
-
-@pytest.mark.committed_board
-def test_fat_stage_clears_every_real_neighbour():
-    """Nothing before Task 12c bounded the FAT stage's own clearance to real board
-    neighbours. This test used to check `C15`/`C16` by designator -- the tall box-film
-    filter caps nearest the pillar on the Phase 3 board. NP-F power's regeneration (Task 6)
-    renumbered them: `C15`/`C16` are now 0603s on the far side of the board, so the old test
-    went on passing while checking nothing near the pillar. Re-pointed at NP-F Task 7 to
-    every placed courtyard except the two the pillar sits over by design -- `U5` (under the
-    NECK, bounded axially by test_fat_neck_step_clears_u5s_real_package_height) and the
-    mounting hole the boss itself fills -- read back from the committed board with
-    footprint_courtyard()/place_point() and the circular-courtyard correction.
-
-    fab-prep Task 8b (2026-12-07) made it a HEIGHT model, the one gen_tilt_pcb.py's
-    sensor_band_conflicts() applies, so the two cannot disagree: a courtyard may lie under
-    the fat stage if its part, by PART_HEIGHTS_MM, stands no taller than the step
-    (PILLAR_NECK_H_MM) less PILLAR_CLEARANCE_MM; and no courtyard may come within the neck's
-    radius plus PILLAR_CLEARANCE_MM, whatever its height, because the neck reaches the board.
-    The sensor's three capacitors, placed beside its pins at Task 8b, are outside both.
-    """
-    from enclosure.gen_enclosure import PART_HEIGHTS_MM
-    from hardware.gen.kicad_pcb import (
-        _child_at,
-        _find_balanced,
-        _REF_PROP_RE,
-        _split_children,
-        place_point,
-    )
-    from hardware.gen.gen_tilt_pcb import local_courtyard
-
-    pcb_text = (REPO_ROOT / "hardware/tilt/tilt.kicad_pcb").read_text()
-    cx, cy = sensor_clamp_centre()
-    fat_r = PILLAR_FAT_D_MM / 2
-    neck_r = PILLAR_NECK_D_MM / 2
-    max_under_fat = PILLAR_NECK_H_MM - PILLAR_CLEARANCE_MM
-    checked = 0
-    for m in re.finditer(r'\(footprint "([^"]+)"', pcb_text):
-        block = _find_balanced(pcb_text, m.start())
-        children = _split_children(block)
-        ref = next(_REF_PROP_RE.match(c).group(1) for c in children if _REF_PROP_RE.match(c))
-        fx, fy, rot = _child_at(next(c for c in children if c.startswith("(at ")))
-        if (fx, fy) == ACC_XY_MM:
-            continue  # U5 itself, and H1 -- the boss's own hole, concentric with it
-        lib, mod = m.group(1).split(":", 1)
-        x0, y0, x1, y1 = local_courtyard(lib, mod)
-        pts = [place_point(fx, fy, rot, a, b) for a in (x0, x1) for b in (y0, y1)]
-        dx = max(min(p[0] for p in pts) - cx, 0.0, cx - max(p[0] for p in pts))
-        dy = max(min(p[1] for p in pts) - cy, 0.0, cy - max(p[1] for p in pts))
-        gap = math.hypot(dx, dy)
-        assert gap >= neck_r + PILLAR_CLEARANCE_MM, (
-            f"the pillar's neck (radius {neck_r} mm, reaching the board) is {gap:.3f} mm from "
-            f"{ref}'s courtyard")
-        height = PART_HEIGHTS_MM[m.group(1)][0]
-        assert gap >= fat_r + PILLAR_CLEARANCE_MM or height <= max_under_fat + 1e-9, (
-            f"the fat stage (radius {fat_r} mm, stepping out {PILLAR_NECK_H_MM} mm above the "
-            f"board) stands over {ref}'s courtyard ({gap:.3f} mm from the axis), and {ref} is "
-            f"{height} mm tall -- more than {max_under_fat} mm")
-        checked += 1
-    assert checked > 100, f"only {checked} footprints checked -- the parser found too few"
 
 
 # ---------------------------------------------------------------------------------------
@@ -823,150 +623,6 @@ def test_sensor_shelf_start_still_clears_the_grown_boss():
         f"the sensor shelf starts packing components at y={SENSOR_SHELF_Y0_MM}mm, which no "
         f"longer clears the boss's own reach to y={boss_reach_y}mm -- BOSS_D_MM and "
         f"SENSOR_SHELF_Y0_MM have drifted into each other"
-    )
-
-
-# ---------------------------------------------------------------------------------------
-# Task 12c fix round 2: PILLAR_NECK_H_MM's own comment budgets U5_BODY_MAX_HEIGHT_MM +
-# PILLAR_CLEARANCE_MM (2.25+0.25=2.5mm) on the assumption the fat/neck step sits that far
-# above the board regardless of PILLAR_INTERFERENCE_MM. build_lid() broke that assumption
-# by folding the interference into fat_len, which pushed the step down by the same amount
-# -- silently eating PILLAR_INTERFERENCE_MM's own length out of the U5 clearance budget
-# and leaving only 0.10mm of real clearance at the 0.15mm interference this project
-# settled on (thinner than PILLAR_CLEARANCE_MM's own 0.25mm standard, and thinner than
-# FORM4B_PRINT_TOLERANCE_MM itself). Not a present collision -- the fat stage sits in a
-# different Z-band from U5's real package -- but a margin defect nothing before this round
-# bounded axially (the neck-vs-U5/boss test above only ever bounded the RADIAL clearance).
-# Fixed by charging the interference to the neck instead of the fat stage; see
-# PILLAR_NECK_H_MM's and build_lid()'s own comments in gen_enclosure.py for the full
-# derivation.
-# ---------------------------------------------------------------------------------------
-
-
-@pytest.mark.committed_board
-def test_fat_neck_step_clears_u5s_real_package_height():
-    """Three independent checks, same discipline as the rest of this file.
-
-    An analytic clearance bound alone is NOT enough here and would not have caught the
-    actual Task 12c fix round 2 defect: PILLAR_NECK_H_MM's own VALUE never changed (it was
-    always U5_BODY_MAX_HEIGHT_MM + PILLAR_CLEARANCE_MM = 2.5mm) -- what broke was
-    build_lid() folding PILLAR_INTERFERENCE_MM into fat_len instead of neck_len, which
-    moved the fat/neck STEP without moving PILLAR_NECK_H_MM's own value at all. A bare
-    arithmetic check on the constants would pass unchanged on the buggy code (confirmed:
-    see the round-2 report). So this test reads the PRODUCED SOLID directly -- probing thin
-    slabs of the actual `build_lid()` output (the same `Part.intersect()` technique every
-    prior round's own README verification used) and checking which radius (fat or neck) is
-    actually present at specific heights -- plus a real Boolean intersection against a box
-    standing in for U5's actual footprint at its actual datasheet Max height, the same check
-    an arbitrating review ran by hand against this exact defect.
-    """
-    # --- Analytic sanity: guards U5_BODY_MAX_HEIGHT_MM, PILLAR_CLEARANCE_MM and
-    # PILLAR_NECK_H_MM's own values directly (not build_lid()'s use of them -- see the
-    # slice probes below for that).
-    clearance = PILLAR_NECK_H_MM - U5_BODY_MAX_HEIGHT_MM
-    eps = 1e-9  # float-arithmetic slack only, not a design margin
-    assert clearance >= PILLAR_CLEARANCE_MM - eps, (
-        f"PILLAR_NECK_H_MM is only {clearance:.4f}mm above U5's real Max height, less "
-        f"than PILLAR_CLEARANCE_MM ({PILLAR_CLEARANCE_MM}mm)"
-    )
-    assert clearance - FORM4B_PRINT_TOLERANCE_MM > 0.0, (
-        f"PILLAR_NECK_H_MM's own clearance to U5 does not survive Form 4B's own "
-        f"+-{FORM4B_PRINT_TOLERANCE_MM}mm print tolerance"
-    )
-
-    lid = build_lid()
-    w, h = CAVITY_MM
-    ow, oh = w + 2 * WALL_MM, h + 2 * WALL_MM
-    ax, ay = ACC_XY_MM
-    from enclosure.gen_enclosure import board_to_part
-
-    lx, ly = board_to_part(ax, ay)
-    board_top_z = -(INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM)
-
-    def shape_volume(shape) -> float:
-        # build123d's Shape.intersect() returns a ShapeList (possibly multiple solids) or
-        # None for no overlap at all -- not a single Part with its own .volume.
-        return 0.0 if shape is None else sum(s.volume for s in shape)
-
-    def local_radius_at(z: float, thickness: float = 0.02) -> float:
-        """The pillar's own cross-sectional radius in the PRODUCED lid at height z
-        (this part's local frame), found by intersecting a thin real slab against the
-        actual solid and back-computing radius from the measured area -- not read from
-        any formula. thickness=0.02mm is small next to every gap this test probes across
-        (>=0.05mm in every call below), so it cannot itself straddle a step.
-        """
-        with build123d.BuildPart() as slab:
-            with build123d.Locations((lx, ly, z)):
-                build123d.Box(
-                    200, 200, thickness,
-                    align=(build123d.Align.CENTER, build123d.Align.CENTER, build123d.Align.CENTER),
-                )
-        vol = shape_volume(lid.intersect(slab.part))
-        return math.sqrt((vol / thickness) / math.pi)
-
-    neck_r, fat_r = PILLAR_NECK_D_MM / 2, PILLAR_FAT_D_MM / 2
-
-    # --- The PRODUCED SOLID, not the formula: the fat/neck step's real height above the
-    # board must be PILLAR_NECK_H_MM, independent of PILLAR_INTERFERENCE_MM -- probe
-    # 0.05mm below the CORRECT step (computed here from INNER_H_MM/BOSS_H_MM/
-    # BOARD_THICKNESS_MM/PILLAR_NECK_H_MM directly, not from build_lid()'s own fat_len, so
-    # this cannot coincidentally re-derive whatever bug it is trying to catch) and confirm
-    # the solid has ALREADY narrowed to the neck's own radius there. This is what actually
-    # catches the interference being charged to the wrong segment: on the pre-fix
-    # build_lid() (interference folded into fat_len), this exact probe measures the FAT
-    # radius (4.0mm), not the neck's (1.125mm) -- confirmed by reconstructing that exact
-    # prior formula in a scratch check before this test was trusted.
-    correct_step_z = -(INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM - PILLAR_NECK_H_MM)
-    r_below_step = local_radius_at(correct_step_z - 0.05)
-    assert r_below_step == pytest.approx(neck_r, abs=0.01), (
-        f"0.05mm below where the fat/neck step belongs (independent of "
-        f"PILLAR_INTERFERENCE_MM), the produced lid measures radius {r_below_step:.4f}mm, "
-        f"not the neck's {neck_r}mm -- the interference is moving the step again, most "
-        f"likely by being folded into fat_len instead of neck_len"
-    )
-
-    # --- Real margin at Form 4B's own worst case, not just non-negative arithmetic: even
-    # FORM4B_PRINT_TOLERANCE_MM closer to the board than U5's real Max height, the material
-    # must still read as the (narrow) neck, not the (wide) fat stage.
-    worst_case_z = board_top_z + U5_BODY_MAX_HEIGHT_MM + FORM4B_PRINT_TOLERANCE_MM
-    r_worst_case = local_radius_at(worst_case_z)
-    assert r_worst_case == pytest.approx(neck_r, abs=0.01), (
-        f"at Form 4B's own +-{FORM4B_PRINT_TOLERANCE_MM}mm worst case above U5's real Max "
-        f"height, the produced lid measures radius {r_worst_case:.4f}mm, not the neck's "
-        f"{neck_r}mm -- the fat stage reaches this far, thinner margin than it survives"
-    )
-
-    # --- Real Boolean intersection against the produced solid, not arithmetic alone (the
-    # same check an arbitrating review ran by hand for this exact defect). U5's real
-    # footprint (U5_BODY_HALFWIDTH_MM half-width square) standing straight up from the
-    # board's own nominal top face to its real datasheet Max height -- board -> part-local
-    # conversion matches build_lid()'s own (see that function's own comment).
-    def u5_box(height: float):
-        with build123d.BuildPart() as part:
-            with build123d.Locations((lx, ly, board_top_z)):
-                build123d.Box(
-                    2 * U5_BODY_HALFWIDTH_MM,
-                    2 * U5_BODY_HALFWIDTH_MM,
-                    height,
-                    align=(build123d.Align.CENTER, build123d.Align.CENTER, build123d.Align.MIN),
-                )
-        return part.part
-
-    nominal_overlap = shape_volume(lid.intersect(u5_box(U5_BODY_MAX_HEIGHT_MM)))
-    assert nominal_overlap == pytest.approx(0.0, abs=1e-9), (
-        f"the lid's clamp pillar intersects U5's real footprint at its real Max height "
-        f"({nominal_overlap:.6f}mm^3 overlap) -- clamp load would go through the sensor "
-        f"package, not the board"
-    )
-    # Confirm this Boolean check can actually detect a real collision -- not vacuously
-    # zero because the box or the pillar are mispositioned relative to each other.
-    gross_overlap = shape_volume(
-        lid.intersect(u5_box(U5_BODY_MAX_HEIGHT_MM + PILLAR_NECK_H_MM))
-    )
-    assert gross_overlap > 0.0, (
-        "sanity check failed: a box reaching all the way up through the neck's own span "
-        "shows zero overlap with the produced lid -- the Boolean check above is not "
-        "actually exercising real geometry"
     )
 
 
@@ -1071,7 +727,7 @@ def test_board_to_part_keeps_the_board_right_way_up():
     because each read the board through the same mirrored map. The bolt pattern (y 18 and
     52 on a 66 mm board) is not symmetric about the centre line, so the printed bosses would
     have missed the board's holes (H1's mirror is 4 mm from H2), and the boss and clamp
-    pillar meant for U5 would have met the board 30 mm away from it.
+    meant for U5 would have met the board 30 mm away from it.
     """
     from enclosure.gen_enclosure import board_to_part
 

@@ -37,126 +37,11 @@ catch this either -- the floor is verified below in main() by construction
 height, on purpose) and by actually reading the exported solid's bounding box
 and volume, not by trusting the code that produced it.
 
-THE SENSOR-BOSS CLAMP PILLAR (Task 12b) closes the one load-path joint Task 12
-left open: without it the PCB only RESTS on the sensor boss's shoulder
-(gravity and the bolt shank's own snug fit in the 2.2mm hole, nothing more),
-free to separate under vibration -- spec Sec.7.1 forbids exactly that anywhere
-in the load path. A normal washer-and-bolt sandwich cannot close it at this
-one boss: U5's own 6 x 6mm ceramic body (half-width 3.0mm, confirmed directly
-against hardware/lib/wl-xtilt.pretty/ADXL354_LCC14.kicad_mod's F.Fab/F.SilkS
-body rect, exactly (-3,-3) to (3,3) in the footprint's own frame) sits on the
-board's TOP face directly over the boss, so even the smallest M2 hardware
-would land on the package, not the board -- see enclosure/README.md's "boss
-under the sensor" section for the full argument this generator was left with
-at the end of Task 12.
-
-build_lid() below closes that gap with a two-stage pillar landing in the
-~2.75mm annulus between U5's body and the boss's own 5.75mm edge (TASK 12C
-grew both the boss and this annulus -- see BOSS_D_MM's own comment), centred
-on sensor_clamp_centre() -- offset from ACC_XY_MM toward -Y ("south"), not an
-arbitrary axis: every real part floorplan.md places in the sensor corner was
-read back from hardware/tilt/tilt.kicad_pcb's own placed footprints
-(hardware/gen/kicad_pcb.py's footprint_courtyard()/place_point(), the same
-technique that module's own docstring documents), not reasoned from U5's
-symmetric footprint alone. The other three axis-aligned directions land at
-2.625mm (+Y, to C15 -- the worst of the four, despite being the direction a
-purely-U5-symmetric read would suggest first), 7.00mm (+X, to C16) and
-7.00mm (-X, to C15) -- C15/C16 a pair of tall THT box-film filter capacitors
-with no sourced standing height anywhere in this repository; -Y is the only
-one with double-digit clearance (11.375mm, to C15). This direction choice
-itself was set at Task 12b and re-verified, not revisited, at Task 12c.
-
-The pillar is NECKED, not a single uniform slender post, because a uniform
-post sized to the annulus buckles (Euler, fixed-free, conservative) at only a
-small fraction of the stepped design's real capacity -- not obviously enough
-margin over even a generously-estimated vibration retention load. Only the
-bottom PILLAR_NECK_H_MM of the span shares height with U5's own package
-(sourced from the ADXL354's own E-14-1 package drawing, hardware/part-
-selection.md Sec.2.2: body height Max 2.25mm, plus a 0.25mm process margin)
-and needs the tight annulus diameter; above that there is no more U5 package
-to clear, so the pillar flares to the much stiffer PILLAR_FAT_D_MM for the
-rest of its ~22mm span. This is not a marginal improvement: the fixed-free
-buckling mode shape carries essentially zero bending moment at the FREE end
-(the board contact, where the weak neck necessarily sits) and its maximum at
-the FIXED end (the lid, where the pillar is fat), so concentrating the
-tight-diameter section there costs far less capacity than a uniform post of
-the same minimum diameter would. Full numbers, both bounds, and the
-physically-grounded (board mass x a generous g-level, not a sourced vibration
-spec) retention-force comparison are in enclosure/README.md -- not
-reproduced here because they are numbers to verify against that document,
-not to duplicate and risk drifting from it.
-
-TASK 12B FIX ROUND 1 added two more numbers the brief also asked for and a
-controller-ruled constant: the pillar's own LATERAL (bending) stiffness
-(derived, not assumed -- and found not to govern the sensor's own load path,
-for reasons specific to this joint, not just "buckling is worse"), and
-PILLAR_INTERFERENCE_MM, a small provisional axial interference build_lid()
-now prints the pillar long by, so it seats under real stored preload rather
-than a zero-margin hard stop. See that constant's own comment and
-enclosure/README.md for both -- again not reproduced here.
-
-TASK 12C found that fix round 1's own pinned interference (0.05mm), while
-safe, was NOT manufacturable at real print tolerance: an independent finite-
-element buckling solver (not the Rayleigh quotient the paragraph above uses,
-which turned out to read 3.7% optimistic) put the true capacity of the OLD
-1.5mm neck at ~75.2N against a ~46N seating force -- and adding Form 4B's own
-+-0.1mm print tolerance pushed the worst case to 0.54x margin, a failing
-design. BOSS_D_MM grew from 10.0mm to 11.5mm specifically to open the neck
-from 1.5mm to 2.25mm (I_neck ~ D^4, so a 5.06x stiffness gain from a 50%
-diameter increase), and PILLAR_FAT_D_MM grew from 3.0mm to 6.0mm alongside it
--- both re-verified radially against the real board, not assumed. See each
-constant's own comment, and enclosure/README.md's "Task 12c" section, for the
-full re-derivation (finite-element eigenvalue, cross-checked against an
-independent closed-form solution) and the PILLAR_INTERFERENCE_MM this
-capacity supports.
-
-TASK 12C FIX ROUND 1 found two things wrong in that first pass, both in the
-numbers, not the geometry. An arbitrating review derived the same buckling
-problem from scratch (the same FE method plus an independent exact
-closed-form solution) and confirmed the geometry and the verdict, but caught
-that every fat-stage figure above had been computed at fat_len=19.9mm -- the
-bare-nominal pillar length before PILLAR_INTERFERENCE_MM is added -- while
-build_lid() itself has always built fat_len=20.05mm (pillar_len minus
-PILLAR_NECK_H_MM, with the interference folded into pillar_len first). The
-produced SOLID was never wrong; only the hand-derived numbers describing it
-were. Second, the same review confirmed PILLAR_FAT_D_MM=8.0mm -- not the
-6.0mm this task first chose -- is what this task's own motivating
-"~3.2x/~2.4x" margin figures actually describe, and that 8.0mm still clears
-C15/C16 with comfortable room: free margin on a first-run SLA part whose
-first-article measurement is still pending, worth taking. PILLAR_FAT_D_MM
-grew again, 6.0mm to 8.0mm, this round; PILLAR_INTERFERENCE_MM did not move.
-See each constant's own comment, and enclosure/README.md's "Task 12c" section
-("Fix round 1" specifically), for the corrected derivation.
-
-TASK 12C FIX ROUND 2 found a defect out of that round's own scope but not
-willing to leave before fabrication: PILLAR_NECK_H_MM's own comment budgets
-U5_BODY_MAX_HEIGHT_MM + PILLAR_CLEARANCE_MM (2.25+0.25=2.5mm) on the
-assumption the fat/neck step sits that far above the board regardless of
-PILLAR_INTERFERENCE_MM. build_lid() broke that assumption by folding the
-interference into fat_len -- which pushed the step down by the same amount,
-eating PILLAR_INTERFERENCE_MM's own length out of the U5 clearance budget and
-leaving only 0.10mm of real clearance at the 0.15mm interference this project
-settled on: thinner than PILLAR_CLEARANCE_MM's own 0.25mm standard, and
-thinner than Form 4B's own +-0.1mm print tolerance, so roughly half of
-printed units would land with the 8.0mm fat stage (which overhangs U5's
-6.0mm-square package on every side) touching or bearing on the sensor's own
-ceramic package -- clamp load through the accelerometer, not the board,
-undetected by any test that existed before this round. Not a present
-collision (re-confirmed by Boolean intersection against U5's real footprint
-and Max height, both at nominal and at Form 4B's own worst case), but a
-margin defect, and this project's own repeated experience is that margin
-defects become collisions the first time a real tolerance stack goes the
-wrong way. Fixed by charging PILLAR_INTERFERENCE_MM to the NECK instead of
-the fat stage, restoring the step's height above the board to exactly
-PILLAR_NECK_H_MM regardless of the interference chosen -- true nominal
-clearance restored to 0.25mm, worst-case clearance to 0.15mm. Cost: a longer
-neck is a longer weak segment, so buckling capacity fell from 1728.58N to
-1561.18N (-9.68%) and the worst-case margin at 0.25mm from 1.89x to 1.76x --
-re-derived by the same two independent methods (exact closed-form and FE)
-every prior round used, still comfortably above the margin this project has
-treated as a floor. See PILLAR_NECK_H_MM's and PILLAR_INTERFERENCE_MM's own
-comments, and enclosure/README.md's "Task 12c" section ("Fix round 2"
-specifically), for the full re-derivation and the Boolean verification.
+THE BOARD CLAMP (2026-12-25). Four bought spring plungers, bonded into closed sockets in the
+lid, press the board onto its four bosses: a strong one beside U5, softer ones at the other
+corners. They replaced a fixed, printed clamp pillar beside U5 (Tasks 12b-12d). The reasons are
+in enclosure/README.md, "The board's four spring plungers"; the pillar's own history is in that
+file's Task 12b-12d sections.
 
 NP-F POWER, plan Task 7 (2026-12-06; spec docs/superpowers/specs/2026-12-06-wl-shook-
 npf-power-design.md Sec.7). The 18650 bay, its hatch, the recessed USB-C port and the
@@ -214,7 +99,8 @@ from wl_xtilt.geometry import (
 #: above it MORE direct support, not less -- see README.md's clamp-load section.
 #:
 #: TASK 12C: grown from 10.0mm to 11.5mm -- a buckling-capacity fix, not styling.
-#: BOSS_D_MM is what pins PILLAR_NECK_D_MM (below), and the neck was too thin at
+#: BOSS_D_MM is what pinned the neck of the clamp pillar (removed 2026-12-25; the
+#: size stays, since the boss is still what the board seats on), and it was too thin at
 #: 1.5mm: an independent finite-element buckling solver put its true capacity at
 #: ~75.2N against a ~46N seating force at the (then) pinned 0.05mm interference --
 #: only 1.6x margin -- and added to Form 4B's own +-0.1mm print tolerance, the
@@ -243,7 +129,7 @@ from wl_xtilt.geometry import (
 #: NOT moved to wl_xtilt.geometry despite sizing a feature that now reaches close
 #: to real board neighbours -- reviewed, not skipped. Unlike BOARD_THICKNESS_MM (a
 #: literal physical property of the real board that this generator needs to find a
-#: real surface the pillar must touch, independently checked against the committed
+#: real surface the clamp must touch, independently checked against the committed
 #: board by its own test), BOSS_D_MM is a property of the ENCLOSURE -- a mechanical
 #: sizing choice, not a fact about the board. Its one point of contact with PCB
 #: layout (gen_tilt_pcb.py's own shelf_fill() start position, above) is a fact
@@ -362,8 +248,8 @@ LINER_KEEPOUT_R_MM = BOSS_D_MM / 2 + 2.0
 #: arithmetic against PART_HEIGHTS_MM, and test_every_part_clears_the_seated_lid holds it
 #: against the produced solid for every part on the board, the relieved bank included.
 #:
-#: The clamp pillar's whole buckling chain derives from this constant. It did not move, so
-#: the chain's geometry did not; its NUMBERS were still re-derived (README.md, "NP-F power",
+#: (History: the clamp pillar, removed 2026-12-25.) Its buckling chain derived from this. It did
+#: not move, so the chain's geometry did not; its NUMBERS were still re-derived (README.md, "NP-F power",
 #: "The clamp-pillar chain"), and one input did change: the boss bore, 4.2 -> 3.30 mm since
 #: 2026-09-12, which makes the boss stiffer and the margin very slightly WORSE, not better as
 #: BUSHING_D_MM's own comment had assumed.
@@ -493,7 +379,7 @@ BANK_RELIEF_DEPTH_MM = (BOSS_H_MM + BOARD_THICKNESS_MM + BANK_CELL_H_MM + LID_CL
 # test_lid_openings_sit_over_the_part_feature_they_serve.
 
 #: Material left under a dish, millimetres. 1.0mm of Rigid 4000 over a ~20mm span is thin
-#: but not structural -- the lid's stiffness job is carrying the clamp pillar, which is
+#: but not structural -- the lid's stiffness job is carrying the plungers' sockets, which are
 #: nowhere near any of these. Also the thinnest web this design accepts BETWEEN two openings
 #: (test_lid_openings_clear_the_tall_parts_next_to_them).
 LID_DISH_FLOOR_MM = 1.0
@@ -568,7 +454,7 @@ LID_OPENINGS = (
 )
 
 # ---------------------------------------------------------------------------
-# The sensor-boss clamp pillar
+# The sensor's package, and the board clamp beside it
 # ---------------------------------------------------------------------------
 #: U5's own body half-width, millimetres -- the PACKAGE, not the 4.2mm-half-width
 #: courtyard BOSS_D_MM's own comment cites above. Confirmed directly against the library
@@ -582,16 +468,9 @@ U5_BODY_HALFWIDTH_MM = 3.0
 #: U5's own body height, millimetres -- the E-14-1 package drawing's own Max column
 #: (hardware/part-selection.md Sec.2.2: Max 2.25, Typ 2.05, Min 1.85mm), the conservative
 #: figure to clear, not the Typ or the datasheet's own looser front-page rounding
-#: ("2.2mm"). PILLAR_NECK_H_MM (below) is sized directly against this -- see that
-#: constant's own comment, including TASK 12C FIX ROUND 2's note on why this needed to
-#: become a named constant rather than stay folded into a bare literal.
+#: ("2.2mm"). The sensor plunger's socket ends above this; its steel body reaches lower, beside
+#: the package.
 U5_BODY_MAX_HEIGHT_MM = 2.25
-
-#: Radial clearance the sensor-boss clamp pillar (below) keeps from both U5's body edge
-#: and the boss's own outer edge, millimetres -- an SLA/assembly tolerance allowance
-#: (Form 4B dimensional accuracy plus SMT placement accuracy for U5 itself), not a sourced
-#: spec figure.
-PILLAR_CLEARANCE_MM = 0.25
 
 #: Formlabs Form 4B's own worst-case per-feature dimensional-accuracy figure, millimetres
 #: -- used throughout this module as the worst-case print-tolerance envelope on a single
@@ -603,271 +482,50 @@ PILLAR_CLEARANCE_MM = 0.25
 #: citation.
 FORM4B_PRINT_TOLERANCE_MM = 0.1
 
-#: Sensor-boss clamp pillar's neck diameter, millimetres -- whatever is left of the
-#: ~2.75mm annulus between U5's body and the boss edge once PILLAR_CLEARANCE_MM is taken
-#: off both sides. This is the ONLY part of the pillar sized against that annulus -- see
-#: PILLAR_FAT_D_MM below. TASK 12C: 2.25mm now (was 1.5mm), tracking BOSS_D_MM's own
-#: growth -- this formula did not change, only the BOSS_D_MM it depends on did; see that
-#: constant's own comment for why.
-PILLAR_NECK_D_MM = (BOSS_D_MM / 2 - U5_BODY_HALFWIDTH_MM) - 2 * PILLAR_CLEARANCE_MM
+# --- The board clamp: four spring plungers (owner, 2026-12-25) ------------------------------------
+# They replace the fixed clamp pillar (Tasks 12b-12d), whose history is in README.md. The lid bends
+# as it is screwed down, which would have swung a fixed pillar's tip into U5, and nothing held the
+# board's other three corners. README.md, "The board's four spring plungers", has the reasons and
+# the numbers. hardware/gen/gen_tilt_pcb.py executes some of these lines: plain arithmetic only.
 
-#: Radius from ACC_XY_MM at which the clamp pillar's own axis sits, millimetres -- the
-#: midpoint of the clear annulus.
-PILLAR_CENTRE_R_MM = U5_BODY_HALFWIDTH_MM + PILLAR_CLEARANCE_MM + PILLAR_NECK_D_MM / 2
-
-#: Sensor-boss clamp pillar's neck height, millimetres -- must clear U5's own package
-#: height along the neck's ENTIRE span, since the neck's diameter is only that tight
-#: because U5's body occupies that space. U5_BODY_MAX_HEIGHT_MM (above, the E-14-1
-#: package drawing's own conservative Max column, hardware/part-selection.md Sec.2.2)
-#: plus PILLAR_CLEARANCE_MM's own standard process margin -- the SAME clearance standard
-#: this design applies everywhere else, not a one-off number. Above this height there is
-#: no more U5 package to clear, so the pillar is free to flare out to PILLAR_FAT_D_MM for
-#: the remainder of its span -- see build_lid().
-#:
-#: TASK 12C FIX ROUND 2: this constant's own VALUE is unchanged (2.25+0.25=2.5mm, same as
-#: every prior round), but it stopped being what the BUILT solid actually delivered the
-#: moment PILLAR_INTERFERENCE_MM became nonzero (Task 12b fix round 1): build_lid() folded
-#: the interference entirely into fat_len, which pushed the fat/neck STEP itself down by
-#: the same amount -- silently eating PILLAR_INTERFERENCE_MM's own length out of this
-#: constant's 0.25mm process margin. At the 0.15mm interference this project settled on,
-#: that left only 2.5-0.15=2.35mm of real step height above the board, i.e. only
-#: 2.35-2.25=0.10mm of real clearance to U5's own Max height: thinner than
-#: PILLAR_CLEARANCE_MM's own standard, and thinner than FORM4B_PRINT_TOLERANCE_MM itself
-#: -- so roughly half of real printed units would have landed with the fat stage touching
-#: or bearing on U5's ceramic package. The fat stage is 8.0mm diameter over a 6.0mm-square
-#: package, so it overhangs U5 on every side; if it lands there, clamp load transfers
-#: through the accelerometer instead of the board, defeating this pillar's entire reason
-#: to exist -- and nothing previously bounded this axially (the neck-vs-U5/boss test below
-#: only ever bounded the RADIAL clearance). Not a present collision -- re-confirmed by a
-#: real Boolean intersection against a box standing in for U5's real footprint and Max
-#: height, both at nominal and at FORM4B_PRINT_TOLERANCE_MM's own worst case (see
-#: tests/test_enclosure.py::test_fat_neck_step_clears_u5s_real_package_height) -- but a
-#: margin defect, not a rounding nicety.
-#:
-#: FIXED in build_lid(): the interference is now absorbed by lengthening the NECK, not the
-#: fat stage (`neck_len = PILLAR_NECK_H_MM + PILLAR_INTERFERENCE_MM`; `fat_len = pillar_len
-#: - neck_len`, which cancels PILLAR_INTERFERENCE_MM out of fat_len exactly -- see
-#: build_lid()'s own comment). The step's height above the board is therefore THIS
-#: constant's own value, always, regardless of whatever PILLAR_INTERFERENCE_MM is chosen --
-#: restoring the true nominal clearance to exactly PILLAR_CLEARANCE_MM (0.25mm = 2.5-2.25,
-#: by construction, not a coincidence) and FORM4B_PRINT_TOLERANCE_MM's own worst case to
-#: 0.15mm (2.5-0.1-2.25) -- both real margin, not razor-thin. The pillar's total reach
-#: (pillar_len) is UNCHANGED by this fix -- only which segment the interference's own
-#: length is charged to -- so the produced lid's overall Z-height and board-contact tip
-#: position are both unchanged; only the internal fat/neck SPLIT moved, and only toward the
-#: neck. See PILLAR_INTERFERENCE_MM's own comment, "TASK 12C FIX ROUND 2," for the
-#: buckling-capacity cost this incurs (a longer neck is a longer weak segment -- quantified
-#: there, not assumed negligible) and the re-derived margins.
-PILLAR_NECK_H_MM = U5_BODY_MAX_HEIGHT_MM + PILLAR_CLEARANCE_MM
-
-#: Sensor-boss clamp pillar's diameter above the neck, millimetres. NOT constrained by
-#: U5's courtyard at all (see PILLAR_NECK_H_MM's own comment) -- sized instead against the
-#: real placed neighbours in hardware/tilt/tilt.kicad_pcb: the nearest of them on the -Y
-#: side the pillar is offset toward (sensor_clamp_centre()) is C15, a THT box-film filter
-#: capacitor, 11.375mm clear of ACC_XY_MM (re-verified this round against the real,
-#: committed board, not carried over from a prior round's figure -- it moved from 11.0mm
-#: because PILLAR_CENTRE_R_MM itself grew along with BOSS_D_MM, below).
-#:
-#: TASK 12C grew this from 3.0mm to 6.0mm alongside the boss/neck growth above: widening
-#: this segment raises its bending stiffness fast (I_fat ~ D^4) while only mildly raising
-#: the axial stiffness that converts a given interference into seating force (k_fat ~
-#: D^2) -- a real net win (at the OLD, tighter 1.5mm neck this same trade saturated near
-#: breakeven -- see enclosure/README.md's "Task 12c" section for why the neck, not the fat
-#: stage, was always the binding constraint there).
-#:
-#: TASK 12C FIX ROUND 1 grew it again, 6.0mm to 8.0mm. An arbitrating review, re-deriving
-#: the buckling problem from scratch, confirmed fat=8.0mm -- not 6.0mm -- is what this
-#: task's own motivating "~3.2x/~2.4x" margin figures actually describe (Task 12c's own
-#: 6.0mm derivation gave 2.44x/1.83x and flagged the gap rather than force a match, which
-#: was the right call: forcing it would have hidden the fat_len basis error
-#: PILLAR_INTERFERENCE_MM's own comment describes). 8.0mm (4.0mm radius) leaves 7.375mm
-#: clear of C15 and 7.442mm clear of C16 at this pillar's own south position -- down from
-#: 8.375mm/8.442mm at 6.0mm, but nowhere near either courtyard, and free margin on a
-#: first-run SLA part is worth taking. Re-verified the same way the radial position
-#: itself was (hardware/gen/kicad_pcb.py's footprint_courtyard() + place_point() against
-#: the real board), and bounded going forward by
-#: tests/test_enclosure.py::test_fat_stage_clears_the_real_neighbours_c15_and_c16, which
-#: the neck-vs-U5/boss test above does NOT cover (it only ever checked the neck) and which
-#: needed no code change to cover the new diameter (it reads PILLAR_FAT_D_MM directly).
-#:
-#: NP-F POWER, plan Task 7 (2026-12-06): every C15/C16 figure above is the PHASE 3 board's.
-#: The board NP-F Task 6 regenerated renumbered them (C15/C16 are now 0603s elsewhere) and
-#: emptied the sensor corner: the nearest courtyard to the pillar's axis other than U5's and
-#: H1's is now R50 at 10.000 mm, then D7 10.011 and U14 10.269 -- so the fat stage clears
-#: everything by 6.0 mm. The test above was renamed and re-pointed to every placed
-#: courtyard (test_fat_stage_clears_every_real_neighbour), because by designator it had
-#: gone on passing while checking two parts nowhere near the pillar.
-#:
-#: fab-prep Task 8b (2026-12-07): the sensor's three 0.1 uF capacitors now sit beside its
-#: right-hand pins (hardware/tilt/floorplan.md, "The sensor's capacitors"). The nearest
-#: courtyard to this axis is the VSUPPLY capacitor's, at 4.65 mm (derived from the committed
-#: board), so the fat stage clears it by 0.65 mm in XY, and it is an 0.8 mm part under a
-#: step 2.5 mm up in any case. The test is now a height model, the one
-#: hardware/gen/gen_tilt_pcb.py's sensor_band_conflicts() applies. This diameter is unchanged.
-PILLAR_FAT_D_MM = 8.0
-
-#: Nominal axial interference the pillar is printed long by, millimetres -- PROVISIONAL,
-#: pending first-article measurement (Task 12b fix round 1, controller ruling). At zero
-#: interference the pillar's neck meets the board's own top face as a hard, non-compliant
-#: bearing surface with no stored preload; real print and board tolerances put the
-#: as-built gap in a band straddling zero, so roughly half of realistic builds would land
-#: on the clearance side -- silently reopening a smaller version of the exact defect this
-#: task exists to close, while every test and document reports it shut. Printing the
-#: pillar this much longer than nominal (absorbed entirely by lengthening the NECK stage in
-#: build_lid() -- see PILLAR_NECK_H_MM's own comment, "TASK 12C FIX ROUND 2," for why the
-#: neck rather than the fat stage, and what went wrong when an earlier version of this
-#: comment said the opposite) moves the whole tolerance band onto the interference side.
-#:
-#: TASK 12C: raised from 0.05mm to 0.15mm -- now squarely inside the controller ruling's
-#: own original band (0.1-0.2mm), which the OLD (1.5mm neck, 3.0mm fat) geometry could not
-#: safely reach (round 1 had to retreat below it). The grown neck (above) changes the
-#: arithmetic enough to reopen that band with real margin. This value itself did NOT move
-#: again at fix round 1 below -- only PILLAR_FAT_D_MM did -- so the reasoning for 0.15mm
-#: specifically (why not 0.10 or 0.20) is unchanged; only the capacity it is checked
-#: against was corrected, then improved further.
-#:
-#: TASK 12C FIX ROUND 1 found the numbers below (not the geometry) had a basis error: every
-#: fat-stage figure Task 12c published was computed at fat_len=19.9mm -- the BARE-NOMINAL
-#: pillar length before this constant is added -- while build_lid() has always actually
-#: built fat_len=20.05mm (pillar_len - PILLAR_NECK_H_MM, with PILLAR_INTERFERENCE_MM folded
-#: into pillar_len first: 30.0-6.0-1.6+0.15-2.5=20.05). An arbitrating review derived the
-#: buckling problem from scratch (the same two independent methods below) and caught the
-#: mismatch: at the correct fat_len=20.05mm, the published numbers do not reproduce. The
-#: produced SOLID was never wrong (it was always built at 20.05mm, confirmed by the Z-slice
-#: table in README.md); only the hand-derived numbers describing it were. The same review
-#: also confirmed PILLAR_FAT_D_MM=8.0mm -- not the 6.0mm Task 12c first chose -- is what
-#: this task's own motivating "~3.2x/~2.4x" figures actually describe (see
-#: PILLAR_FAT_D_MM's own comment). Both fixed below; this constant is untouched.
-#:
-#:   I_neck=1.2581mm^4 (unchanged), I_fat=201.0619mm^4 (at the new 8.0mm; was 63.6173mm^4 at
-#:   6.0mm). Buckling capacity of the stepped column, fat_len=20.05mm (the CORRECT basis): a
-#:   real finite-element eigenvalue solve (Euler-Bernoulli beam-column elements, consistent
-#:   geometric stiffness matrix, solving K.phi = lambda.Kg.phi) gives P_cr = 1728.58N,
-#:   cross-checked against an independently-derived EXACT closed-form solution (direct
-#:   solution of EI w'''' + P w'' = 0 in each segment, matched at the step) to 5+ sig figs
-#:   (1728.5839N FE vs 1728.5844N exact). Both methods, re-run at fat=6.0mm with ONLY the
-#:   fat_len basis corrected (20.05mm, not 19.9mm), give P_cr=1034.70N -- not the
-#:   previously-published 1044.18N, which both methods reproduce exactly when deliberately
-#:   run at the wrong 19.9mm basis, confirming that basis, not a methodology error, was the
-#:   whole discrepancy. A Rayleigh quotient was deliberately NOT used as the reported
-#:   figure, same reasoning as Task 12c: Task 12b fix round 1's own Rayleigh estimate for
-#:   the OLD geometry read 78.04N against a true (FE) capacity of ~75.2N, 3.7% optimistic --
-#:   exactly the kind of gap this task exists to close.
-#:
-#:   Axial stiffnesses (E=4000MPa, fat_len=20.05mm throughout): neck k=6361.7N/mm
-#:   (unchanged), fat k=10,028.0N/mm (at 8.0mm; correct-basis 6.0mm value is 5640.8N/mm --
-#:   previously published as 5683.3N/mm, the 19.9mm-basis answer), series
-#:   k_pillar=3892.4N/mm; boss (11.5mm OD, 4.2mm bore, 6.0mm tall, unchanged by this fix)
-#:   k_boss=60,009.7N/mm; series k_total (pillar+boss, the SEATING-force question -- a
-#:   fixed relative displacement across two stacked springs, not the parallel combination
-#:   the DYNAMIC-stiffness question below uses) = 3655.3N/mm.
-#:
-#:   F = k_total x delta:  0.05mm->182.8N (9.46x)  0.10mm->365.5N (4.73x)
-#:                         0.15mm->548.3N (3.15x)  0.20mm->731.1N (2.36x)
-#:                         0.25mm->913.8N (1.89x, this value + Form 4B's own +-0.1mm print
-#:                         tolerance, worst case -- up from 1.45x at 6.0mm/correct-basis)
-#:
-#:   0.15mm still keeps real margin (3.15x nominal) at BOTH ends of that +-0.1mm tolerance
-#:   band: worst-case-high (0.25mm) now clears capacity at 1.89x, and worst-case-low
-#:   (0.05mm) leaves 9.46x margin rather than drifting back to the zero-interference defect
-#:   the way a 0.10mm nominal would (0.10-0.10=0.00mm exactly). That two-sided safety, not
-#:   just hitting the ruling's midpoint, remains why 0.15mm and not 0.10 or 0.20.
-#:
-#: RECONCILED at fix round 1: this task's own brief quoted "~3.2x margin at 0.15mm, ~2.4x
-#: at 0.20mm." Task 12c's first pass (fat=6.0mm) could not reproduce this and flagged the
-#: gap rather than force a match -- the right call, since forcing it would have hidden the
-#: fat_len basis error above. Task 12c's own discrepancy note speculated the brief's
-#: figures assumed "boss growth alone" (fat left at 3.0mm) -- TESTED and found FALSE: at
-#: fat=3.0mm with the NEW 2.25mm neck, P_cr~=76.8N (barely above the OLD geometry, because
-#: the unwidened fat stage becomes the new bottleneck), giving 0.45x/0.34x margin at
-#: 0.15mm/0.20mm -- a clear failure, not "~3.2x/~2.4x." fat=8.0mm is what actually
-#: reproduces the brief's figures (3.15x/2.36x) -- one step past the 3.0-6.0mm range Task
-#: 12c searched. CORRECTED at fix round 2: this comment previously said the agreement was
-#: "within ~2.4%" -- arithmetic error, not a re-derivation. The real gap, computed both
-#: ways (against the quoted ~3.2x/~2.4x, and against the full-precision derived
-#: 3.1526x/2.3645x, not the numbers as rounded for display) is ~1.5%; using the rounded
-#: display figures (3.15x, 2.36x) as the numerator instead widens it slightly to
-#: ~1.6-1.7%. Every interpretation lands well inside "~1.5-1.7%", nowhere near "~2.4%" --
-#: the agreement was, and is, better than previously claimed.
-#:
-#: TASK 12C FIX ROUND 2: the margins immediately above (3.15x/2.36x/1.89x at
-#: 0.15/0.20/0.25mm) described this task's OWN interference-allocation bug -- fat_len
-#: carrying PILLAR_INTERFERENCE_MM, which is what silently ate into PILLAR_NECK_H_MM's own
-#: U5-clearance margin (see that constant's own comment for the defect and
-#: enclosure/README.md's "Task 12c fix round 2" section for the Boolean-verified fix).
-#: Moving the interference to the neck instead makes the neck a longer weak segment, which
-#: costs real buckling capacity -- quantified, not assumed small:
-#:
-#:   New split at nominal interference (0.15mm): fat_len=19.9mm (CONSTANT now, independent
-#:   of PILLAR_INTERFERENCE_MM -- was 20.05mm, varying with it), neck_len=2.65mm (was
-#:   2.5mm, fixed). I_fat, I_neck unchanged (cross-sections did not move, only lengths).
-#:   P_cr: exact closed-form 1561.1831N, FE 1561.1831N (agree to 7 sig figs) -- DOWN from
-#:   1728.5844N, a 9.68% capacity loss, entirely from re-lengthening the weak segment by
-#:   0.15mm at the strong segment's expense.
-#:
-#:   Axial stiffnesses at the new split: neck k=6001.6N/mm (was 6361.7N/mm, now divided by
-#:   2.65mm not 2.5mm), fat k=10,103.6N/mm (was 10,028.0N/mm, now divided by the constant
-#:   19.9mm not a delta-dependent 20.05mm), series k_pillar=3765.1N/mm (was 3892.4N/mm);
-#:   k_boss=60,009.7N/mm unchanged (the boss itself was not touched); series
-#:   k_total=3542.8N/mm (was 3655.3N/mm).
-#:
-#:   F = k_total x delta, P_cr held at the design-nominal (0.15mm) value, same convention
-#:   as the table above:  0.05mm->177.1N (8.81x)  0.10mm->354.3N (4.41x)
-#:                         0.15mm->531.4N (2.94x)  0.20mm->708.6N (2.20x)
-#:                         0.25mm->885.7N (1.76x, worst case -- down from 1.89x, but still
-#:                         comfortably above the ~1.5x floor this margin was checked
-#:                         against before accepting the fix)
-#:
-#: The clearance restored is worth more than the margin spent: the alternative (leaving
-#: the bug in place) has ~half of real printed units bearing directly on U5's ceramic
-#: package under full clamp preload, an undetected load path onto a precision MEMS part;
-#: the buckling margin after the fix (1.76x worst case) is still real, verified two
-#: independent ways, and nowhere near the failing designs this whole chain has already
-#: rejected (0.54x, 0.45x/0.34x). Not a silent trade -- both numbers are here because the
-#: brief for this fix asked for both, explicitly, rather than one absorbed into the other.
-#:
-#: Justified against two figures, one sourced in this repository, one not. Rigid 4000's
-#: own E~4000 MPa (this project's own consistently-used figure, per PILLAR_NECK_H_MM's own
-#: comment and README.md) gives the elastic "give" over this distance -- the resin's own
-#: compliance under forced compression -- that is the mechanism turning a rigid
-#: interference into stored, working preload rather than a crack or a lid that will not
-#: seat. Form 4B's +-0.1mm print-tolerance figure used above (this task's own brief) is
-#: NOT independently sourced against a Formlabs document anywhere in this repository
-#: either (same status as the older +-0.1-0.3mm figure it replaces) -- carried forward as
-#: context for the worst-case check, not as a citation.
-#:
-#: Still PROVISIONAL pending first-article measurement, same as round 1: confirm
-#: contact/preload is actually achieved AND inspect the neck for any visible bow or set --
-#: not just one.
-#:
-#: NP-F POWER, plan Task 7 (2026-12-06): RE-DERIVED, NOT CARRIED. INNER_H_MM did not move
-#: (21.5), so fat_len, neck_len and pillar_len did not: 11.40 / 2.65 / 14.05 mm. Task 12d's
-#: own figures at 21.5 (README.md, "Task 12d": P_cr 1667.8781 N; 1.60x at 0.25 mm) were
-#: computed with the 4.2 mm boss bore, and BUSHING_D_MM has been 3.30 since 2026-09-12 --
-#: a stiffer boss, so MORE seating force for the same interference and slightly LESS margin
-#: (BUSHING_D_MM's own comment had it the other way round). Recomputed both ways (stepped
-#: fixed-free column, closed form and a 400-element Euler-Bernoulli eigensolve, agreeing to
-#: 7 significant figures; E = 4000 MPa):
-#:   P_cr 1667.8781 N (geometry unchanged);  k_neck 6001.6, k_fat 17637.0,
-#:   k_boss 63543.9 (was 60009.7 at the 4.2 bore), k_total 4183.1 N/mm (was 4166.9)
-#:   0.05 -> 209.2 N (7.97x)  0.10 -> 418.3 N (3.99x)  0.15 -> 627.5 N (2.66x)
-#:   0.20 -> 836.6 N (1.99x)  0.25 -> 1045.8 N (1.59x, worst case; was 1.60x)
-#:
-#: LID FASTENING (2026-12-25): RAISED 0.15 -> 0.30, AND THE FORCES ABOVE ARE SUPERSEDED. Every
-#: figure above holds the lid's plate rigid. It is not: a plate analysis of the real lid held by
-#: its five screws gives about 400 N/mm at the pillar, a tenth of the 4183 N/mm used above, so the
-#: lid is the spring that sets the force. That makes 0.15 mm too LITTLE, not too much. See
-#: README.md, "The lid's screws", for the analysis, the tolerance band (0.10-0.50 mm) and the
-#: forces. The band assumes the bare board's thickness is measured before the lid is printed.
-PILLAR_INTERFERENCE_MM = 0.30
+#: Clearance the clamp keeps from parts it must not touch, millimetres: print plus placement.
+CLAMP_CLEARANCE_MM = 0.25
+#: Ganter GN 616-M5 spring plunger, plastic (POM) pin: maker's table, read 2026-12-25. Thread
+#: outside diameter, pin diameter, body length (+0.2) and travel.
+PLUNGER_BODY_D_MM = 5.0
+PLUNGER_PIN_D_MM = 2.4
+PLUNGER_L_MM = 18.0
+PLUNGER_TRAVEL_MM = 2.3
+#: Force at the start and the end of the travel, newtons (the maker gives them as approximate):
+#: KSN, "high spring load", beside the sensor; KN, "standard spring load", at the other corners.
+PLUNGER_KSN_N = (15.0, 44.0)
+PLUNGER_KN_N = (6.0, 20.0)
+#: The body's nose stands this far above the board: the pin is set to the middle of its travel, so
+#: the print, the board's thickness and the foil can move it either way.
+PLUNGER_NOSE_H_MM = PLUNGER_TRAVEL_MM / 2
+#: From U5's centre to the sensor plunger's axis. U5's 3.0 mm half-width and the body's 2.5 mm
+#: radius leave 0.8 mm, against 0.56 mm of lid shift, bond slack, print, placement and tilt.
+SENSOR_CLAMP_R_MM = 6.3
+#: The base's support under the sensor pin, which lands beyond the boss: its radius.
+CLAMP_PAD_R_MM = 2.5
+#: The other three pins, as board-frame offsets from BOLT_XY_MM[1:]. Each lands on its boss,
+#: clear of the bolt's bore and of every part (tests/test_lid_fastening.py).
+CORNER_CLAMP_OFFSETS_MM = ((-2.65, 2.65), (2.65, -2.65), (-3.25, 0.0))
+#: The lid's sockets: a bonded slip fit, closed at the top. The closed end sets the depth and keeps
+#: the steel off the outside of the shield. Each stops this far above the board, clear of its
+#: neighbours: 3.0 mm, and 5.6 at the last one, beside 5.1 mm tall parts.
+PLUNGER_BORE_D_MM = 5.2
+PLUNGER_SOCKET_D_MM = 8.0
+PLUNGER_CAP_MM = 1.5
+PLUNGER_SOCKET_ABOVE_BOARD_MM = (3.0, 3.0, 3.0, 5.6)
 
 # --- The lid's screws (owner, 2026-12-25: "Screws, less force") -----------------------------------
 #: M2 screws through tabs outside the wall, because the board fills the cavity. Part frame, (x, y).
-#: Two flank the clamp pillar and carry about 95 % of its force. They keep clear of the BNC's dish,
-#: the pack-lead saddle and the plate wing (tests/test_enclosure.py).
+#: They keep clear of the BNC's dish, the pack-lead saddle and the plate wing; the one at x = 8
+#: stands beside the saddle, because the middle of that wall is taken.
 LID_SCREW_Y_MM = CAVITY_MM[1] / 2 + WALL_MM + 3.5
 LID_SCREWS = ((-44.0, LID_SCREW_Y_MM), (-6.0, LID_SCREW_Y_MM), (44.0, LID_SCREW_Y_MM),
-              (-44.0, -LID_SCREW_Y_MM), (44.0, -LID_SCREW_Y_MM))
+              (-44.0, -LID_SCREW_Y_MM), (8.0, -LID_SCREW_Y_MM), (44.0, -LID_SCREW_Y_MM))
 LID_TAB_W_MM = 12.0
 #: Reach of a tab beyond the wall's outer face, millimetres: 3.5 mm either side of the screw, so
 #: the insert keeps 1.85 mm of wall (Tappex asks 1.35) and a boss over its 6.0 mm minimum.
@@ -909,7 +567,7 @@ BOARD_PATH = Path(__file__).parents[1] / "hardware/tilt/tilt.kicad_pcb"
 # candidate"; the call is the builder's, within its constraints). The plate is 89 x 96 mm and
 # the lid is 102 x 72. A plate on the lid covers the lid -- all of it: the BNC, SW1, SW2,
 # RV1 and the gauge are every one under it, which Sec.7 forbids outright, and a pack pushed
-# onto it would push on the lid that carries the clamp pillar's preload, which Sec.7 also
+# onto it would push on the lid that carries the board's clamping force, which Sec.7 also
 # forbids. The underside is the chair face. That leaves the four walls, none of which is
 # anywhere near 89 mm tall, so the plate stands on a WING -- a flange of the base rising
 # beside the box. Which wall:
@@ -1113,38 +771,32 @@ def boss_centres() -> list[tuple[float, float]]:
 
 
 def sensor_clamp_centre() -> tuple[float, float]:
-    """Board (x, y) of the sensor-boss clamp pillar's own axis (build_lid()).
-
-    Offset PILLAR_CENTRE_R_MM from ACC_XY_MM -- imported, never restated, the same
-    discipline boss_centres() holds for BOLT_XY_MM -- toward -Y ("south" of the sensor).
-    That direction is load-bearing, not arbitrary: every real neighbour floorplan.md
-    places in the sensor corner was read back from hardware/tilt/tilt.kicad_pcb's own
-    placed footprints (hardware/gen/kicad_pcb.py's footprint_courtyard() + place_point()),
-    not reasoned from U5's own symmetric footprint alone. +Y lands 2.625mm from C15 (the
-    worst of the four), +X lands 7.00mm from C16, and -X lands 7.00mm from C15 (tall THT
-    box-film filter capacitors, no sourced standing height anywhere in this repository);
-    -Y is the only axis-aligned direction with double-digit clearance (11.375mm, to C15).
-
-    TASK 12C: these four figures were re-measured from the real board after
-    PILLAR_CENTRE_R_MM grew from 4.0mm to 4.375mm (tracking BOSS_D_MM's own growth) --
-    +Y tightened (3.00mm -> 2.625mm, reinforcing it as the worst direction, not just
-    unchanged), -Y improved (11.00mm -> 11.375mm), +X/-X are unchanged (C16/C15 sit
-    squarely in line with either candidate centre along the axis that does not move).
-    The DIRECTION choice itself (south) was not revisited -- it was already correct and
-    remains so, by a wider margin than before. See enclosure/README.md for the full
-    neighbour survey, including the fat stage's own (larger) clearance to the same
-    neighbours, which this function's own radius does not by itself bound -- see
-    PILLAR_FAT_D_MM.
-
-    NP-F POWER (plan Task 7): the C15/C16 figures above describe the Phase 3 board. On the
-    regenerated board nothing but U5 and H1 lies within 10 mm of this axis (PILLAR_FAT_D_MM's
-    comment), so the south offset is no longer forced by a neighbour -- it is kept because
-    moving it would move the whole verified pillar chain for no gain. fab-prep Task 8b
-    (2026-12-07) put the sensor's capacitors on its +X side, 4.65 mm from this axis at the
-    nearest (PILLAR_FAT_D_MM's comment): south still leaves them clear of both stages.
-    """
+    """Board (x, y) of the sensor plunger's axis: SENSOR_CLAMP_R_MM toward -Y of U5, the side with
+    no part near it (the sensor's capacitors stand on its +X side)."""
     x, y = ACC_XY_MM
-    return (x, y - PILLAR_CENTRE_R_MM)
+    return (x, y - SENSOR_CLAMP_R_MM)
+
+
+def clamp_centres() -> list[tuple[float, float]]:
+    """Board (x, y) of all four plungers, in BOLT_XY_MM's order: the sensor's first."""
+    return [sensor_clamp_centre()] + [
+        (x + dx, y + dy) for (x, y), (dx, dy) in zip(boss_centres()[1:], CORNER_CLAMP_OFFSETS_MM)]
+
+
+def _plunger_z() -> tuple[float, float, float]:
+    """Lid frame: the board's top face, a seated plunger's nose, and the closed end it seats on."""
+    board = -(INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM)
+    nose = board + PLUNGER_NOSE_H_MM
+    return board, nose, nose + PLUNGER_L_MM
+
+
+def plungers() -> list:
+    """The four plungers in the LID's frame, seated, with their pins pressed to the board."""
+    board, nose, _top = _plunger_z()
+    a = (Align.CENTER, Align.CENTER, Align.MIN)
+    return [Pos(x, y, nose) * Cylinder(PLUNGER_BODY_D_MM / 2, PLUNGER_L_MM, align=a)
+            + Pos(x, y, board) * Cylinder(PLUNGER_PIN_D_MM / 2, nose - board + 0.01, align=a)
+            for x, y in (board_to_part(*c) for c in clamp_centres())]
 
 
 def board_xy(ref: str) -> tuple[float, float]:
@@ -1179,7 +831,7 @@ def board_to_part(x: float, y: float) -> tuple[float, float]:
     enclosure's own frame: origin at the board's centre, z up from the chair face.
 
     ONE function, used by every feature this generator places from the board -- the bosses,
-    the clamp pillar, the lid's openings and relief, the pack-lead entry -- so the frame
+    the plungers, the lid's openings and relief, the pack-lead entry -- so the frame
     convention lives in one place and one test pins it.
 
     KiCad's board frame is y-DOWN (hardware/gen/kicad_pcb.place_point()), and this frame is
@@ -1439,7 +1091,7 @@ def npf_keepout():
 
 
 def build_lid_lugs():
-    """The base's five lid-screw lugs, in the BASE's frame: a block outside the wall, flush with
+    """The base's six lid-screw lugs, in the BASE's frame: a block outside the wall, flush with
     the base's top, over a 45-degree wedge that prints without supports of its own. Bored right
     down for the insert, except the shoulder at the top, which takes only the screw."""
     lugs = None
@@ -1465,7 +1117,7 @@ def build_lid_lugs():
 
 
 def lid_tab_pads():
-    """The lid's five screw tabs, in the LID's frame, before their holes."""
+    """The lid's six screw tabs, in the LID's frame, before their holes."""
     face = CAVITY_MM[1] / 2 + WALL_MM
     half = LID_TAB_W_MM / 2
     return [_box(x - half, x + half, math.copysign(face - WALL_MM, y),
@@ -1522,6 +1174,13 @@ def build_base():
                      align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
     part = base.part
 
+    # --- The support under the sensor's plunger: the boss, stretched out to beneath the pin.
+    pad = _obround(offsets[0], board_to_part(*sensor_clamp_centre()), CLAMP_PAD_R_MM, WALL_MM,
+                   BOSS_H_MM)
+    part = part + (pad - Pos(*offsets[0], 0.0) * Cylinder(
+        BUSHING_D_MM / 2, WALL_MM + BOSS_H_MM + 1.0,
+        align=(Align.CENTER, Align.CENTER, Align.MIN)))
+
     # --- Reliefs in the bosses under any through-hole lead, boss top down to the floor.
     for x, y, r in boss_reliefs():
         px, py = board_to_part(x, y)
@@ -1560,61 +1219,14 @@ def build_base():
 
 
 def build_lid():
-    """Lid plate, matching the base's outer footprint, plus a two-stage clamp pillar over
-    the sensor boss, the panel penetrations (LID_OPENINGS) and the bank's relief pocket.
-
-    THE CLAMP PILLAR closes the one load-path gap Task 12 found and left open: without
-    it the PCB only RESTS on the sensor boss's shoulder, free to separate under
-    vibration -- see the module docstring's own "THE SENSOR-BOSS CLAMP PILLAR"
-    paragraph and enclosure/README.md for the full mechanical argument, the
-    real-neighbour survey behind sensor_clamp_centre()'s -Y offset, and the
-    bending/buckling numbers behind this NECK/FAT two-stage shape. Built as two
-    coaxial cylinders sharing one flat annular step at the height U5's own package
-    ends: PILLAR_FAT_D_MM diameter from the lid's own underside (this part's local
-    z=0) down to that step, then PILLAR_NECK_D_MM the rest of the way to the board's
-    own top face (z=-pillar_len, computed from INNER_H_MM, BOSS_H_MM and
-    BOARD_THICKNESS_MM -- not a separate literal, so it cannot silently drift from
-    the geometry that actually determines it), PLUS PILLAR_INTERFERENCE_MM: the pillar
-    is printed that much longer than the bare nominal gap, on purpose (Task 12b fix
-    round 1, controller ruling) -- see PILLAR_INTERFERENCE_MM's own comment above for
-    why zero designed interference is not safe at real print tolerances, and why this
-    figure specifically. TASK 12C FIX ROUND 2: the extra length is absorbed entirely by
-    the NECK stage (neck_len below), not the fat stage -- charging it to the fat stage
-    (an earlier version of this generator did exactly that) moves the fat/neck step
-    itself closer to the board by the same amount, silently eating into the U5-package
-    clearance PILLAR_NECK_H_MM's own comment budgets; charging it to the neck instead
-    cancels PILLAR_INTERFERENCE_MM out of fat_len exactly, so the step's height above the
-    board -- and so the clearance to U5's real package -- is always PILLAR_NECK_H_MM,
-    independent of whatever interference is chosen. Only the pillar's own TIP moves.
+    """Lid plate matching the base's outer footprint, with the panel penetrations (LID_OPENINGS),
+    the bank's relief pocket, the screw tabs, the ON mark, and four closed sockets for the spring
+    plungers that press the board onto its bosses. Frame: z = 0 is the lid's underside.
     """
     w, h = CAVITY_MM
     ow, oh = w + 2 * WALL_MM, h + 2 * WALL_MM
     with BuildPart() as lid:
         Box(ow, oh, WALL_MM, align=(Align.CENTER, Align.CENTER, Align.MIN))
-
-        lx, ly = board_to_part(*sensor_clamp_centre())
-
-        # Lid underside (z=0 here) down to the board's own TOP face -- BOSS_H_MM
-        # alone only reaches the board's BOTTOM face; BOARD_THICKNESS_MM is what
-        # gets from there to the top the pillar actually has to touch. Then
-        # PILLAR_INTERFERENCE_MM on top of that nominal gap, on purpose -- see
-        # PILLAR_INTERFERENCE_MM's own comment.
-        #
-        # TASK 12C FIX ROUND 2: absorbed by the NECK, not the fat stage, which cancels
-        # PILLAR_INTERFERENCE_MM out of fat_len exactly:
-        #   fat_len = pillar_len - neck_len
-        #           = (nominal_gap + PILLAR_INTERFERENCE_MM) - (PILLAR_NECK_H_MM + PILLAR_INTERFERENCE_MM)
-        #           = nominal_gap - PILLAR_NECK_H_MM   -- independent of PILLAR_INTERFERENCE_MM
-        # so the step's height above the board is always PILLAR_NECK_H_MM.
-        pillar_len = INNER_H_MM - BOSS_H_MM - BOARD_THICKNESS_MM + PILLAR_INTERFERENCE_MM
-        neck_len = PILLAR_NECK_H_MM + PILLAR_INTERFERENCE_MM
-        fat_len = pillar_len - neck_len
-
-        with Locations((lx, ly, 0.0)):
-            Cylinder(PILLAR_FAT_D_MM / 2, fat_len, align=(Align.CENTER, Align.CENTER, Align.MAX))
-        with Locations((lx, ly, -fat_len)):
-            Cylinder(PILLAR_NECK_D_MM / 2, neck_len,
-                     align=(Align.CENTER, Align.CENTER, Align.MAX))
     part = lid.part
 
     # --- Panel penetrations. Dish first, then bore, per instance, so a bore inside a dish is
@@ -1639,6 +1251,17 @@ def build_lid():
     r = BANK_CELL_D_MAX_MM / 2 + BANK_RELIEF_LATERAL_MM
     for a, b in zip(cans, cans[1:]):
         part = part - _obround(a, b, r, -1.0, 1.0 + BANK_RELIEF_DEPTH_MM)
+
+    # --- The plungers' sockets, after the pocket, so that the pocket cannot thin one.
+    a = (Align.CENTER, Align.CENTER, Align.MIN)
+    board_z, _nose, seat = _plunger_z()
+    for centre, above in zip(clamp_centres(), PLUNGER_SOCKET_ABOVE_BOARD_MM):
+        px, py = board_to_part(*centre)
+        z0 = board_z + above
+        part = part + Pos(px, py, z0) * Cylinder(
+            PLUNGER_SOCKET_D_MM / 2, seat + PLUNGER_CAP_MM - z0, align=a)
+        part = part - Pos(px, py, z0 - 1.0) * Cylinder(
+            PLUNGER_BORE_D_MM / 2, seat - z0 + 1.0, align=a)
 
     # --- The screw tabs, their holes, and the switch's ON mark.
     for pad in lid_tab_pads():

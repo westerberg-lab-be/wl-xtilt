@@ -561,11 +561,11 @@ SENSOR_SHELF_Y0_MM = 25.0
 #: The board has no other free area outside the Sensor corner's top band (floorplan.md, "Why
 #: every indicator faces the experimenter": x 3..49, y 3..25, holding only U5).
 #:
-#: floorplan.md declined that band because the lid's clamp pillar descends into it and a part
-#: under the pillar must be reasoned against its Z-profile. This box avoids the question
+#: floorplan.md declined that band because the lid's clamp descends into it and a part
+#: under the clamp must be reasoned against its Z-profile. This box avoids the question
 #: instead of answering it: it is DISJOINT IN XY from everything the band is reserved for, so
-#: no part height matters. The pillar's fat stage is a PILLAR_FAT_D_MM (8.0) circle at
-#: enclosure/gen_enclosure.py's sensor_clamp_centre() = (24.0, 13.625), reaching x = 28.0;
+#: no part height matters. The plunger's socket is a PLUNGER_SOCKET_D_MM (8.0) circle at
+#: enclosure/gen_enclosure.py's sensor_clamp_centre() = (24.0, 11.7), reaching x = 28.0;
 #: U5's courtyard reaches x = 28.2; the captive-bolt boss (under the board, BOSS_D_MM 11.5
 #: at (24, 18)) reaches x = 29.75. x0 = 34.0 clears all three by >= 4.25 mm, and y1 stops
 #: above SENSOR_SHELF_Y0_MM. tests/test_placement_generator.py asserts both against the
@@ -653,16 +653,16 @@ def part_heights_mm() -> dict[str, tuple[float, str]]:
 
 
 # ---------------------------------------------------------------------------
-# THE SENSOR'S OWN CAPACITORS, AND WHAT MAY STAND UNDER THE LID'S CLAMP PILLAR
+# THE SENSOR'S OWN CAPACITORS, AND WHAT MAY STAND UNDER THE LID'S CLAMP
 # (fab-prep Tasks 8b and 8c, 2026-12-07)
 # ---------------------------------------------------------------------------
 # Until Task 8b the band round the sensor held the sensor alone (floorplan.md, "What did not
-# change"): the lid's clamp pillar comes down into it, and nothing modelled what may stand
-# under the pillar, so nothing did. Its three 0.1 uF capacitors went to the sensor shelf with
+# change"): the lid's clamp comes down into it, and nothing modelled what may stand
+# under it, so nothing did. Its three 0.1 uF capacitors went to the sensor shelf with
 # the rest of the sheet, 19-33 mm from the pins they serve (kicad-happy DC-001, fab-prep
 # Task 8). The ADXL354 data sheet (Rev. B, p. 10, Table 8, pins 8 and 10): V1P8DIG and
 # V1P8ANA -- "This pin requires a decoupling capacitor." Owner decision 2026-12-07, "Move them
-# close": the capacitors go beside the pins, under a per-part height model of the pillar and
+# close": the capacitors go beside the pins, under a per-part height model of the clamp and
 # the boss. Task 8c (owner, the same day): the sheet now carries the whole of Figure 58 (p. 22)
 # -- 0.1 uF in parallel with 1 uF at EACH of the four supply pins; Task 8b's text said the
 # figure drew "one at each supply pin", which misread it -- and each pair stands beside its own
@@ -718,26 +718,27 @@ SENSOR_CAP_MAX_MM = {
 
 @dataclass(frozen=True)
 class SensorBand:
-    """The lid's clamp pillar and the captive-bolt boss under the sensor, in board mm."""
-    pillar_xy: tuple[float, float]   # the pillar's axis (sensor_clamp_centre())
-    neck_r: float                    # PILLAR_NECK_D_MM / 2 -- reaches the board's top face
-    fat_r: float                     # PILLAR_FAT_D_MM / 2 -- from step_h above the board up
-    step_h: float                    # PILLAR_NECK_H_MM: the fat stage's step above the board
-    clearance: float                 # PILLAR_CLEARANCE_MM, the pillar's own process margin
+    """The sensor's spring plunger, its support and the captive-bolt boss, in board mm."""
+    clamp_xy: tuple[float, float]    # the plunger's axis (sensor_clamp_centre())
+    pin_r: float                     # PLUNGER_PIN_D_MM / 2 -- reaches the board's top face
+    body_r: float                    # PLUNGER_BODY_D_MM / 2 -- from nose_h above the board up
+    nose_h: float                    # PLUNGER_NOSE_H_MM: the body's nose above the board
+    clearance: float                 # CLAMP_CLEARANCE_MM
     boss_xy: tuple[float, float]     # boss_centres()[0], the boss under the sensor
     boss_r: float                    # BOSS_D_MM / 2 -- under the board's bottom face
+    pad_r: float                     # CLAMP_PAD_R_MM -- the support under the pin, likewise
 
 
 #: The names enclosure_sensor_geometry() executes out of enclosure/gen_enclosure.py: the
-#: constants the pillar and boss are built from, and the two functions that place them.
-_SENSOR_BAND_NAMES = ("BOSS_D_MM", "U5_BODY_HALFWIDTH_MM", "U5_BODY_MAX_HEIGHT_MM",
-                      "PILLAR_CLEARANCE_MM", "PILLAR_NECK_D_MM", "PILLAR_CENTRE_R_MM",
-                      "PILLAR_NECK_H_MM", "PILLAR_FAT_D_MM")
+#: constants the plunger and boss are built from, and the two functions that place them.
+_SENSOR_BAND_NAMES = ("BOSS_D_MM", "CLAMP_CLEARANCE_MM", "PLUNGER_BODY_D_MM", "PLUNGER_PIN_D_MM",
+                      "PLUNGER_TRAVEL_MM", "PLUNGER_NOSE_H_MM", "SENSOR_CLAMP_R_MM",
+                      "CLAMP_PAD_R_MM")
 _SENSOR_BAND_FUNCS = ("boss_centres", "sensor_clamp_centre")
 
 
 def enclosure_sensor_geometry() -> SensorBand:
-    """The pillar and the boss as enclosure/gen_enclosure.py builds them -- read from that
+    """The plunger and the boss as enclosure/gen_enclosure.py builds them -- read from that
     file's own source the way part_heights_mm() reads PART_HEIGHTS_MM (importing it would
     import build123d), never restated here. Only the constants named in _SENSOR_BAND_NAMES
     and the two functions in _SENSOR_BAND_FUNCS run, with wl_xtilt.geometry's ACC_XY_MM and
@@ -753,14 +754,14 @@ def enclosure_sensor_geometry() -> SensorBand:
                                                     for t in n.targets))
               or (isinstance(n, ast.FunctionDef) and n.name in _SENSOR_BAND_FUNCS)]
     assert len(wanted) == len(_SENSOR_BAND_NAMES) + len(_SENSOR_BAND_FUNCS), (
-        f"found {len(wanted)} of the pillar/boss definitions in {_ENCLOSURE_SRC}")
+        f"found {len(wanted)} of the clamp/boss definitions in {_ENCLOSURE_SRC}")
     ns: dict = {"ACC_XY_MM": ACC_XY_MM, "BOLT_XY_MM": BOLT_XY_MM}
     exec(compile(ast.Module(body=wanted, type_ignores=[]), str(_ENCLOSURE_SRC), "exec"), ns)
     return SensorBand(
-        pillar_xy=tuple(ns["sensor_clamp_centre"]()), neck_r=ns["PILLAR_NECK_D_MM"] / 2,
-        fat_r=ns["PILLAR_FAT_D_MM"] / 2, step_h=ns["PILLAR_NECK_H_MM"],
-        clearance=ns["PILLAR_CLEARANCE_MM"], boss_xy=tuple(ns["boss_centres"]()[0]),
-        boss_r=ns["BOSS_D_MM"] / 2)
+        clamp_xy=tuple(ns["sensor_clamp_centre"]()), pin_r=ns["PLUNGER_PIN_D_MM"] / 2,
+        body_r=ns["PLUNGER_BODY_D_MM"] / 2, nose_h=ns["PLUNGER_NOSE_H_MM"],
+        clearance=ns["CLAMP_CLEARANCE_MM"], boss_xy=tuple(ns["boss_centres"]()[0]),
+        boss_r=ns["BOSS_D_MM"] / 2, pad_r=ns["CLAMP_PAD_R_MM"])
 
 
 def has_through_hole_leads(lib: str, mod: str) -> bool:
@@ -771,53 +772,52 @@ def has_through_hole_leads(lib: str, mod: str) -> bool:
 
 
 def sensor_band_conflicts(parts, band: SensorBand) -> list[str]:
-    """What the lid's clamp pillar or the captive-bolt boss would meet. `parts` are
+    """What the lid's plunger beside the sensor, or the base under it, would meet. `parts` are
     (name, courtyard box (x0, y0, x1, y1), height above the board in mm, has through-hole
     leads[, on the bottom face]). The model, per part, in the enclosure's own geometry:
 
-    - the pillar's NECK reaches the board's top face, so no courtyard may come within
-      neck_r + clearance of its axis, whatever the part's height;
-    - its FAT stage steps out `step_h` above the board (PILLAR_NECK_H_MM, sized for the
-      sensor's own 2.25 mm package plus the clearance), so a courtyard within fat_r +
-      clearance of the axis must belong to a part no taller than step_h - clearance;
-    - the BOSS is under the board's bottom face, so it meets nothing that sits on the top
-      face; it meets a through-hole part's leads, so no part with them may have its
-      courtyard within boss_r + clearance of the boss's axis.
-    - a part ON THE BOTTOM FACE (the optional fifth field, fab-prep Task 8c; this board has
-      none -- every placement is F.Cu) is the other way round: the pillar is above the board
-      and cannot meet it, and the boss meets it whatever it is, so no bottom-face courtyard
-      may come within boss_r + clearance of the boss's axis.
+    - the plunger's PIN reaches the board's top face, so no courtyard may come within
+      pin_r + clearance of its axis, whatever the part's height;
+    - its steel BODY starts `nose_h` above the board, so a courtyard within body_r + clearance
+      of the axis must belong to a part no taller than nose_h - clearance;
+    - the BOSS and the SUPPORT under the pin are below the board, so they meet no top-face part,
+      only a through-hole part's leads: no part with them may have its courtyard within boss_r
+      or pad_r, plus the clearance, of the respective axis.
+    - a part ON THE BOTTOM FACE (the optional fifth field; this board has none) is the other way
+      round: the plunger cannot meet it, and the boss and the support meet it whatever it is.
 
     A courtyard stands for the part's footprint in XY (conservative: it is larger than the
-    body). The lid's own underside is INNER_H_MM up, above every part here (enclosure tests).
+    body). The other three plungers are checked on the solids (tests/test_lid_fastening.py).
     """
     out = []
-    px, py = band.pillar_xy
+    px, py = band.clamp_xy
+    below = (("the captive-bolt boss", band.boss_xy, band.boss_r),
+             ("the plunger's support", band.clamp_xy, band.pad_r))
     for name, box, height, tht, *side in parts:
         if box is None:
             continue
-        if side and side[0]:
-            if rect_circle_gap(box, *band.boss_xy) < band.boss_r + band.clearance:
-                out.append(f"{name}: on the board's bottom face over the captive-bolt boss "
-                           f"(radius {band.boss_r} + {band.clearance} mm round {band.boss_xy})")
+        bottom = bool(side and side[0])
+        for what, xy, r in below:
+            if (bottom or tht) and rect_circle_gap(box, *xy) < r + band.clearance:
+                how = "on the board's bottom face" if bottom else "through-hole leads"
+                out.append(f"{name}: {how} over {what} (radius {r} + {band.clearance} mm "
+                           f"round {xy})")
+        if bottom:
             continue
         gap = rect_circle_gap(box, px, py)
-        if gap < band.neck_r + band.clearance:
-            out.append(f"{name}: courtyard {gap:.2f} mm from the clamp pillar's axis, under "
-                       f"its neck (radius {band.neck_r:.3f} + {band.clearance} mm)")
-        elif gap < band.fat_r + band.clearance and height > band.step_h - band.clearance + 1e-9:
-            out.append(f"{name}: {height} mm tall under the clamp pillar's fat stage (step "
-                       f"{band.step_h} mm above the board, {band.clearance} mm clearance)")
-        if tht and rect_circle_gap(box, *band.boss_xy) < band.boss_r + band.clearance:
-            out.append(f"{name}: through-hole leads over the captive-bolt boss (radius "
-                       f"{band.boss_r} + {band.clearance} mm round {band.boss_xy})")
+        if gap < band.pin_r + band.clearance:
+            out.append(f"{name}: courtyard {gap:.2f} mm from the plunger's axis, under its pin "
+                       f"(radius {band.pin_r:.3f} + {band.clearance} mm)")
+        elif gap < band.body_r + band.clearance and height > band.nose_h - band.clearance + 1e-9:
+            out.append(f"{name}: {height} mm tall under the plunger's body (nose "
+                       f"{band.nose_h} mm above the board, {band.clearance} mm clearance)")
     return out
 
 
 def self_check_sensor_band(b: Board, footprints: dict, sensor_ref: str, hole_ref: str,
                            bottom: frozenset = frozenset()) -> None:
     """Every placed part against sensor_band_conflicts(), heights from PART_HEIGHTS_MM. The
-    sensor and the bolt hole under it are what the pillar and boss are built round. `bottom`
+    sensor and the bolt hole under it are what the plunger and boss are built round. `bottom`
     names the parts placed on B.Cu (main() passes it from its own place() calls)."""
     band = enclosure_sensor_geometry()
     heights = part_heights_mm()
@@ -825,8 +825,8 @@ def self_check_sensor_band(b: Board, footprints: dict, sensor_ref: str, hole_ref
               has_through_hole_leads(*footprints[ref].split(":", 1)), ref in bottom)
              for ref in sorted(b.ref_positions) if ref not in (sensor_ref, hole_ref)]
     bad = sensor_band_conflicts(parts, band)
-    assert not bad, "parts the clamp pillar or the sensor boss would meet:\n  " + "\n  ".join(bad)
-    print(f"sensor band: pillar at {band.pillar_xy}, boss at {band.boss_xy} -- every part clears")
+    assert not bad, "parts the sensor's plunger or boss would meet:\n  " + "\n  ".join(bad)
+    print(f"sensor band: plunger at {band.clamp_xy}, boss at {band.boss_xy} -- every part clears")
 
 
 #: The grid the sensor's capacitors are placed on: the router's (`tilt_router.GRID`, 0.125 mm),

@@ -120,7 +120,7 @@ def bushings() -> list:
 
 
 def lid_inserts() -> list:
-    """The five inserts under the lid screws' shoulders: the chair bosses' own part."""
+    """The six inserts under the lid screws' shoulders: the chair bosses' own part."""
     ring = (Cylinder(enc.BUSHING_D_MM / 2, INSERT_L_MM, align=BOTTOM)
             - Cylinder(1.0, INSERT_L_MM, align=BOTTOM))
     return [Pos(x, y, LID_Z - enc.LID_LUG_SHOULDER_MM - INSERT_L_MM) * ring
@@ -134,6 +134,11 @@ def lid_screws() -> list:
                               - Pos(0, 0, 1.0) * Cylinder(0.85, 2.0, align=BOTTOM))
             + Pos(x, y, top - enc.LID_SCREW_L_MM) * Cylinder(1.0, enc.LID_SCREW_L_MM, align=BOTTOM)
             for x, y in enc.LID_SCREWS]
+
+
+def plungers() -> list:
+    """The four bought spring plungers, bonded into the lid's sockets."""
+    return [Pos(0, 0, LID_Z) * p for p in enc.plungers()]
 
 
 def light_pipes() -> list:
@@ -214,6 +219,7 @@ def assembly(with_board: bool = True) -> dict[str, tuple[list, Color]]:
         "bushings": (bushings(), BRASS),
         "lid_inserts": (lid_inserts(), BRASS),
         "lid_screws": (lid_screws(), STEEL),
+        "plungers": (plungers(), STEEL),
         "light_pipes": (light_pipes(), Color("#E8ECF1")),
         "plate": ([plate()], INK),
         "plate_screws": (plate_screws(), STEEL),

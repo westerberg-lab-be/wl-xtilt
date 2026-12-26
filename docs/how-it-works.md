@@ -70,8 +70,9 @@ bolts**.
 - Motion travels from the bracket through a short column of resin and the board to the sensor.
   The rest of the box can flex without affecting it.
 - The screw comes from the chair side and grips a brass insert at the top of that column.
-- A pillar on the lid presses the board onto the column beside the sensor, so it cannot rattle.
-  [Five screws](building.md#the-lids-screws) hold the lid, and its slight bend keeps the pressure on.
+- A spring plunger in the lid presses the board onto the column beside the sensor, so it cannot
+  rattle. Three softer ones hold the other corners, and [six screws](building.md#the-lids-screws)
+  hold the lid.
 - The target is a first resonance above about 500 Hz, to be checked with a tap test.
 
 The resin does not block interference, so the inside is lined with copper foil, joined to the

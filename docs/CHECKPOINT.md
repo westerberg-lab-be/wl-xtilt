@@ -123,7 +123,7 @@ Tasks 1–8, all complete. In short:
 
 One line each; the reasoning is where each points.
 
-- **The lid's screws: check on the first box (2026-12-25).** Five M2 × 10 screws into Tappex 002M2 inserts, `PILLAR_INTERFERENCE_MM` 0.30 (owner: "Screws, less force"). Calculated, not measured (`enclosure/README.md`, "The lid's screws"). Measure the bare board and set `BOARD_THICKNESS_MM` before printing the lid; check that the lid meets the walls, that the board cannot be moved at the sensor, and that ON is where the mark says.
+- **The board clamp and the lid: check on the first box (2026-12-25).** Four Ganter GN 616-M5 spring plungers (one KSN beside the sensor, three KN) replaced the printed pillar, and six M2 × 10 screws hold the lid (owner: "Print first, with spring", drawing approved). Calculated, not measured (`enclosure/README.md`, "The board's four spring plungers"). Check that no corner of the board rocks, that the plunger clears the sensor, and that ON is where the mark says; weigh the assembled board. Plunger price and delivery are not known yet.
 - **Pack mass on the chair:** up to 348 g (an F970 plus the plate) hangs off one side of a resin box bolted to the chair; the coupling is yours (NP-F spec §2, `enclosure/README.md`).
 - **NP-F plate choice and rating:** Adafruit 2089 is provisional — no current rating published, F970 not named, no dimensioned drawing.
 - **Inrush data:** the 1.88 A bound comes from `J1`'s 2 A rating because Sony publishes no pack-protection data.
@@ -315,7 +315,7 @@ reading a designator off silkscreen would not expect:
   picked.
 - **What genuinely needs hardware** is all *measuring the built device*: spin calibration (**trim
   to 4.670 V** — not 5.000, and no longer 4.663), tap test, temperature sweep against `ACC_TEMP`,
-  the first-article print check — measure the clamp pillar for **neck bow as well as contact** —
+  the first-article print check — the plungers' depth and spring-back, and the board's seat on all four bosses —
   and the NP-F bench steps above (original spec §8.2a).
 
 ---
@@ -394,7 +394,7 @@ would sink the BNC barrel 2.0 mm below the lid's underside (`enclosure/README.md
 re-derived, and it stays 21.5"). (Until 2026-12-06 three things bound it: the 18650 in its floor
 bay, the THT USB-CONNECTED indicator and the BNC; the first two are gone.) Raising it "to give the
 BNC room" does not work — a plug cannot reach a barrel that ends flush with a lid at *any* cavity
-height. The clamp pillar's entire buckling chain derives from it (`enclosure/README.md`, "Task
+height. (History: the clamp pillar was removed on 2026-12-25.) Its entire buckling chain derived from it (`enclosure/README.md`, "Task
 12d"), and note that shortening it made the margin **worse**, not better: only the fat segment
 shortened, so capacity rose 6.8% while axial stiffness rose 17.6%.
 

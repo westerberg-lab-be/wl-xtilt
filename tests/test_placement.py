@@ -573,8 +573,8 @@ _BOLT_HOLE_FP = "MountingHole:MountingHole_2.2mm_M2"
 #:   tests/test_geometry.py::test_a_bolt_lands_directly_under_the_accelerometer). The hole is
 #:   drilled into the bare board before the LCC is reflowed over it, and the land pattern has
 #:   no copper at its centre (clear by 0.8 mm radially).
-#: - enclosure/README.md, "The sensor-boss clamp pillar (Task 12b)": the lid's pillar presses
-#:   the PCB onto that boss's shoulder, landing just outside the sensor's courtyard; the
+#: - enclosure/README.md, "The board's four spring plungers": the lid's plunger presses
+#:   the PCB onto that boss's support, landing just outside the sensor's courtyard; the
 #:   sensor-to-bolt geometry is what it is built round.
 #: gen_tilt_pcb.py's self_check() asserts the same pair present, by name, for the same reason.
 DRC_EXCEPTIONS = frozenset({
@@ -727,7 +727,7 @@ def test_the_hidden_references_are_exactly_the_known_thirteen():
 
 
 # ---------------------------------------------------------------------------
-# The sensor's own capacitors beside it, and what may stand under the lid's clamp pillar
+# The sensor's own capacitors beside it, and what may stand under the lid's clamp
 # (fab-prep Task 8b, 2026-12-07; owner decision "Move them close")
 # ---------------------------------------------------------------------------
 from hardware.gen.gen_tilt_pcb import (  # noqa: E402
@@ -883,18 +883,19 @@ def test_no_via_reaches_into_the_sensors_pads():
 
 
 def test_the_sensor_band_model_reads_the_enclosures_own_geometry():
-    """gen_tilt_pcb.py reads the pillar and boss out of enclosure/gen_enclosure.py's source
+    """gen_tilt_pcb.py reads the plunger and boss out of enclosure/gen_enclosure.py's source
     (the board generator must not need the CAD stack); this checks what it read against the
     enclosure module itself, imported."""
     ge = pytest.importorskip("enclosure.gen_enclosure")
     band = enclosure_sensor_geometry()
-    assert band.pillar_xy == ge.sensor_clamp_centre()
-    assert band.neck_r == ge.PILLAR_NECK_D_MM / 2
-    assert band.fat_r == ge.PILLAR_FAT_D_MM / 2
-    assert band.step_h == ge.PILLAR_NECK_H_MM
-    assert band.clearance == ge.PILLAR_CLEARANCE_MM
+    assert band.clamp_xy == ge.sensor_clamp_centre()
+    assert band.pin_r == ge.PLUNGER_PIN_D_MM / 2
+    assert band.body_r == ge.PLUNGER_BODY_D_MM / 2
+    assert band.nose_h == ge.PLUNGER_NOSE_H_MM
+    assert band.clearance == ge.CLAMP_CLEARANCE_MM
     assert band.boss_xy == ge.boss_centres()[0]
     assert band.boss_r == ge.BOSS_D_MM / 2
+    assert band.pad_r == ge.CLAMP_PAD_R_MM
 
 
 def _band_part(name, lib_mod, x, y, rot=0.0):
@@ -905,43 +906,38 @@ def _band_part(name, lib_mod, x, y, rot=0.0):
 
 
 def test_the_sensor_band_model_flags_what_it_is_for():
-    """Positive and negative controls, board-free. The pillar's neck reaches the board, so
-    nothing may stand under it; its fat stage steps out `step_h` above the board, so only a
-    part that short (with the pillar's own clearance) may stand under that; the boss is under
-    the board, so it meets only leads that come through it."""
+    """Positive and negative controls, board-free. The plunger's pin reaches the board, so
+    nothing may stand under it; its body starts `nose_h` up, so only a part that short (less the
+    clearance) may stand under that; the boss and the support under the pin are below the board,
+    so they meet only leads that come through it, and anything on the bottom face."""
     band = enclosure_sensor_geometry()
-    px, py = band.pillar_xy
+    px, py = band.clamp_xy
     bx, by = band.boss_xy
     c0603, film, header = (_C, "Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
                            "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
 
-    def flags(*part):
-        return " | ".join(sensor_band_conflicts([_band_part(*part)], band))
+    def flags(*part, bottom=False):
+        return " | ".join(sensor_band_conflicts([(*_band_part(*part), bottom)], band))
 
-    # an 0603 centred on the neck
-    assert "neck" in flags("on the neck", c0603, px, py)
-    # the same 0603 under the fat stage but clear of the neck: 0.8 mm under a 2.5 mm step
-    assert flags("short, under the fat", c0603, px + band.neck_r + band.clearance + 1.6, py) == ""
-    # a 9 mm film cap under the fat stage on the side away from the boss (its courtyard's
-    # bottom edge 3 mm short of the pillar's axis, so clear of the neck and of the boss)
-    assert "fat stage" in flags("tall, under the fat", film, px - 2.0, py - 3.0 - 2.5)
-    assert "boss" not in flags("tall, under the fat", film, px - 2.0, py - 3.0 - 2.5)
-    # an 0603 over the boss but clear of the pillar: the boss is under the board
+    assert "pin" in flags("on the pin", c0603, px, py)
+    # the same 0603 under the body but clear of the pin: 0.8 mm under a nose 1.15 mm up
+    assert flags("short, under the body", c0603, px + band.pin_r + band.clearance + 1.6, py) == ""
+    # a 9 mm film cap under the body on the side away from the boss, clear of the pin (its
+    # courtyard's edge about 2 mm from the axis): too tall, and its leads meet the support
+    tall = ("tall, under the body", film, px - 2.0, py - 2.0 - 2.5)
+    assert "body" in flags(*tall) and "support" in flags(*tall)
+    assert "boss" not in flags(*tall) and "pin (" not in flags(*tall)
+    # an 0603 over the boss but clear of the plunger: the boss is under the board
     assert flags("SMD over the boss", c0603, bx + band.boss_r - 1.0, by + 1.0) == ""
     # a through-hole header there: its leads come through onto the boss
     assert "boss" in flags("THT over the boss", header, bx + band.boss_r - 1.0, by + 1.0)
     # and well clear of both, nothing
     assert flags("far", film, bx + 20.0, by + 20.0) == ""
-    # ON THE BOTTOM FACE (fab-prep Task 8c, review minor 6): the boss meets any part there, the
-    # pillar none. An 0603 over the boss, flagged although it has no leads ...
-    def flags_bottom(*part):
-        return " | ".join(sensor_band_conflicts([(*_band_part(*part), True)], band))
-
-    assert "bottom face" in flags_bottom("SMD under the board", c0603, bx + band.boss_r - 1.0,
-                                         by + 1.0)
-    # ... and the tall film cap that the fat stage flags on top (its courtyard clear of the boss,
-    # asserted above): on the bottom face the pillar cannot reach it.
-    assert flags_bottom("tall, under the board", film, px - 2.0, py - 3.0 - 2.5) == ""
+    # on the bottom face the boss and the support meet a part without leads; the plunger cannot
+    under_boss = flags("SMD under the board", c0603, bx + band.boss_r - 1.0, by + 1.0, bottom=True)
+    assert "bottom face" in under_boss and "boss" in under_boss
+    under_pin = flags("SMD under the pin", c0603, px, py - 1.0, bottom=True)
+    assert "support" in under_pin and "pin (" not in under_pin
 
 
 def _bottom_face_refs(text: str) -> set[str]:
@@ -972,12 +968,12 @@ def test_the_bottom_face_reader_sees_a_bottom_face_part():
 
 
 @pytest.mark.committed_board
-def test_every_part_clears_the_clamp_pillar_and_the_sensor_boss():
+def test_every_part_clears_the_sensors_plunger_and_boss():
     """The rule that replaces "the sensor band is for the sensor alone" (floorplan.md, "What
     did not change", until fab-prep Task 8b): any part may stand near the sensor if it clears
-    the lid's clamp pillar (by the pillar's own neck, step height and clearance) and puts no
-    lead through the board onto the captive-bolt boss. Heights are PART_HEIGHTS_MM's; the
-    pillar and boss are the enclosure generator's. The sensor and the bolt hole under it are
+    the lid's plunger (its pin, its body's height and the clearance) and puts no lead through
+    the board onto the captive-bolt boss or the support. Heights are PART_HEIGHTS_MM's; the
+    plunger and boss are the enclosure generator's. The sensor and the bolt hole under it are
     what the two are built round, and are left out."""
     band = enclosure_sensor_geometry()
     heights = part_heights_mm()
@@ -995,7 +991,7 @@ def test_every_part_clears_the_clamp_pillar_and_the_sensor_boss():
             < band.boss_r + 3.0]
     assert len(near) >= 3, f"only {len(near)} parts near the sensor -- the check sees nothing"
     bad = sensor_band_conflicts(parts, band)
-    assert not bad, "parts the clamp pillar or the sensor boss would meet:\n  " + "\n  ".join(bad)
+    assert not bad, "parts the sensor's plunger or boss would meet:\n  " + "\n  ".join(bad)
 
 
 def test_the_sensor_capacitors_grid_is_the_routers():
@@ -1246,8 +1242,8 @@ def test_no_copper_within_the_keepout_of_a_chair_bonded_hole():
     by design (floorplan.md, "Why the bolt sits where the sensor is"): placement's, not the
     router's, and nothing metal reaches them -- at that hole no fastener may bear on the top
     face (enclosure/README.md: it "must never be torqued down against the PCB's top surface"),
-    so the only metal there is the M2 shank inside the 2.2 mm hole, and the lid's clamp pillar
-    is resin. Tracks and vias are kept out there too."""
+    so the only metal there is the M2 shank inside the 2.2 mm hole, and the plunger's
+    pin is plastic. Tracks and vias are kept out there too."""
     problems = _hole_keepout_intrusions(BOARD.read_text())
     assert not problems, "\n  ".join([""] + problems)
 
