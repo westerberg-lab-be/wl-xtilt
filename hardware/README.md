@@ -13,6 +13,11 @@ rather than restating its reasoning.
 
 ## Layout
 
+> **Everything below exists now.** Parts of this section were written during Task 3 and speak of
+> files that did not exist then: the four sheet generators, `gen_tilt_pcb.py`, the board and `fab/`
+> have all been finished since. For the current commands see
+> [`docs/development.md`](../docs/development.md).
+
 - **`hardware/gen/`** — Python generators emitting `.kicad_sch`/`.kicad_pcb` files. Holds the
   vendored framework (`kicad_sch.py`, `kicad_pcb.py`) plus, as of Task 3, `gen_wl_xtilt_lib.py`
   (the `ADXL354` symbol), `gen_wl_xtilt_footprints.py` (the `ADXL354_LCC14` footprint) and

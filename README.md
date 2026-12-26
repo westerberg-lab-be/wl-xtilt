@@ -1,149 +1,102 @@
+![wl-xtilt: a small printed box with a battery on its side](docs/media/banner.webp)
+
 # wl-xtilt
 
-**A battery-powered box that bolts to a nonhuman-primate recording chair, measures how much the
-chair is moving, and emits that as one analog voltage on a BNC.** All-analog signal chain — no
-microcontroller, no firmware, no digital output of any kind. It answers one question
-continuously: *is the animal shaking the chair?*
+**A battery-powered box that bolts to a primate recording chair and reports how much the chair is
+shaking, as one analog voltage.**
 
-It was named `wl-shook` until 2026-12-23, and `wl-xshook` for part of that day; dated documents
-still use the first name. Its output signal and design files were called "Shook" until then too.
+[![Manifest](https://github.com/westerberg-lab-be/wl-xtilt/actions/workflows/manifest.yml/badge.svg)](https://github.com/westerberg-lab-be/wl-xtilt/actions/workflows/manifest.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-030711)](LICENSE)
 
-This is the custom accelerometer named in `wl-sync`'s own breakout-board design as "custom
-device, single analog out." [`docs/interface-note.md`](docs/interface-note.md) is the answer to
-that project's own open question about this device's output range, and the operational checklist
-items this project hands to `wl-works`.
+> [!IMPORTANT]
+> **Designed, not built.** The circuit board and its fabrication files are finished, and the
+> design review was signed on 23 December 2026. The first boards are planned for January 2027. The
+> printed box still [needs a way to fasten its lid](docs/building.md#open-the-lid-has-no-fasteners).
+> Every figure on this page is calculated, simulated or taken from a data sheet. **None has
+> been measured on a real unit.**
 
----
+## Why it exists
 
-## Status: designed, not built
+In a neurophysiology session, an animal that moves its chair also moves the recording equipment.
+wl-xtilt gives that motion its own channel, for two uses:
 
-Read this before anything else below — a description that reads as though this device exists
-would be the most damaging possible way to misrepresent this project's actual state.
+- **In the recording:** you can check afterwards whether movement explains a result.
+- **In the task:** a comparator on the same signal can hold the task while the animal is shaking.
 
-- **Power: a hot-swappable Sony NP-F pack (2026-12-06).** The box runs from an NP-F pack on an
-  external plate, is sized to ride through a 15 s pack swap started at the lowest gauge bar on
-  an on-board supercapacitor bank, and marks every swap on its own output at 0.125 V. There is no USB port and no on-device
-  charging; packs are charged off the box. The swap behaviour is **simulated in ngspice, not
-  measured** — [`hardware/spice/results.md`](hardware/spice/results.md) — and the design is in
-  [`docs/superpowers/specs/2026-12-06-wl-shook-npf-power-design.md`](docs/superpowers/specs/2026-12-06-wl-shook-npf-power-design.md).
-- **The schematic is complete and ERC-clean** across all four sheets (power, frontend, detector,
-  indicators), and every cross-sheet net is covered by a passing contract test. The BOM is
-  **not locked**: 77 lines, 161 components, 33 of the lines with a part number so far (75 lines until
-  the 2026-12-08 Rf_a / R_sum value change, 76 / 157 until the same day's reroute added a 22 nF C0G
-  at each RMS converter's output and a 0.1 µF at the output clamp); every line's maker part, with stock read on
-  2026-12-07/08, is in `hardware/tilt/fab/parts-map.csv`.
-- **The board is routed on four layers, and its PCBWay fabrication files exist** in
-  `hardware/tilt/fab/` (fab-prep, 2026-12-07; regenerated 2026-12-08); nothing has been ordered.
-  88 of 88 nets, 0 unconnected on the filled board, two solid ground planes; the only DRC
-  findings are the deliberate bolt-under-sensor coincidence (`H1`/`U5`), accepted with a reason
-  in `hardware/tilt/routing.md`. Routing proceeded past `hardware/tilt/design-review.md`'s
-  Sign-off section on the owner's instruction; the **owner signed that section on
-  2026-12-23**, clearing the board to order. `docs/CHECKPOINT.md` has the current state
-  and what is next. The row that was once *blocking* routing is closed: two of Analog
-  Devices' own datasheet figures disagree about which corner of the ADXL354 carries pin 1, and if
-  that were resolved wrongly the footprint would be mirrored, every terminal would land on the
-  wrong pad, and ERC, DRC and every test in this repository would be structurally blind to it.
-  **Resolved 2026-08-15 from ADI's own published board designs** — the `EVAL-ADXL354Z` and
-  `EVAL-ADXL355Z` IPC-D-356A exports carry machine-readable pin coordinates and both agree with
-  the datasheet's explicitly top-view pin-configuration figure; the dissenting footprint figure's
-  pin-1 marker turns out to be the package outline's *bottom*-view marker pasted into a top-view
-  drawing. The shipped footprint was already correct and regenerates byte-identical. It is now
-  asserted on every regeneration and by `tests/test_footprint.py`, with committed negative
-  controls. See [`hardware/README.md`](hardware/README.md), "Pin 1 orientation," and
-  `design-review.md` row 11.
-- **The enclosure is modelled and dimensionally verified in CAD, not printed.** Base and lid,
-  with the NP-F plate on a wing on the base's +X wall. STEP/STL output is
-  generated by `enclosure/gen_enclosure.py`, and its geometry has been checked against the real
-  placed board — boss position, courtyard clearances, and a produced-solid slice check of the
-  sensor-boss clamp pillar — but `PILLAR_INTERFERENCE_MM`, the one dimension that determines
-  whether the lid's own clamp feature actually seats with real preload, is explicitly provisional
-  pending first-article measurement on a real Form 4B print.
-- **No hardware has been fabricated, assembled, or measured.** Every figure anywhere in this
-  project — every voltage, every resistor value, every stiffness number — is derived or sourced
-  from a datasheet or from first principles, or simulated and labelled so; none of it has been
-  measured on a real part. Parts
-  have not been ordered, nothing has been assembled, and bring-up and calibration have not
-  happened.
+It adds as little as it can to the rig. It has no microcontroller, no firmware and no clock, and
+it runs on a camera battery with no connection to mains power.
 
-## What it emits
+![System diagram: wl-xtilt sends 0 to 5 V over coax to the wl-xmultitap hub, which sends it over fiber to wl-sync, for recording and for a task gate](docs/media/diagram-system.svg)
 
-0–5.000 V, single-ended, on a BNC. 0.250 V at rest — not 0 V; the pedestal is what lets a
-downstream recorder tell "the chair is still" apart from "the device is off" — rising with total
-motion energy across all three axes toward 5.000 V at full scale. While a battery pack is being
-swapped, and for about 2 s after, it reads 0.125 V instead — between "off" and the pedestal, so
-the recording shows every swap. The BNC plugs into the booth's battery-powered sensor hub
-(`wl-xmultitap`), which sends it out over fiber. The full electrical contract,
-written for a reader who does not want the reasoning behind it, is in
-[`docs/interface-note.md`](docs/interface-note.md); the reasoning itself — the signal chain, the
-combiner mathematics and the calibration procedure — is in the design spec linked below, and the
-power design in the NP-F spec.
+## At a glance
+
+| | |
+|---|---|
+| **Measures** | Chair vibration above 2 Hz, all three axes combined into one RMS value |
+| **Output** | 0–5 V on a BNC: `V = 0.250 + 4.750 × (a / 1 g)` |
+| **Full scale** | 1.0 g RMS, or 0.25 g by an internal jumper |
+| **Response** | 187 ms averaging, then a 10 Hz low-pass |
+| **Direction error** | ±7.4 %, whichever way the chair shakes |
+| **Battery** | Sony NP-F camera pack, swappable while it runs |
+| **Runtime** | About 9 days on a 2200 mAh pack, at the 10 mA design load |
+| **Board** | 96 × 66 mm, four layers, analog parts only |
+| **Box** | Printed in Rigid 4000 resin on a Formlabs Form 4B |
+
+The full electrical contract is in the [interface note](docs/interface-note.md).
+
+## Reading the output
+
+A still chair reads 0.250 V, never 0 V. That way the recording itself shows whether the box was
+on, and marks every battery swap.
+
+![Output levels: 5 V full scale, 0.250 V still, 0.125 V battery swap, 0 V not alive, minus 5 V not measured by the hub](docs/media/diagram-output-levels.svg)
+
+The included Python package turns volts back into acceleration:
+
+```python
+from wl_xtilt.convert import device_live, volts_to_g
+
+volts_to_g(2.625)                # 0.5   (g RMS)
+volts_to_g([0.250, 0.125, 0.0])  # [0.0, nan, nan]   still, battery swap, off
+device_live(0.0)                 # False
+```
+
+```bash
+pip install git+https://github.com/westerberg-lab-be/wl-xtilt.git
+```
+
+## Inside
+
+| The parts | The circuit board |
+|---|---|
+| ![Exploded view with labels: lid, circuit board, base, brass inserts, battery plate, battery](docs/media/device-exploded.webp) | ![Circuit board with labels: output, accelerometer, TEST button, gain trim, backup bank, battery input](docs/media/device-board.webp) |
+
+**[Open the 3D model](model/wl-xtilt.stl)** to turn it around in your browser. A color version and
+notes on what is simplified are in [`model/`](model/README.md).
+
+## Documentation
+
+| If you want to… | Read |
+|---|---|
+| use the box in a session, or read its data | [User guide](docs/user-guide.md) |
+| understand the circuit and the mechanics | [How it works](docs/how-it-works.md) |
+| order, print, assemble and calibrate one | [Building one](docs/building.md) |
+| change the design or regenerate its files | [Development](docs/development.md) |
+| connect something to its output | [Interface note](docs/interface-note.md) |
+| find everything else | [Documentation index](docs/README.md) |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `hardware/` | KiCad project and the Python generators that produce it — see [`hardware/README.md`](hardware/README.md) |
-| `enclosure/` | The parametric Form 4B enclosure generator — see [`enclosure/README.md`](enclosure/README.md) |
-| `wl_xtilt/` | Volts → g RMS conversion, from this project's own calibration constants |
-| `docs/superpowers/specs/` | The design spec — authoritative for every electrical and mechanical fact |
-| `docs/superpowers/plans/` | The implementation plan this project was built from |
-| `docs/interface-note.md` | What this device owes `wl-xmultitap` and `wl-sync`, and the `wl-works` checklist handoff |
+| [`hardware/`](hardware/README.md) | KiCad board, the Python that generates it, simulations and fabrication files |
+| [`enclosure/`](enclosure/README.md) | The printed box, generated from Python |
+| [`model/`](model/README.md) | 3D model of the complete device |
+| `wl_xtilt/` | Python package: volts to g, and the shared geometry |
+| [`docs/`](docs/README.md) | Guides, design specs and diagrams |
+| `tests/` | Checks that the board, box, parts list and documents agree |
 
-## Rebuilding the hardware
+## About
 
-Everything under `hardware/` is generated from Python, not hand-drawn. See
-[`hardware/README.md`](hardware/README.md) for the full toolchain, the regeneration recipe, and a
-"gotchas" section worth reading before touching any of it — short version:
-
-```bash
-python3 hardware/gen/gen_wl_xtilt_lib.py
-python3 hardware/gen/gen_wl_xtilt_footprints.py
-python3 hardware/gen/gen_tilt.py
-python3 hardware/gen/gen_tilt_power.py
-python3 hardware/gen/gen_tilt_frontend.py
-python3 hardware/gen/gen_tilt_detector.py
-python3 hardware/gen/gen_tilt_indicators.py
-kicad-cli sch upgrade hardware/tilt/tilt.kicad_sch
-kicad-cli sch erc --exit-code-violations -o hardware/tilt/erc.rpt hardware/tilt/tilt.kicad_sch
-```
-
-The board itself (`hardware/tilt/tilt.kicad_pcb`) is placed, routed and filled; its recipe
-(place, route, fill, fill, DRC) is in `hardware/README.md`. No fab outputs have been generated
-yet — that is Phase 3 Task 11, see `docs/CHECKPOINT.md`.
-
-## Rebuilding the enclosure
-
-```bash
-python3 enclosure/gen_enclosure.py
-```
-
-Produces `enclosure/out/{tilt-base,tilt-lid}.{step,stl}`, sized for a Formlabs Form 4B in Rigid
-4000 resin. See [`enclosure/README.md`](enclosure/README.md) for the material trade-off against
-the stiffer, more brittle Rigid 10K, the sensor-boss clamp geometry, and the provisional dimension
-named in "Status," above.
-
-## Mounting orientation does not matter
-
-**There is no alignment procedure, and none is needed.** This device reports a vector
-magnitude — total motion energy combined across all three axes — not a signed, direction-resolved
-acceleration. The mounting clamp does not index rotation, and nobody needs to record which way the
-box faced when it was bolted to the chair. Stated explicitly because it is exactly the kind of
-fact someone otherwise invents a calibration ritual for (design spec §7.5).
-
-## Further reading
-
-- [Design spec](docs/superpowers/specs/2026-08-13-wl-shook-design.md) — authoritative for every
-  electrical and mechanical fact, the combiner mathematics, and the reasoning behind every
-  decision in this project.
-- [NP-F power design](docs/superpowers/specs/2026-12-06-wl-shook-npf-power-design.md) — the
-  battery, the hot-swap holdover and the swap marker; supersedes the original spec's §5.
-- [Implementation plan](docs/superpowers/plans/2026-08-13-wl-shook.md) — the task-by-task build
-  history.
-- [Interface note](docs/interface-note.md) — what this device owes `wl-xmultitap` and `wl-sync`, and the operational
-  checklist items handed to `wl-works`.
-- [`hardware/README.md`](hardware/README.md) — hardware toolchain, regeneration recipe, and
-  gotchas.
-- [`hardware/part-selection.md`](hardware/part-selection.md) — ADXL354C package verification and
-  the true-RMS converter selection.
-- [`enclosure/README.md`](enclosure/README.md) — enclosure material, geometry, and the
-  clamp-pillar analysis.
+wl-xtilt is made by the Westerberg Lab and released under the [Apache 2.0 license](LICENSE). It
+was called `wl-shook` until 23 December 2026, so older documents use that name.

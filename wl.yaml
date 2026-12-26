@@ -58,6 +58,24 @@ third_party:
       drawing's text layer with it to check every assembled part's reference
       is on the drawing; without it the test reads kicad-cli's SVG export of
       the same layers instead.
+  - name: blender
+    why: >-
+      enclosure/render_assembly.py draws the README's pictures and writes
+      model/ from the board and the box (tested with 4.5). Only needed to
+      redraw them.
+  - name: fonttools
+    why: >-
+      docs/figures/gen_diagrams.py sets the diagrams' text as outlines in the
+      lab's typefaces, which it reads from a wl-style checkout. Only needed to
+      redraw them, as are librsvg and pillow.
+  - name: librsvg
+    why: >-
+      rsvg-convert, for the labelled renders (docs/figures/gen_diagrams.py
+      --callouts).
+  - name: pillow
+    why: >-
+      Fades the renders' shadows and writes the WebP files
+      (docs/figures/gen_diagrams.py --callouts).
   - name: ltspice
     why: >-
       hardware/spice/real/ re-runs the hot-swap and the LTC1966 chain with Analog

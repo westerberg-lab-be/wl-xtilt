@@ -1171,6 +1171,9 @@ now **1041.7 N** (≈106 kgf), up from 885.7. That is the force required to clos
 it is carried by whatever fastens it. This is a pre-existing property of the interference
 approach rather than something this round introduced, and it is not re-litigated here — but
 it is a large number, it grew, and the fastener that has to react it is still unselected.
+**Still open on 2026-12-25: nothing holds the lid down.** The base and lid have no screw holes,
+clips or posts (read from the produced solids). It is the first item under "Open items for the
+owner" in `docs/CHECKPOINT.md`.
 **Flag for first-article assembly:** if the lid cannot be seated by hand and reasonable
 screws, the interference — not the fastener — is the thing to revisit.
 

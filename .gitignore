@@ -21,3 +21,7 @@ hardware/tilt/analysis/*
 # `git add -A` would then sweep a transient report into the tree. The report that IS
 # tracked is hardware/tilt/erc.rpt, written deliberately with -o.
 /tilt-erc.rpt
+
+# Working renders; docs/figures/gen_diagrams.py --callouts makes the committed pictures
+docs/media/render-*
+docs/media/_*
