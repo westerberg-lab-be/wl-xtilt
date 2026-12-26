@@ -37,6 +37,7 @@ it automatically whenever kicad-cli is installed. It stays a manual step only on
 with no kicad-cli at all, where every test in this file skips instead of running.
 """
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -133,13 +134,20 @@ def _ensure_netlist() -> None:
         # different outcome.
         raise AssertionError(_export_failure)
     if not _exported_this_session:
+        # Export beside the real file, then swap it in whole: under `pytest -n` every worker
+        # exports, and writing in place let one worker read another's half-written netlist.
+        fresh = NETLIST.with_name(f"tilt-{os.getpid()}.net")
         result = subprocess.run(
             [
                 KICAD_CLI, "sch", "export", "netlist", "--format", "kicadsexpr",
-                "-o", str(NETLIST), str(TILT_SCH),
+                "-o", str(fresh), str(TILT_SCH),
             ],
             capture_output=True, text=True,
         )
+        if result.returncode == 0:
+            os.replace(fresh, NETLIST)
+        else:
+            fresh.unlink(missing_ok=True)
         if result.returncode != 0:
             _export_failure = (
                 f"kicad-cli is installed but exporting the netlist failed (exit "

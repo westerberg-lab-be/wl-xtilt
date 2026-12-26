@@ -789,6 +789,11 @@ Ordered so the expensive-to-reverse checks come before the work that depends on 
    as through-hole part numbers on SMD footprints, or a jumper with no shunt on the BOM.
 9. **Bring-up checks that name what has never been measured**, and be explicit that analysis is
    not measurement.
+10. **Tests that regenerate a shared file must swap it in whole.** Under `pytest -n 4` each worker
+    exported `tilt.net` in place, and one read another's half-written copy: a rare failure that
+    looked like a board fault (reproduced: 2,802 of 26,929 reads were partial). Write to a file of
+    your own, then `os.replace`. And never pipe a test run into `tail` without `pipefail`: the run
+    that failed reported exit code 0.
 
 ---
 
