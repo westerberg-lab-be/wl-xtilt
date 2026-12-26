@@ -84,8 +84,8 @@ expected value and a stop condition for each step. Set the jumpers first:
    Bond the other four brass inserts at the **top** of their bores, from inside the box.
 2. Bond the four spring plungers into the sockets inside the lid, pin outward. Put a thin film of
    epoxy in the socket, not on the pin, and push each one in **until it stops**. The strong one (KSN)
-   goes in the socket **beside the two grooves** in the lid. Let all the epoxy cure, then press each pin: it must spring
-   back.
+   goes in the socket **beside the two grooves** in the lid. Let all the epoxy cure, then press each
+   pin: it must spring back.
 3. Line the base and lid with overlapping copper foil. Keep it clear of the bolt columns, the
    plungers, the rim and the screw tabs. Leave one tab long enough to reach the board.
 4. Solder two short **insulated** wires from the lid's foil to the foil on the base's wall, above the
@@ -93,13 +93,12 @@ expected value and a stop condition for each step. Set the jumpers first:
    the foils are joined. The closed rim is not a reliable contact.
 5. Bolt the battery plate to the base so that a pack slides on **downward**, and gravity holds it.
 6. **Centre the board:** put an M2 × 10 screw up through each of the four chair inserts from below,
-   until its head stops at the box. About 1 mm of each now stands above its column. Lower the board
-   onto them and solder the foil tab to its shield pad, `TP2`. This must be
+   until its head just touches the box, finger-tight. About 1 mm of each now stands above its
+   column. Lower the board onto them and solder the foil tab to its shield pad, `TP2`. This must be
    the foil's only connection to the circuit.
 7. Plug in the battery lead through the side opening and secure it to the saddle with a cable tie.
 8. Fit the light pipes, then the lid. It rides about 1 mm high on its springs: press it down by hand
-   and start all six screws.
-   Tighten them as described below.
+   and start all six screws. Tighten them as described below.
 9. Take out the four centring screws. The springs now hold the board. Screw the box to its bracket
    from the chair side.
 

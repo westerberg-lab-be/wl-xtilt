@@ -2260,12 +2260,13 @@ lead's saddle.
 | End of travel, 44 and 20 N | 114 to 129 N | 0.09 mm | 0.13 mm | 7 MPa |
 
 (Thin-plate finite elements, E = 4000 MPa assumed, screws that can only pull, so prying is included.
-Calculated with the plunger 6.3 mm out. The higher screw loads are an independent reviewer's model;
-with almost rigid contact it gave up to 182 N, a tilt of 0.12 mm and a gap of 0.26 mm. The scripts
-are not kept here.)
+Calculated with the plunger 6.3 mm out. The higher screw loads are an independent reviewer's model.
+Over the contact stiffnesses tried, that model reached 182 N, or 123 N at mid-travel, with almost
+rigid contact, and 0.12 mm of tilt and a 0.26 mm gap with soft contact. The scripts are not kept
+here.)
 
 - **Torque: 0.06 N·m,** about 150 N of screw tension at an assumed friction factor of 0.2, and
-  100 to 200 N for factors of 0.3 to 0.15. Mid-travel stays under all of that. With every spring at
+  100 to 200 N for factors of 0.3 to 0.15. The table's mid-travel loads stay under all of that. With every spring at
   the end of its travel a tab could open slightly; the springs would still hold the board. It puts about 37 MPa on the 4.0 mm² shoulder over each
   insert; Rigid 4000 is listed at 69 MPa tensile (reseller's sheet).
 - **Resin relaxes.** Check the torque again after a day, and whenever the battery plate is checked.

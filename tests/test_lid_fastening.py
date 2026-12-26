@@ -181,6 +181,9 @@ def test_the_strong_plungers_socket_is_marked(lid):
         assert _vol((Pos(0, 0, TOP) * m) & lid) < 1e-6
         c = m.bounding_box().center()
         assert min(centres, key=lambda q: math.dist(q, (c.X, c.Y))) == centres[0]
+        assert math.dist(centres[0], (c.X, c.Y)) < 10.0
+        above = Pos(c.X, c.Y, TOP + e.SOCKET_MARK_DEPTH_MM + 0.01) * Cylinder(0.3, 2.0, align=UP)
+        assert _vol(above & lid) == pytest.approx(_vol(above), rel=1e-6)
 
 
 def test_the_locating_screws_reach_the_board_and_not_the_sensor():
